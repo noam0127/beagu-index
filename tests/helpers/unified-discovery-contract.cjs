@@ -28,7 +28,7 @@ function restoreUnifiedHome(h){
  // 2026-12-31 메뉴 개편: 「지역·학교비교」 라벨과 「지역찾기」 링크를 이전 메뉴 형태로 되돌린다.
  h=h.replace('<a href="region-finder.html">지역찾기</a><a href="statistics.html">지역·학교비교</a>','<a href="statistics.html">학교비교</a>');
  // 2026-12-31 첫 방문 둘러보기: reviewed tour asset tags are stripped before historical deltas.
- h=h.replace('<link rel="stylesheet" href="styles/beagu-first-visit-tour-v1.css?v=20270101-tour2">','').replace('<script defer src="js/beagu-first-visit-tour-v1.js?v=20270101-tour2"></script>\n','').replace('<script defer src="js/beagu-dwell-ball-v1.js?v=20270101-v202244a"></script>\n','').replace('<script defer src="js/beagu-first-visit-tour-v1.js?v=20270101-tour2"></script>','').replace('<script defer src="js/beagu-dwell-ball-v1.js?v=20270101-v202244a"></script>','');
+ h=h.replace('<link rel="stylesheet" href="styles/beagu-first-visit-tour-v1.css?v=20270101-tour2">','').replace('<script defer src="js/beagu-first-visit-tour-v1.js?v=20270101-tour2"></script>\n','').replace('<script defer src="js/beagu-dwell-ball-v1.js?v=20270101-dwell4"></script>\n','').replace('<script defer src="js/beagu-first-visit-tour-v1.js?v=20270101-tour2"></script>','').replace('<script defer src="js/beagu-dwell-ball-v1.js?v=20270101-dwell4"></script>','');
  // v2.02.37c 로컬 배치 40차(2026-12-30): 승진 확정 추가·피드·주제 행·회원번호 찾기 팝업 키를 20261230-v202238p로 올렸다(뒤 단계 역순 적용).
  for(const [from,to] of [
   ['js/promotion-designation-extended-v1.js?v=20261230-v202238p"','js/promotion-designation-extended-v1.js?v=20261228-v202233d"'],

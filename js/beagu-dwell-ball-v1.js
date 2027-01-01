@@ -11,7 +11,7 @@
  *    ② z-index 870 이 페이지 요소(회원증 버튼 881 · 레벨 배지 900 · 참여 바 1000 · 툴팁 1100)보다
  *       낮아 그 위를 지날 때 공이 뒤에 깔려 눌리지 않았다. → 1900(페이지 콘텐츠 위 · 위젯 2000 아래 · 모달 2100+ 아래).
  *    ③ 모바일 바닥 굴러가기는 화면 맨 아래 10px 에 붙어 손가락이 닿기 어려웠다. → 휴대폰에서는 30px 띄운다.
- *    ④ 잡히면 🧺 바구니 받기 연출(위젯 announceGain)과 「오늘 남은 공 N개」를 함께 알린다.
+ *    ④ 잡히면 🧺 바구니 받기 연출(위젯 announceGain)과 「배구공 획득!」 토스트를 함께 알린다.
  *  · 잡으면 beagu-level-api stay_ball_award(round_id) → 배구공 +1(EXP 0, STAY_CATCH).
  *    서버가 최소 4분 30초 간격·하루 12개를 확인한다(정책 변경 없음).
  *  · 비회원에게도 떨어져 굴러가는 연출은 보여 주고, 잡을 때는 회원증 로그인 안내만 한다.
@@ -20,6 +20,26 @@
  *    이미 지나간 등장 횟수(spawns)를 이어받아 곧바로 다시 띄우지 않는다 · round_id 멱등.
  *  · 기존 위젯(beagu-bolly-widget-v1.js) 안의 옛 체류 배구공(.beagu-sb-ball)은 이 모듈로 대체하며
  *    숨기고 즉시 걷어 낸다(위젯 스크립트·캐시 키는 그대로 둔다).
+ *  · v2.02.44(로컬 후보 · 2027-01-01 dwell2) 스크롤 상자 걸림 물리(석담님 #68889):
+ *    화면을 아래로 스크롤해 상자(카드) 윗면이 화면 아래에서 올라오면, 공의 가로 위치를 지나는 상자 윗면에
+ *    공이 걸려 함께 위로 밀려 올라간다(살짝 튀는 스프링 bob). 상자 윗면이 화면 위쪽 안전선(headers+
+ *    공 높이, 최소 84px)을 넘어가면 공은 툭 떨어져(중력+작은 바운스) 다음 상자나 바닥 레인에 내려앉고,
+ *    스크롤을 올리면 지지면이 내려가며 공도 중력으로 따라 내려온다. 상자 후보는 로드·리사이즈·DOM 변동
+ *    때만 다시 고르고, 위치 측정은 scroll(passive)+rAF 안에서만 한다.
+ *  · v2.02.44(로컬 후보 · 2027-01-01 dwell2) 위젯 볼리가 공을 채 가는 연출(석담님 #68911):
+ *    공을 잡는 순간 우측 하단 위젯 볼리(#beaguBwFab)가 보이면 복제 공이 살짝 튀어 올랐다가 포물선으로
+ *    위젯 볼리에게 빨려 들어가고(0.44s · z-index 2050 · pointer-events none), 도착 무렵 위젯 버튼이
+ *    「채 가기」 튕김(scale 1→1.18→0.95→1)을 한다. 적립 요청(stay_ball_award)은 애니를 기다리지 않고 즉시.
+ *    위젯이 없거나 prefers-reduced-motion 이면 제자리 +1 🏐 팝·토스트로 폴백한다.
+ *  · v2.02.44(로컬 후보 · 2027-01-01 dwell3) 바구니 도착 시점 +1 연출(석담님 #69044):
+ *    공을 잡는 즉시 서버 적립 요청(requestAward)을 발사하되, 화면의 +1 🏐 팝·위젯 🧺 바구니 연출
+ *    (announceGain)·토스트는 비행 도착(FLY_MS = 0.44s)과 서버 응답이 모두 끝난 뒤
+ *    Promise.all([flightDone, awardPromise]) 로 한꺼번에 터뜨린다(비행 도중 +1 이 미리 떠 있지 않다).
+ *    서버 실패·한도·로그인 안내도 비행이 있으면 도착 뒤에 표시하고, 비행이 없는 페이지
+ *    (위젯 없음·prefers-reduced-motion)는 응답 즉시 제자리 표시한다.
+ *  · v2.02.44(로컬 후보 · 2027-01-01 dwell4) 획득 토스트 한 줄(석담님 #69323):
+ *    잡아서 적립되면 하단 토스트는 「배구공 획득!」 한 줄만 띄운다(경험치·체류·+1·남은 공 문구 없음).
+ *    버튼 이름표(aria-label·title)·로그인 안내·일일 한도 안내도 '체류 배구공' 대신 '배구공'으로만 표현한다.
  *  · 시험 훅: window.__beaguDwellBall = { spawn(), catchBall(), remove(), addDwell(ms), tick(), reset(), state() }
  *    주소 파라미터: ?dwell_first=5(초) ?dwell_every=20(초) ?dwell_now=1(즉시 등장) ?dwell_off=1(끔)
  */
@@ -36,6 +56,7 @@
   const EVERY_MS_DEFAULT = 300 * 1000;  // 그 뒤 5분(300초)마다 (서버 최소 간격 270초보다 김)
   const TAB_STALE_MS = 12000;
   const RIDE_MS = 26000;                // 떨어져 굴러다니는 시간(지나면 사라짐)
+  const FLY_MS = 440;                   // 위젯 볼리에게 채 가는 비행 길이 — +1 팝·바구니 연출·토스트는 이 도착 뒤에
   const STILL_MS = 30000;               // 감소 모션 고정 등장 유지 시간
   const BALL = 44;                      // 터치 판정 44×44px 이상
   const ROLL_R = 20;                    // 굴러가는 회전 반지름(px)
@@ -67,7 +88,12 @@
     '.beagu-db-ball.is-still{animation:beaguDbStillIn .55s ease both}',
     '.beagu-db-ball.is-still svg{animation:beaguDbWiggle 2.4s ease-in-out infinite}',
     '.beagu-db-ball.is-caught{animation:beaguDbPop .26s ease forwards;pointer-events:none}',
+    '.beagu-db-ball.is-flown{opacity:0;pointer-events:none}',
     '.beagu-db-ball.is-leaving{animation:beaguDbLeave .34s ease forwards;pointer-events:none}',
+    '.beagu-db-fly{position:fixed;left:0;top:0;width:44px;height:44px;padding:2px;margin:0;border-radius:50%;background:radial-gradient(circle at 34% 28%,#ffffff 0%,#fff6d5 58%,#f1c232 100%);box-shadow:0 6px 16px rgba(18,45,83,.36),inset 0 0 0 2px rgba(23,50,92,.9);z-index:2050;pointer-events:none;box-sizing:border-box;display:flex;align-items:center;justify-content:center;will-change:transform,opacity}',
+    '.beagu-db-fly svg{display:block;width:38px;height:38px;pointer-events:none}',
+    '.beagu-db-fab-grab{animation:beaguDbFabGrab .42s cubic-bezier(.3,1.5,.5,1) both}',
+    '@keyframes beaguDbFabGrab{0%{transform:scale(1)}38%{transform:scale(1.18)}66%{transform:scale(.95)}100%{transform:scale(1)}}',
     '@keyframes beaguDbStillIn{from{opacity:0;scale:.78}to{opacity:1;scale:1}}',
     '@keyframes beaguDbWiggle{0%,100%{rotate:-6deg}50%{rotate:10deg}}',
     '@keyframes beaguDbPop{0%{opacity:1;scale:1}60%{opacity:1;scale:1.35}100%{opacity:0;scale:1.6}}',
@@ -80,7 +106,7 @@
     '@keyframes beaguDbRise{0%{opacity:0;transform:translate(-50%,-30%) scale(.6)}18%{opacity:1;transform:translate(-50%,-70%) scale(1.15)}100%{opacity:0;transform:translate(-50%,-230%) scale(1)}}',
     '.beagu-db-spark{position:fixed;z-index:1899;width:8px;height:8px;border-radius:50%;background:#fbbf24;box-shadow:0 0 8px rgba(251,191,36,.8);pointer-events:none;animation:beaguDbSpark .6s ease-out forwards}',
     '@keyframes beaguDbSpark{0%{opacity:1;transform:translate(-50%,-50%) scale(1)}100%{opacity:0;transform:translate(calc(-50% + var(--dx)),calc(-50% + var(--dy))) scale(.2)}}',
-    '@media (prefers-reduced-motion:reduce){.beagu-db-ball.is-still svg{animation:none}.beagu-db-pop{animation-duration:.01s}.beagu-db-spark{display:none}}'
+    '@media (prefers-reduced-motion:reduce){.beagu-db-fly{display:none}.beagu-db-fab-grab{animation:none}.beagu-db-ball.is-still svg{animation:none}.beagu-db-pop{animation-duration:.01s}.beagu-db-spark{display:none}}'
   ].join('\n');
   function ensureStyle() {
     try {
@@ -266,6 +292,76 @@
     return { list, primary };
   }
 
+  /* ---------- 스크롤 상자 걸림(riding)용 동적 지지면 (v2.02.44 dwell2) ----------
+   *  collectSurfaces() 는 등장 순간의 낙하·착지 자리를 한 번 고르고,
+   *  스크롤에 따라 화면 아래에서 올라오는 상자는 아래 후보 목록을 매 프레임(측정한 프레임만) 읽어 쫓는다. */
+  const RIDE_SEL = [
+    'main section', 'main article', 'main details', 'main table', 'main form',
+    'main .card', 'main .home-card', 'main .beagu-card', 'main [class*="card"]', 'main [class*="panel"]', 'main [class*="box"]', 'main [role="region"]',
+    'section', 'article', 'details', 'table',
+    '.card', '.home-card', '.beagu-card', '[class*="card"]', '[class*="panel"]', '[class*="box"]', '[role="region"]',
+    '.beagu-home-notice', 'footer'
+  ].join(',');
+  // 고정 머리글·메뉴·위젯·모달·토스트·오버레이·숨김 요소는 지지면이 아니다.
+  const RIDE_SKIP = '.beagu-bw-root, .beagu-db-ball, .beagu-db-fly, .beagu-db-toast, .beagu-db-pop, .beagu-db-spark, #bollySideMenu, .bolly-side, nav, header, dialog, [role="dialog"], script, style, noscript, template, [hidden], [aria-hidden="true"], [class*="modal"], [class*="overlay"], [class*="popup"], [class*="toast"], [class*="fab"], .beagu-tour-layer, .beagu-pw-root';
+  // 후보 목록은 로드·리사이즈·DOM 변동 때만 다시 고른다(스크롤로는 다시 고르지 않는다 — 위치만 매 프레임 잰다).
+  function collectRideCandidates() {
+    const { vw, vh } = viewport();
+    const out = [];
+    const seen = new Set();
+    let nodes = [];
+    try { nodes = Array.from(document.querySelectorAll(RIDE_SEL)); } catch (_) { nodes = []; }
+    for (const el of nodes) {
+      if (seen.has(el)) continue; seen.add(el);
+      try {
+        const tag = el.tagName;
+        if (tag === 'MAIN' || tag === 'BODY' || tag === 'HTML') continue;
+        if (el.closest(RIDE_SKIP)) continue;
+      } catch (_) { continue; }
+      const cls = typeof el.className === 'string' ? el.className : '';
+      if (WRAPPER_RE.test(cls)) continue;
+      const cs = window.getComputedStyle ? window.getComputedStyle(el) : null;
+      if (!cs || cs.display === 'none' || cs.visibility === 'hidden' || Number(cs.opacity) === 0) continue;
+      if (cs.position === 'fixed' || cs.position === 'sticky') continue; // 스크롤로 움직이지 않는 것은 걸려 올라갈 수 없다
+      const r = el.getBoundingClientRect();
+      if (!r || r.width < Math.min(220, vw * 0.5) || r.height < 44) continue;
+      if (r.height > vh * 0.92) continue; // 화면 전체를 덮는 껍데기(래퍼)는 상자로 치지 않는다
+      out.push(el);
+    }
+    return out;
+  }
+  // 후보들의 이번 프레임 윗면·좌우와 직전 프레임 윗면(prevTops)을 읽는다. 읽기만 하므로 레이아웃을 다시 그리게 하지 않는다.
+  function measureRideSurfaces(cands, vw, vh, safeTop, prevTops) {
+    const raw = [];
+    for (const el of cands) {
+      if (!el || !el.isConnected) continue;
+      let r;
+      try { r = el.getBoundingClientRect(); } catch (_) { continue; }
+      if (!r || r.width <= 0 || r.height <= 0) continue;
+      const top = r.top;
+      const prevTop = prevTops.has(el) ? prevTops.get(el) : top;
+      prevTops.set(el, top);
+      if (top < safeTop) continue;       // 헤더 위로 지나간 상자는 지지면에서 뺀다
+      if (top > vh + 320) continue;      // 아주 먼 아래(화면 밖)는 이번 프레임 지지면 후보가 아니다
+      const left = Math.max(0, r.left);
+      const right = Math.min(vw, r.right);
+      if (right - left < 140) continue;
+      raw.push({ el, top, prevTop, left, right, bottom: Math.min(vh, r.bottom), card: isCardLike(el) });
+    }
+    raw.sort((a, b) => a.top - b.top || Number(b.card) - Number(a.card) || (b.right - b.left) - (a.right - a.left));
+    const list = [];
+    for (const s of raw) {
+      let dup = -1;
+      for (let i = 0; i < list.length; i += 1) {
+        const k = list[i];
+        if (Math.abs(k.top - s.top) <= 4 && Math.min(k.right, s.right) - Math.max(k.left, s.left) > 0.7 * Math.min(k.right - k.left, s.right - s.left)) { dup = i; break; }
+      }
+      if (dup < 0) list.push(s);
+      else if (s.card && !list[dup].card) list[dup] = s; // 같은 윗면이면 카드 쪽 하나만
+    }
+    return list;
+  }
+
   /* ---------- 토스트·효과 ---------- */
   let toastEl = null, toastTimer = 0;
   function ensureToast() {
@@ -326,6 +422,74 @@
     } catch (_) {}
   }
 
+  /* ---------- 위젯 볼리가 공을 채 가는 연출 (v2.02.44 dwell2 · 석담님 #68911) ----------
+   *  위젯 파일(beagu-bolly-widget-v1.js)은 건드리지 않고, 그 FAB DOM(#beaguBwFab)의 좌표만 읽어
+   *  복제 공(.beagu-db-fly)을 포물선으로 날린 뒤, 위젯 버튼에 우리 CSS 클래스(.beagu-db-fab-grab)로 튕김을 준다. */
+  function widgetFabTarget() {
+    try {
+      const fab = document.querySelector('#beaguBwFab') || document.querySelector('.beagu-bw-fab');
+      if (!fab) return null;
+      const root = fab.closest ? fab.closest('.beagu-bw-root') : null;
+      const rs = root && window.getComputedStyle ? window.getComputedStyle(root) : null;
+      if (rs && (rs.display === 'none' || rs.visibility === 'hidden' || Number(rs.opacity) === 0)) return null;
+      const cs = window.getComputedStyle ? window.getComputedStyle(fab) : null;
+      if (cs && (cs.display === 'none' || cs.visibility === 'hidden' || Number(cs.opacity) === 0)) return null;
+      const r = fab.getBoundingClientRect();
+      const { vw, vh } = viewport();
+      if (!r || r.width < 12 || r.height < 12) return null;
+      if (r.bottom < 0 || r.top > vh || r.right < 0 || r.left > vw) return null; // 화면 밖이면 채 갈 곳이 안 보인다
+      return { el: fab, cx: r.left + r.width / 2, cy: r.top + r.height / 2 };
+    } catch (_) { return null; }
+  }
+  function bounceWidgetFab(fabEl) {
+    if (!fabEl || REDUCED) return;
+    try {
+      fabEl.classList.remove('beagu-db-fab-grab');
+      void fabEl.offsetWidth;
+      fabEl.classList.add('beagu-db-fab-grab');
+      setTimeout(() => { try { fabEl.classList.remove('beagu-db-fab-grab'); } catch (_) {} }, 620);
+    } catch (_) {}
+  }
+  function flyBallToWidget(cx, cy, rot, target) {
+    if (!target || REDUCED) return false;
+    try {
+      const el = document.createElement('span');
+      el.className = 'beagu-db-fly';
+      el.setAttribute('aria-hidden', 'true');
+      el.innerHTML = BALL_SVG;
+      el.style.left = Math.round(cx - BALL / 2) + 'px';
+      el.style.top = Math.round(cy - BALL / 2) + 'px';
+      document.body.appendChild(el);
+      const dx = target.cx - cx, dy = target.cy - cy;
+      // 살짝 튀어 오른 뒤(위로 볼록한 2차 베지어) 위젯 볼리로 빨려 들어가는 포물선
+      const lift = Math.max(64, Math.min(150, Math.hypot(dx, dy) * 0.3));
+      const x1 = dx * 0.34, y1 = Math.min(-lift, dy * 0.5);
+      const N = 14, frames = [];
+      for (let i = 0; i <= N; i += 1) {
+        const p = i / N;
+        const u = Math.pow(p, 1.45); // 처음엔 살짝 뜨고 갈수록 빠르게 빨려든다
+        const b = 2 * (1 - u) * u, c = u * u;
+        const px = b * x1 + c * dx;
+        const py = b * y1 + c * dy;
+        const scale = 1 - 0.56 * u;
+        frames.push({ transform: 'translate3d(' + px.toFixed(1) + 'px,' + py.toFixed(1) + 'px,0) rotate(' + (rot + 320 * u).toFixed(1) + 'deg) scale(' + scale.toFixed(3) + ')', opacity: i >= N ? 0 : 1 });
+      }
+      let done = false;
+      const clean = () => { if (done) return; done = true; try { el.remove(); } catch (_) {} };
+      if (typeof el.animate === 'function') {
+        const anim = el.animate(frames, { duration: FLY_MS, easing: 'linear', fill: 'forwards' });
+        try { anim.onfinish = clean; } catch (_) {}
+      } else {
+        el.style.transition = 'transform .44s cubic-bezier(.45,.05,.7,1),opacity .44s linear';
+        requestAnimationFrame(() => { el.style.transform = 'translate3d(' + dx.toFixed(1) + 'px,' + dy.toFixed(1) + 'px,0) rotate(' + (rot + 320) + 'deg) scale(.44)'; el.style.opacity = '0'; });
+      }
+      // 공이 위젯 볼리에 닿는 무렵(≈0.40s) 위젯 버튼이 「채 가기」 튕김을 하고, 늦어도 0.9s 뒤에는 걷어 낸다.
+      setTimeout(() => bounceWidgetFab(target.el), 400);
+      setTimeout(clean, 900);
+      return true;
+    } catch (_) { return false; }
+  }
+
   /* ---------- 서버 적립 ---------- */
   function sessionToken() {
     try {
@@ -339,12 +503,13 @@
     } catch (_) {}
     return 'dwell-' + Date.now().toString(36) + '-' + Math.random().toString(36).slice(2, 12);
   }
-  async function award(roundId, cx, cy) {
+  /* v2.02.44 dwell3 (석담님 #69044): 적립 요청(requestAward)과 화면 피드백(presentAward)을 나눈다.
+   *  · 요청은 공을 잡는 즉시 발사하고, 화면의 +1 🏐 팝·위젯 🧺 바구니 연출·토스트는
+   *    비행 도착(FLY_MS 0.44s)과 응답이 모두 끝난 뒤 한꺼번에 터뜨린다(onCatch 의 Promise.all).
+   *  · 비행이 없는 페이지(위젯 없음·prefers-reduced-motion)는 응답 즉시 제자리 표시. */
+  async function requestAward(roundId) {
     const token = sessionToken();
-    if (!token) {
-      showToast('회원번호로 로그인하면 체류 배구공을 모을 수 있어요 🏐', { note: true, holdMs: 4600, link: { href: 'member-card.html', label: '회원증에서 로그인' } });
-      return;
-    }
+    if (!token) return { kind: 'noauth' };
     try {
       const res = await fetch(LEVEL_API, {
         method: 'POST', cache: 'no-store', credentials: 'omit',
@@ -352,29 +517,41 @@
         body: JSON.stringify({ action: 'stay_ball_award', round_id: roundId }),
       });
       const d = await res.json().catch(() => null);
-      if (res.ok && d && d.ok !== false && d.awarded === true) {
-        popGain(cx, cy);
-        /* v2.02.44: 잡힘 피드백 — 위젯 볼리가 🧺 바구니로 공을 받는 연출(+1 🏐 말풍선)을 함께 보여 준다. */
-        try { if (window.BeaguBollyWidget && typeof window.BeaguBollyWidget.announceGain === 'function') window.BeaguBollyWidget.announceGain({ balls: 1, exp: 0 }); } catch (_) {}
-        const limit = Number(d.daily_limit) || DEFAULT_DAILY_LIMIT;
-        const leftToday = (typeof d.daily_used === 'number' && isFinite(d.daily_used)) ? Math.max(0, limit - Number(d.daily_used)) : null;
-        showToast('체류 배구공 +1 🏐 (경험치 없음)' + (leftToday === null ? '' : ' · 오늘 남은 공 ' + leftToday + '개'), { holdMs: 3000 });
-        try { if (window.BeaguBollyWidget && typeof window.BeaguBollyWidget.syncPoints === 'function') window.BeaguBollyWidget.syncPoints(false); } catch (_) {}
-      } else if (res.ok && d && d.ok !== false && d.awarded === false) {
-        if (d.outcome === 'daily_limit_reached') {
-          mem.dailyDone = kstDay();
-          persist();
-          showToast('오늘은 체류 배구공을 다 모았어요 (하루 ' + (Number(d.daily_limit) || DEFAULT_DAILY_LIMIT) + '개)', { note: true, holdMs: 4200 });
-        } else if (d.outcome === 'too_soon') {
-          showToast('배구공이 아직 준비 중이에요. 잠시 뒤에 다시 만나요!', { note: true });
-        } else {
-          showToast('이미 받은 배구공이에요 🏐', { note: true });
-        }
-      } else {
-        showToast(res.status === 401 ? '로그인이 만료됐어요. 회원증에서 다시 로그인해 주세요.' : '배구공을 담지 못했어요. 잠시 후 다시 시도해 주세요.', { note: true });
-      }
+      return { kind: 'response', res, d };
     } catch (_) {
+      return { kind: 'neterr' };
+    }
+  }
+  function presentAward(r, cx, cy) {
+    if (!r) return;
+    if (r.kind === 'noauth') {
+      showToast('회원번호로 로그인하면 배구공을 모을 수 있어요 🏐', { note: true, holdMs: 4600, link: { href: 'member-card.html', label: '회원증에서 로그인' } });
+      return;
+    }
+    if (r.kind === 'neterr') {
       showToast('연결이 잠시 끊겼어요. 잠시 후 다시 시도해 주세요.', { note: true });
+      return;
+    }
+    const res = r.res, d = r.d;
+    if (res.ok && d && d.ok !== false && d.awarded === true) {
+      popGain(cx, cy);
+      /* v2.02.44: 잡힘 피드백 — 위젯 볼리가 🧺 바구니로 공을 받는 연출(+1 🏐 말풍선)을 함께 보여 준다. */
+      try { if (window.BeaguBollyWidget && typeof window.BeaguBollyWidget.announceGain === 'function') window.BeaguBollyWidget.announceGain({ balls: 1, exp: 0 }); } catch (_) {}
+      /* v2.02.44 dwell4 (석담님 #69323): 획득 토스트는 「배구공 획득!」 한 줄만 — 경험치·체류·+1·남은 공 문구 없음. */
+      showToast('배구공 획득!', { holdMs: 3000 });
+      try { if (window.BeaguBollyWidget && typeof window.BeaguBollyWidget.syncPoints === 'function') window.BeaguBollyWidget.syncPoints(false); } catch (_) {}
+    } else if (res.ok && d && d.ok !== false && d.awarded === false) {
+      if (d.outcome === 'daily_limit_reached') {
+        mem.dailyDone = kstDay();
+        persist();
+        showToast('오늘은 배구공을 다 모았어요 (하루 ' + (Number(d.daily_limit) || DEFAULT_DAILY_LIMIT) + '개)', { note: true, holdMs: 4200 });
+      } else if (d.outcome === 'too_soon') {
+        showToast('배구공이 아직 준비 중이에요. 잠시 뒤에 다시 만나요!', { note: true });
+      } else {
+        showToast('이미 받은 배구공이에요 🏐', { note: true });
+      }
+    } else {
+      showToast(res.status === 401 ? '로그인이 만료됐어요. 회원증에서 다시 로그인해 주세요.' : '배구공을 담지 못했어요. 잠시 후 다시 시도해 주세요.', { note: true });
     }
   }
 
@@ -401,6 +578,7 @@
   function removeBall(state) {
     const s = state || activeBall;
     if (!s) return;
+    if (s.cleanup) { try { s.cleanup(); } catch (_) {} }
     if (s.raf) { try { cancelAnimationFrame(s.raf); } catch (_) {} s.raf = 0; }
     for (const t of s.timers || []) { try { clearTimeout(t); } catch (_) {} }
     s.timers = [];
@@ -429,8 +607,8 @@
     btn.type = 'button';
     btn.className = 'beagu-db-ball';
     btn.dataset.dwellBall = '1';
-    btn.setAttribute('aria-label', '체류 배구공 잡기 — 누르면 배구공 +1 (경험치 없음)');
-    btn.setAttribute('title', '체류 배구공 잡기 🏐');
+    btn.setAttribute('aria-label', '배구공 잡기');
+    btn.setAttribute('title', '배구공 잡기 🏐');
     btn.innerHTML = BALL_SVG;
     document.body.appendChild(btn);
 
@@ -438,8 +616,9 @@
     activeBall = state;
     const r = BALL / 2;
     let x = 0, y = 0, rot = 0;
+    let bob = 0, bobV = 0; // 시각적 스프링(상자에 걸려 올라올 때 살짝 튀는 느낌) — 물리 높이 y에는 넣지 않는다
     const place = () => {
-      btn.style.transform = 'translate3d(' + (x - r).toFixed(1) + 'px,' + (y - r).toFixed(1) + 'px,0) rotate(' + rot.toFixed(1) + 'deg)';
+      btn.style.transform = 'translate3d(' + (x - r).toFixed(1) + 'px,' + (y + bob - r).toFixed(1) + 'px,0) rotate(' + rot.toFixed(1) + 'deg)';
     };
     const clampX = (v) => Math.min(Math.max(v, r + 4), vw - r - 4);
     const onCatch = (ev) => {
@@ -447,11 +626,27 @@
       if (state.caught || activeBall !== state) return;
       if (ev && ev.type && ev.type !== 'click') armClickGuard();
       state.caught = true;
-      const cx = x, cy = y;
-      try { btn.classList.add('is-caught'); } catch (_) {}
-      burst(cx, cy);
+      const cx = x, cy = y + bob;
+      // v2.02.44 dwell2 (석담님 #68911): 잡은 공이 우측 하단 위젯 볼리에게 포물선으로 빨려 들어간다.
+      //  · 위젯 볼리가 보이면 복제 공이 날아가고 도착 무렵 위젯 버튼이 채 가기 튕김을 한다.
+      //  · 적립 요청은 애니를 기다리지 않고 바로 보낸다. 위젯이 없거나 감소 모션이면 제자리 팡·+1 팝.
+      const target = REDUCED ? null : widgetFabTarget();
+      const flying = !!(target && flyBallToWidget(cx, cy, rot, target));
+      if (flying) {
+        try { btn.classList.add('is-flown'); } catch (_) {}
+      } else {
+        try { btn.classList.add('is-caught'); } catch (_) {}
+        burst(cx, cy);
+      }
       state.timers.push(setTimeout(() => { if (activeBall === state) removeBall(state); }, 260));
-      void award(state.roundId, cx, cy);
+      /* v2.02.44 dwell3 (석담님 #69044): 서버 적립 요청은 잡는 즉시 발사(비행을 기다리지 않는다).
+       * 화면의 +1 🏐 팝·위젯 🧺 바구니 연출·토스트는 비행 도착(FLY_MS 0.44s)과 서버 응답이
+       * 모두 끝난 뒤 Promise.all 로 한꺼번에 터뜨린다. 비행이 없으면 응답 즉시 제자리 표시. */
+      const awardPromise = requestAward(state.roundId);
+      const flightDone = flying ? new Promise((resolve) => { setTimeout(resolve, FLY_MS); }) : Promise.resolve();
+      Promise.all([flightDone, awardPromise]).then((pair) => {
+        presentAward(pair[1], flying ? target.cx : cx, flying ? target.cy - 26 : cy);
+      });
     };
     /* v2.02.44: 공이 움직이는 동안 손가락으로 누르면 떼는 순간 공이 이미 지나가 click 이 아래 페이지로
        가 버린다(모바일에서 안 잡히던 실제 원인). 그래서 누르는 순간(pointerdown·터치 touchstart)에 잡고,
@@ -492,6 +687,37 @@
     let vx = 0, vy = 0;
     let elapsed = 0;
     let last = (window.performance && performance.now) ? performance.now() : Date.now();
+
+    /* v2.02.44(2027-01-01 dwell2 · 석담님 #68889) 스크롤 상자 걸림 물리
+     *  · 화면 아래에서 올라오는 상자 윗면이 공 바닥을 넘어서면, 공이 그 윗면에 걸려 함께 위로 밀려 올라간다.
+     *  · 상자 윗면이 화면 맨 위 안전선(헤더 아래 + 공 높이, 최소 84px)을 넘어가면 공은 중력으로 툭 떨어져
+     *    (작은 바운스) 다음 상자나 바닥 레인에 내려앉는다 — 화면 밖으로 사라지지 않는다.
+     *  · 스크롤을 올리면 지지면이 내려가며 공도 중력으로 따라 내려온다. 가로 굴러가기·회전은 그대로.
+     *  · 상자 후보는 로드·리사이즈·DOM 변동 때만 다시 고르고, 위치 측정은 scroll(passive) 신호를 받아
+     *    rAF 안에서만 한다(스크롤 중 매 프레임 · 멈춰 있으면 4프레임마다). 읽기만 하므로 레이아웃 스래싱 없음. */
+    const headerBottom = fixedHeaderBottom(vw);
+    const SAFE_TOP = Math.max(84, Math.min(170, headerBottom + BALL));
+    let rideCands = collectRideCandidates();
+    let rideCollectedAt = Date.now();
+    let collectDirty = false, scrollDirty = false, frameNo = 0, lastPop = -1e9;
+    let surf = null;
+    const prevTops = new Map();
+    let mo = null;
+    const onScroll = () => { scrollDirty = true; };
+    const onResize = () => { collectDirty = true; scrollDirty = true; };
+    try {
+      window.addEventListener('scroll', onScroll, { passive: true });
+      window.addEventListener('resize', onResize, { passive: true });
+      mo = new MutationObserver(() => { collectDirty = true; });
+      mo.observe(document.body, { childList: true, subtree: true });
+    } catch (_) {}
+    state.cleanup = () => {
+      try { window.removeEventListener('scroll', onScroll); } catch (_) {}
+      try { window.removeEventListener('resize', onResize); } catch (_) {}
+      if (mo) { try { mo.disconnect(); } catch (_) {} }
+      mo = null;
+    };
+
     const frame = (now) => {
       if (activeBall !== state) return;
       let dt = (now - last) / 1000;
@@ -500,23 +726,85 @@
       if (dt > 0.05) dt = 0.05;
       elapsed += dt * 1000;
       if (elapsed >= RIDE_MS) { leaveBall(state); return; }
+      frameNo += 1;
+
+      // 상자 후보 목록은 드물게(500ms 간격)만 다시 고르고, 윗면 측정은 rAF 안에서만 한다.
+      if (collectDirty && Date.now() - rideCollectedAt > 500) {
+        rideCands = collectRideCandidates();
+        rideCollectedAt = Date.now();
+        collectDirty = false;
+        scrollDirty = true;
+      }
+      if (!surf || scrollDirty || frameNo % 4 === 0) {
+        surf = measureRideSurfaces(rideCands, vw, vh, SAFE_TOP, prevTops);
+        scrollDirty = false;
+      }
 
       if (phase === 'roll' && cur) {
-        const dx = dir * ROLL_SPEED * dt;
-        x += dx;
-        rot += (dx / ROLL_R) * (180 / Math.PI);
-        const rightLimit = cur.floor ? cur.right - r : Math.min(cur.right - 2, vw - r - 2);
-        const leftLimit = cur.floor ? cur.left + r : Math.max(cur.left + 2, r + 2);
-        if (cur.floor) {
-          if (x >= rightLimit) { x = rightLimit; dir = -1; }
-          else if (x <= leftLimit) { x = leftLimit; dir = 1; }
-        } else if (dir > 0 && x >= rightLimit) {
-          // 오른쪽 모서리를 지나 아래로 톡 떨어진다
-          x = rightLimit; phase = 'drop'; skip = cur; vx = dir * 150; vy = 40; bounces = 0;
-        } else if (dir < 0 && x <= leftLimit) {
-          x = leftLimit; phase = 'drop'; skip = cur; vx = dir * 150; vy = 40; bounces = 0;
+        // 지지면 갱신 — 상자면 이번 프레임 측정값으로 윗면·좌우를 따라간다(스크롤로 상자가 움직인다).
+        if (!cur.floor) {
+          let fresh = null;
+          for (const s of surf) if (s.el === cur.el) { fresh = s; break; }
+          if (!fresh) {
+            // 상자가 사라졌거나 윗면이 안전선(headers 아래) 위로 지나갔다 → 툭 떨어진다(중력)
+            phase = 'drop'; skip = null; bounces = 0; cur = null; vx = dir * 120; vy = 30;
+          } else {
+            cur.prevTop = fresh.prevTop; cur.top = fresh.top; cur.left = fresh.left; cur.right = fresh.right;
+          }
+        }
+        if (phase === 'roll' && cur) {
+          // 가로 굴러가기(회전 그대로)
+          const dx = dir * ROLL_SPEED * dt;
+          x += dx;
+          rot += (dx / ROLL_R) * (180 / Math.PI);
+          const rightLimit = cur.floor ? cur.right - r : Math.min(cur.right - 2, vw - r - 2);
+          const leftLimit = cur.floor ? cur.left + r : Math.max(cur.left + 2, r + 2);
+          if (cur.floor) {
+            if (dir > 0 && x >= rightLimit) { x = rightLimit; dir = -1; }
+            else if (dir < 0 && x <= leftLimit) { x = leftLimit; dir = 1; }
+          } else if (dir > 0 && x >= rightLimit) {
+            // 오른쪽 모서리를 지나 아래로 톡 떨어진다
+            x = rightLimit; phase = 'drop'; skip = cur; vx = dir * 150; vy = 40; bounces = 0; cur = null;
+          } else if (dir < 0 && x <= leftLimit) {
+            x = leftLimit; phase = 'drop'; skip = cur; vx = dir * 150; vy = 40; bounces = 0; cur = null;
+          }
+        }
+        // 윗면 접촉(중력) — 상자가 올라오면 공도 밀려 올라가고, 내려가면 중력으로 따라 내려간다.
+        if (phase === 'roll' && cur) {
+          // 상자 윗면이 바닥 레인 아래로 내려앉으면 바닥이 받쳐 준다(화면 밖 아래로 빠지지 않는다).
+          if (!cur.floor && cur.top > floor.top - 0.5 && x >= floor.left + 2 && x <= vw - r - 2) { cur = floor; }
+          vy += GRAVITY * dt;
+          y += vy * dt;
+          const supportTop = cur.floor ? floor.top : Math.min(cur.top, floor.top);
+          if (y + r >= supportTop) {
+            const impact = vy;
+            y = supportTop - r;
+            if (impact > 300) { vy = -impact * 0.32; } else { vy = 0; }
+            if (!cur.floor && cur.prevTop !== undefined && supportTop < cur.prevTop - 0.5) {
+              // 걸려 올라오는 순간 살짝 튀어 오르는 스프링(시각적 bob 만, 물리 높이는 윗면 그대로)
+              const liftV = (cur.prevTop - supportTop) / dt;
+              if (liftV > 70 && now - lastPop > 420) { bobV = Math.min(bobV, -Math.min(200, liftV * 0.24)); lastPop = now; }
+            }
+          } else if (supportTop - (y + r) > 1.5) {
+            // 지지면이 아래로 빠져나갔다(스크롤 위로) → 떨어지기 시작
+            phase = 'drop'; skip = null; bounces = 0; vx = dir * ROLL_SPEED * 0.5; cur = null;
+          }
+        }
+        // 아래에서 새 상자가 올라와 공 바닥을 넘어서면 그 윗면으로 갈아탄다(바닥 레인 위에서도 상자에 걸려 오른다).
+        if (phase === 'roll' && cur) {
+          const nbRoll = y + r;
+          let takeover = null;
+          for (const s of surf) {
+            if (cur.el && s.el === cur.el) continue;
+            if (x < s.left + r * 0.2 || x > s.right - r * 0.2) continue;
+            if (s.top > nbRoll + 0.5 || s.top < SAFE_TOP) continue;
+            if (!(s.prevTop >= nbRoll - 1.5)) continue; // 직전 측정 때 공 바닥보다 아래 있다가 올라와 추월한 상자만
+            if (!takeover || s.top > takeover.top) takeover = s;
+          }
+          if (takeover) { cur = takeover; y = takeover.top - r; vy = 0; bounces = 0; }
         }
       } else {
+        // 자유 낙하 — 중력·바운스, 이번 프레임에 지나갔거나 상자가 추월한 윗면에 착지
         vy += GRAVITY * dt;
         const prevBottom = y + r;
         x += vx * dt;
@@ -527,29 +815,41 @@
         if (vy > 0) {
           const nb = y + r;
           let land = null;
-          for (const s of surfaces.list) {
-            if (s === skip) continue;
-            if (s.top >= prevBottom - 1.5 && s.top <= nb && x >= s.left + r * 0.2 && x <= s.right - r * 0.2) {
-              if (!land || s.top < land.top) land = s;
-            }
+          for (const s of surf) {
+            if (skip && s.el === skip.el) continue;
+            if (x < s.left + r * 0.2 || x > s.right - r * 0.2) continue;
+            if (s.top > nb) continue;
+            // 공 바닥이 이번 프레임에 윗면을 지나갔거나(교차), 상자 윗면이 공 바닥을 추월했다(빠른 스크롤)
+            const crossed = s.top >= prevBottom - 1.5 || s.prevTop >= prevBottom - 1.5;
+            if (!crossed) continue;
+            if (!land || s.top > land.top) land = s;
           }
-          if (!land && nb >= floor.top && x >= floor.left && x <= floor.right) land = floor;
+          if (!land && nb >= floor.top && x >= floor.left && x <= vw - r - 2) land = floor;
           if (land) {
             y = land.top - r;
             if (vy > 430 && bounces < 3) {
               // 통통 바운스
               vy = -vy * 0.42; bounces += 1; vx *= 0.9;
             } else {
-              phase = 'roll'; cur = land; bounces = 0;
+              const wasVx = vx;
+              phase = 'roll'; cur = land; bounces = 0; skip = null; vy = 0; vx = 0;
               if (land.floor) dir = x < (land.left + land.right) / 2 ? 1 : -1;
-              else dir = vx < -8 ? -1 : vx > 8 ? 1 : (x < (land.left + land.right) / 2 ? 1 : -1);
+              else dir = wasVx < -8 ? -1 : wasVx > 8 ? 1 : (x < (land.left + land.right) / 2 ? 1 : -1);
               if (dir > 0 && land.right - x < r) dir = -1;
               if (dir < 0 && x - land.left < r) dir = 1;
             }
           }
         }
       }
+      // 시각적 스프링(bob) 감쇠
+      if (bob !== 0 || bobV !== 0) {
+        bobV += (-bob * 150 - bobV * 17) * dt;
+        bob += bobV * dt;
+        if (bob < -12) { bob = -12; bobV = Math.max(bobV, 0); }
+        if (Math.abs(bob) < 0.05 && Math.abs(bobV) < 0.6) { bob = 0; bobV = 0; }
+      }
       place();
+      state.dbg = { phase, x: Math.round(x * 10) / 10, y: Math.round(y * 10) / 10, vy: Math.round(vy), dir, cur: cur ? (cur.floor ? 'floor' : (typeof cur.el.className === 'string' ? cur.el.className : cur.el.tagName)) : '', curTop: cur ? Math.round(cur.top * 10) / 10 : null, floor: cur ? !!cur.floor : false, safeTop: SAFE_TOP, cands: rideCands.length, surf: surf ? surf.length : 0 };
       state.raf = requestAnimationFrame(frame);
     };
     state.raf = requestAnimationFrame(frame);
@@ -614,7 +914,7 @@
     state: () => ({
       active: !!activeBall, dwellMs: dwellMs(), spawns: mem.spawns, firstMs: FIRST_MS, everyMs: EVERY_MS,
       owner, hidden: !!document.hidden, reduced: REDUCED, dailyDone: mem.dailyDone,
-      ball: activeBall ? { x: activeBall.el.style.transform, roundId: activeBall.roundId } : null,
+      ball: activeBall ? { x: activeBall.el.style.transform, roundId: activeBall.roundId, dbg: activeBall.dbg || null } : null,
     }),
   };
   window.__beaguDwellBall = api;

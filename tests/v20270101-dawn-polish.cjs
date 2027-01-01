@@ -71,10 +71,11 @@ const REV = '20270101-polish1';
   const levels = read('levels.html');
   const pw = read('js/beagu-points-widget-v1.js');
   const helper = read('tests/helpers/member-stage2-contract.cjs');
-  const key = 'js/beagu-points-widget-v1.js?v=' + REV;
-  check('levels points widget key ' + REV + ' single', levels.includes(key + '"') && levels.split(key).length === 2);
-  check('levels points widget old key gone', !levels.includes('js/beagu-points-widget-v1.js?v=20261230-v202238p'));
-  check('helper reverses points widget key', helper.includes(`js/beagu-points-widget-v1.js?v=${REV}"`) && helper.includes('js/beagu-points-widget-v1.js?v=20261230-v202238p"'));
+  // 2027-01-01 「체류 배구공」→「배구공」 통일로 위젯 키가 20270101-label1로 올라갔다(헬퍼가 label1 → polish1 → v202238p로 역순 복원).
+  const key = 'js/beagu-points-widget-v1.js?v=20270101-label1';
+  check('levels points widget key 20270101-label1 single', levels.includes(key + '"') && levels.split(key).length === 2);
+  check('levels points widget old keys gone', !levels.includes('js/beagu-points-widget-v1.js?v=20261230-v202238p') && !levels.includes('js/beagu-points-widget-v1.js?v=' + REV));
+  check('helper reverses points widget key', helper.includes(`js/beagu-points-widget-v1.js?v=${REV}"`) && helper.includes('js/beagu-points-widget-v1.js?v=20261230-v202238p"') && helper.includes('js/beagu-points-widget-v1.js?v=20270101-label1"'));
   check('levels progress aria-valuemax 400', levels.includes('id="beaguPointsProgressBar" class="beagu-points-progress-track" role="progressbar" aria-valuemin="0" aria-valuemax="400"'));
   check('levels milestones 0/100/200/400', ['0 EXP · Lv.0', '100 EXP · Lv.1', '200 EXP · Lv.2', '400 EXP · Lv.3'].every((m) => levels.includes('<span>' + m + '</span>')));
   check('levels static hint Lv.3 400 EXP', levels.includes('경험치 400을 모으면 Lv.3(네온 회원증·역대 주관식 정보)이 열려요') && !levels.includes('댓글'));
