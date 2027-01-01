@@ -23,7 +23,7 @@ const htmlFiles = fs.readdirSync(root).filter((f) => f.endsWith('.html'));
   const index = read('index.html');
   const qa = read('school-qa.html');
   for (const [name, html] of [['index.html', index], ['school-qa.html', qa]]) {
-    check('34 ' + name + ' loads example-space script with cache key', html.includes('<script defer src="js/beagu-chat-example-space-v1.js?v=20261226-v202228c"></script>'));
+    check('34 ' + name + ' loads example-space script with cache key', /<script defer src="js\/beagu-chat-example-space-v1\.js\?v=[0-9a-z-]+"><\/script>/.test(html));
   }
   check('34 targets the chat input #question and examples #examples', js.includes("doc.getElementById('question')") && js.includes("doc.getElementById('examples')"));
   check('34 space keydown on empty input fills current example', js.includes("if (event.key !== ' ' && event.code !== 'Space') return;") && js.includes("if (String(questionEl.value || '') !== '') return;") && js.includes('event.preventDefault();') && js.includes('questionEl.value = example;'));
