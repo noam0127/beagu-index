@@ -31,7 +31,7 @@ const cardMatch = games.match(/<article[^>]*data-game="bollytoss"[\s\S]*?<\/arti
 check('games.html: 볼리 토스 카드 1장', !!cardMatch && (games.match(/data-game="bollytoss"/g) || []).length === 1);
 const card = cardMatch ? cardMatch[0] : '';
 check('카드: 다른 게임과 같은 playground-card 형식 + available', card.startsWith('<article class="playground-card playground-bollytoss" data-game="bollytoss" data-status="available" data-required-level="2">'));
-check('카드: 표지 구성(art → content → tags → h3 → p → actions)', /^<article[^>]*><div class="playground-art" aria-hidden="true">[^<]+<\/div><div class="playground-content"><div class="playground-tags">/.test(card) && /<\/div><h3>볼리 토스<\/h3><p>[^<]+<\/p><div class="playground-actions">/.test(card) && card.endsWith('</div></div></article>'));
+check('카드: 표지 구성(art → content → tags → h3 → p → actions)', /^<article[^>]*><div class="playground-art" aria-hidden="true"(?: data-bolly-art="idle")?>[^<]*<\/div><div class="playground-content"><div class="playground-tags">/.test(card) && /<\/div><h3>볼리 토스<\/h3><p>[^<]+<\/p><div class="playground-actions">/.test(card) && card.endsWith('</div></div></article>'));
 check('카드: 장르 「스포츠 · 토스」', card.includes('<span class="playground-genre">스포츠 · 토스</span>'));
 check('카드: Lv.2 배지(playground-level level2 「Lv.2 이상」) + 인증 필요', card.includes('<span class="playground-level level2">Lv.2 이상</span><span>인증 필요</span>'));
 check('카드: 설명 문구', card.includes('<p>떨어지는 볼리를 쳐서 계속 띄워요. 볼리를 누르면 토스!</p>'));

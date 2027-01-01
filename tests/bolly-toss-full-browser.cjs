@@ -65,7 +65,31 @@ const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 
         await page.goto(origin + '/teacher-bolly-toss.html');
         await page.waitForSelector('#teacher-bolly-toss-protected:not([hidden]) .toss-arena', { timeout: 15000 });
-        await sleep(700);
+        // v20270101: 게이트 통과 뒤 학교 선택이 첫 팝업으로 먼저 뜬다.
+        await page.waitForSelector('#btfSchoolDlg[open]', { timeout: 6000 });
+        await sleep(350);
+        const firstPopup = await page.evaluate(() => ({
+          open: document.getElementById('btfSchoolDlg').open,
+          inDialog: !!document.querySelector('#btfSchoolDlg #btfSchoolPicker.arcade-school-picker .arcade-school-input'),
+          note: document.querySelector('#btfSchoolDlg #btfSchoolNote')?.textContent || '',
+          text: document.getElementById('btfSchoolDlg').innerText,
+        }));
+        check('첫 팝업: 학교 선택 시트가 먼저 열림 · 공용 학교 선택기', firstPopup.open && firstPopup.inDialog);
+        check('첫 팝업: 「학교를 고르면 기록이 순위표에 쌓여요」 안내', firstPopup.note === '학교를 고르면 기록이 순위표에 쌓여요' && firstPopup.text.includes('학교를 고르면 기록이 순위표에 쌓여요'));
+        await shot(touch ? 'mobile-00-first-popup.png' : 'desktop-00-first-popup.png');
+        // 고르지 않고 닫으면 학교 없이 바로 플레이 + 안내 한 번
+        await page.locator('#btfSchoolDlg .btf-sheet-head button').click();
+        await page.waitForSelector('#btfSchoolDlg', { state: 'hidden' });
+        await sleep(300);
+        const dismissed = await page.evaluate(() => ({
+          toast: document.getElementById('btfToast').textContent,
+          shown: document.getElementById('btfToast').classList.contains('is-show'),
+          state: document.querySelector('.toss-arena').beaguToss.getState().state,
+        }));
+        check('첫 팝업을 닫으면 학교 없이 바로 플레이(ready) + 안내 토스트 한 번', dismissed.state === 'ready' && dismissed.shown && dismissed.toast === '학교를 고르면 기록이 순위표에 쌓여요', dismissed);
+        await sleep(2300);
+        await page.waitForSelector('#teacher-bolly-toss-protected:not([hidden]) .toss-arena', { timeout: 15000 });
+        await sleep(300);
 
         const layout = await page.evaluate(() => {
           const r = (sel) => { const e = document.querySelector(sel); if (!e) return null; const b = e.getBoundingClientRect(); return { x: b.x, y: b.y, w: b.width, h: b.height }; };
@@ -195,13 +219,55 @@ const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
         if (errors.length) console.log('ERRORS', JSON.stringify(errors, null, 1).slice(0, 2000));
         check('콘솔/페이지 오류 0', errors.length === 0);
 
-        // ── 명예의 전당(arcade-history.html?game=bolly_toss): 같은 기기 저장소의 학교 순위표 ──
+        // ── 명예의 전당(arcade-history.html?game=bolly_toss): 학교별 TOP 10 상시 펼침 · 볼리 토스 축 자동 선택 ──
         await page.goto(origin + '/arcade-history.html?game=bolly_toss');
-        await page.waitForSelector('.toss-board .toss-board-row', { timeout: 15000 });
-        const boardRow = await page.locator('.toss-board .toss-board-row').first().innerText();
-        check('명예의 전당 볼리 토스 탭: 학교 순위표에 내 학교(검증초등학교)가 보인다', boardRow.includes('검증초등학교') && boardRow.includes('1회'));
-        check('명예의 전당: 이 기기 최고 기록 목록도 그대로', (await page.locator('#recordList .toss-hall').count()) === 1 || (await page.locator('#recordList .history-empty').count()) >= 0);
-        await shot(touch ? 'mobile-08-hall.png' : 'desktop-08-hall.png');
+        await page.waitForSelector('#schoolRankPanel .beagu-rank-board .beagu-rank-row', { timeout: 15000 });
+        const hall = await page.evaluate(() => {
+          const panel = document.getElementById('schoolRankPanel');
+          const activeTab = panel.querySelector('.beagu-rank-tab[aria-pressed="true"]');
+          const link = panel.querySelector('.beagu-rank-board .history-school-link');
+          return {
+            tag: panel.tagName, openDetails: !!document.querySelector('details#schoolRankPanel'),
+            tabs: [...panel.querySelectorAll('.beagu-rank-tab')].map((b) => b.textContent),
+            active: activeTab ? activeTab.textContent : '',
+            scope: document.getElementById('schoolRankScope').textContent,
+            rowsText: panel.querySelector('.beagu-rank-board').innerText,
+            underline: link ? getComputedStyle(link).textDecorationLine : null,
+            meter: !!panel.querySelector('.beagu-rank-meter'), awards: !!panel.querySelector('.beagu-rank-awards'),
+            clutter: ['.history-head', '.history-tabs', '#difficulty', '.history-pages', '.history-privacy'].filter((s) => document.querySelector(s)),
+            recordHidden: document.getElementById('recordList').hidden,
+            scrollW: document.documentElement.scrollWidth, vw: innerWidth,
+          };
+        });
+        check('명예의 전당: 학교별 TOP 10 은 details 없이 항상 펼쳐진 section', hall.tag === 'SECTION' && hall.openDetails === false);
+        check('명예의 전당: 볼리 토스 페이지에는 볼리 토스 최고기록 축이 있고 자동 선택', hall.tabs.length === 5 && hall.tabs[4] === '볼리 토스 최고기록' && hall.active === '볼리 토스 최고기록', hall.tabs);
+        check('명예의 전당 볼리 토스: 이 기기 학교 기록이 TOP10 에 보인다(검증초등학교 · 1회)', hall.scope.includes('이 기기 기록') && hall.rowsText.includes('검증초등학교') && hall.rowsText.includes('1회'));
+        check('명예의 전당: TOP10 행은 순위 번호·학교명·점수만(밑줄·막대·트로피/메달 줄 없음)', hall.underline === 'none' && !hall.meter && !hall.awards);
+        check('명예의 전당: 제목·부제·게임 탭·난이도 카드·페이저·장문 안내·기기 기록 목록 없음', hall.clutter.length === 0 && hall.recordHidden === true);
+        check('명예의 전당: 가로 넘침 0', hall.scrollW <= hall.vw + 1);
+        await shot(touch ? 'mobile-08-hall-bolly.png' : 'desktop-08-hall-bolly.png');
+        // 다른 게임: ?game= 으로 들어오면 그 게임의 TOP 10 분야가 자동 선택된다(탭·필터 없음).
+        for (const [g, label] of [['volleyball_25', '배구 최고포인트'], ['teacher_run_retirement', '교직생활 최고포인트']]) {
+          await page.goto(origin + '/arcade-history.html?game=' + g);
+          await page.waitForSelector('#schoolRankPanel .beagu-rank-tab[aria-pressed="true"]', { timeout: 15000 });
+          await sleep(350);
+          const active = await page.locator('#schoolRankPanel .beagu-rank-tab[aria-pressed="true"]').innerText();
+          check('명예의 전당 ?game=' + g + ': ' + label + ' 분야가 자동 선택', active.trim() === label, active);
+          const clutter = await page.evaluate(() => ['.history-head', '.history-tabs', '#difficulty', '.history-pages', '.history-privacy'].filter((s) => document.querySelector(s)));
+          check('명예의 전당 ?game=' + g + ': 군더더기 없음', clutter.length === 0);
+        }
+        await shot(touch ? 'mobile-09-hall-run.png' : 'desktop-09-hall-run.png');
+        // 게임 카드(볼리 토스) 그림은 배구 이모지가 아니라 볼리 캐릭터 SVG
+        await page.goto(origin + '/games.html');
+        await page.waitForSelector('.playground-bollytoss .playground-art svg', { timeout: 8000 });
+        await sleep(300);
+        const cardArt = await page.evaluate(() => {
+          const art = document.querySelector('.playground-bollytoss .playground-art');
+          const svg = art.querySelector('svg');
+          return { text: art.textContent.trim(), grad: svg ? svg.querySelector('radialGradient')?.id : '', hasFace: !!svg?.querySelector('circle') };
+        });
+        check('플레이 카드: 볼리 토스 그림이 배구 이모지 🏐 가 아니라 기본 볼리 캐릭터 SVG', cardArt.text === '' && cardArt.hasFace && cardArt.grad === 'bs-bolly_base', cardArt);
+        await shot(touch ? 'mobile-10-games-card.png' : 'desktop-10-games-card.png');
         console.log('PASS viewport=' + width + ' · stage ' + (stageShare * 100).toFixed(1) + '%');
       } finally { await context.close(); }
     }

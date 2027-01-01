@@ -151,6 +151,8 @@ for(const [width,tier] of [[390,0],[768,1],[1440,2]]){
  // v2.02.38p(로컬 배치 45차): 1일 1회 출석 체크(배구공 +5 · EXP 0) — 이미 출석한 날로 응답해 토스트 없이 지나간다.
  else if(a==='daily_attendance')data={ok:true,awarded:false,outcome:'already_attended',day:'2026-12-30',delta:0,points_per_day:5,exp:0};
  else if(a==='logout')data={ok:true};
+ // v2.02.43(2027-01-01): 공용 볼리 스킨 연결이 페이지마다 적용 스킨(equipped_bolly_skin)을 확인한다 — 기본 볼리.
+ else if(a==='store_summary')data={ok:true,total_points:0,earned_points:0,level:tier,equipped_item_id:null,equipped_bolly_skin:'bolly_base',items:[]};
  else if(a==='survey_comparisons'){comparisonRequested=true;const b=route.request().postDataJSON();data={year:b.year,region:b.region,items:{}};}
  else throw Error('Unexpected level API fixture action: '+a);
  if(!tier||!token)return route.fulfill({status:401,headers:cors,body:'{}'});

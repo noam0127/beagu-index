@@ -55,8 +55,9 @@ const check = (name, ok, detail) => { if (ok) { pass++; console.log('  PASS ' + 
   check('teacher-bolly-toss: 토스 엔진 키 20261228-v202232', teacher.includes('js/beagu-bolly-toss-v1.js?v=20261231-btfull1') && read('index.html').includes('js/beagu-bolly-toss-v1.js?v=20261231-btfull1') && read('school-qa.html').includes('js/beagu-bolly-toss-v1.js?v=20261231-btfull1'));
 
   const hist = read('arcade-history.html'), histJs = read('js/arcade-history-v1.js');
-  check('arcade-history.html: 볼리 토스 탭(tabToss) + 3열 탭', hist.includes('<a id="tabToss" class="history-tab" href="arcade-history.html?game=bolly_toss">🐱 볼리 토스 기록</a>') && hist.includes('grid-template-columns:repeat(3,minmax(0,1fr))'));
-  check('arcade-history-v1: GAMES bolly_toss · loadTossHall(localStorage) · 이 기기 기록 표기', histJs.includes('bolly_toss:"🐱 볼리 토스 최고 기록"') && histJs.includes('function loadTossHall()') && histJs.includes('beagu-bolly-toss-hall-v1') && histJs.includes('이 기기의 기록'));
+  // v20270101: 게임 탭·난이도 카드·페이저·장문 안내 삭제, 학교별 TOP 10 상시 펼침, 볼리 토스 최고기록 축은 공용 순위 패널에 붙는다.
+  check('arcade-history.html: 학교별 TOP 10 상시 펼침 · 볼리 토스 기록 축 스크립트', hist.includes('<section id="schoolRankPanel"') && hist.includes('js/arcade-bolly-toss-history-v1.js?v=20270101-bt1') && !hist.includes('class="history-tabs"') && !hist.includes('class="history-pages"'));
+  check('arcade-history-v1: GAMES bolly_toss · ?game= 분야 자동 선택 · 기기 기록 카드 없음', histJs.includes('bolly_toss:"🐱 볼리 토스 최고 기록"') && histJs.includes('teacher_run_retirement:"runScore"') && histJs.includes('bolly_toss:"bollyToss"') && !histJs.includes('loadTossHall') && !histJs.includes('beagu-bolly-toss-hall-v1'));
 
   const games = read('games.html');
   check('games.html: 볼리 토스 카드에 🏆 명예의 전당(arcade-history.html?game=bolly_toss)', /data-game="bollytoss"[\s\S]*?<a class="playground-secondary" aria-label="볼리 토스 명예의 전당" href="arcade-history\.html\?game=bolly_toss">🏆 명예의 전당<\/a>/.test(games));
