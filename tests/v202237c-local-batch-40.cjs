@@ -65,7 +65,7 @@ const stripComments = (s) => s.replace(/\/\*[\s\S]*?\*\//g, '').replace(/^\s*\/\
   check('client: badges()/decorateCard 가 displayBadges 사용', js.includes('function badges(id){const r=get(id);return displayBadges(r);}') && js.includes('const rec=get(id),list=displayBadges(rec);') && js.includes('badgeList:displayBadges'));
   const EXT = JSON.parse(read('data/promotion-designation-extended-v1.json'));
   const both = Object.keys(EXT.schools).filter((id) => (EXT.schools[id].researchMarks || []).length > 1);
-  check('data: 둘 다 해당하는 연구학교 3교는 🔬26·🔬27 배지 모두', both.length === 3 && both.every((id) => EXT.schools[id].badges.includes('🔬26') && EXT.schools[id].badges.includes('🔬27')));
+  check('data: 둘 다 해당하는 연구학교 36교는 🔬26·🔬27 배지 모두', both.length === 36 && both.every((id) => EXT.schools[id].badges.includes('🔬26') && EXT.schools[id].badges.includes('🔬27')));
   check('data: badgeLegend 새 표기', !!EXT.badgeLegend['🔬26 연구'] && !!EXT.badgeLegend['🔬27 연구'] && !!EXT.badgeLegend['🎓26 교육실습'] && !!EXT.badgeLegend['🎓27 교육실습']);
   const mjs = read('supabase/functions/_shared/promotion-designation-extended-v1.mjs');
   check('shared mjs: 같은 데이터(둘 다 배지)', mjs.includes('"badges":["🔬26","🔬27"]'));
@@ -84,7 +84,7 @@ const stripComments = (s) => s.replace(/\/\*[\s\S]*?\*\//g, '').replace(/^\s*\/\
   const args1 = { directory, basics, historyIndex, history: { schema: 1, paused: true, schools: [], regions: [] }, level: 1, seed: 'x', rows: ids.map((id) => ({ id, name: EXT.schools[id].name, region: EXT.schools[id].region, office: EXT.schools[id].office })), promotionExtended: EXT.schools };
   const t1 = schoolTopics(args1, core);
   const byId = (list, id) => list.find((t) => t.id === id);
-  check('model Lv.1: 연구 182 · 교육실습 69 · 전체 576 (배치 42차 서울·대전 80교 병합 뒤)', byId(t1, 'school-promotion-research')?.entries.length === 182 && byId(t1, 'school-promotion-practicum')?.entries.length === 69 && byId(t1, 'school-promotion-extended')?.entries.length === 576);
+  check('model Lv.1: 연구 325 · 교육실습 79 · 전체 729 (2027-01-01 충북·대구·광주 153교 병합 뒤)', byId(t1, 'school-promotion-research')?.entries.length === 325 && byId(t1, 'school-promotion-practicum')?.entries.length === 79 && byId(t1, 'school-promotion-extended')?.entries.length === 729);
   const t0 = schoolTopics({ ...args1, level: 0 }, core).map((t) => t.id);
   check('model Lv.0: 연구·교육실습·확장 행 없음', !t0.includes('school-promotion-research') && !t0.includes('school-promotion-practicum') && !t0.includes('school-promotion-extended'));
 }
