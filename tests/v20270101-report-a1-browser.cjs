@@ -1,0 +1,355 @@
+'use strict';
+/*
+ * school-report.html A안 1단계 (2027-01-01 #69961·#69998) Playwright 실측 — 로컬 전용, 외부 네트워크 없음
+ *  1) 1440px Lv.1 (모의 kr3x8 + 2025 분야별 지수): 데스크탑 3열 · 3기준·8분야 클릭 → 연결 문항 필터/해제 ·
+ *     연도 탭(2026·2025·2024·2023·전체) · 문항 검색 · 만족도 별점/계속 근무 의향 · 지표 해석 가이드
+ *  2) 1440px Lv.0: 3열 + 가운데/오른쪽 Lv.1 잠금 카드 · 보호 문항 0 · 인증 버튼은 기존 인증 흐름 재사용
+ *  3) 390px Lv.1: 모바일 3탭(기본카드/3기준·8분야/역대 설문) · 탭 자동 전환 · 필터 + 검색 · 위젯 z-index
+ *  4) 390px Lv.0: 3탭 + 잠금 · 보호 문항 0
+ * usage: node tests/v20270101-report-a1-browser.cjs [screenshotDir]
+ */
+const fs = require('node:fs'), path = require('node:path'), assert = require('node:assert/strict');
+const { chromium } = require('playwright');
+const root = path.resolve(__dirname, '..'), origin = 'https://preview.invalid';
+const SHOTS = process.argv[2] || '';
+const shot = async (page, name) => { if (!SHOTS) return; fs.mkdirSync(SHOTS, { recursive: true }); await page.screenshot({ path: path.join(SHOTS, name) }); };
+
+let total = 0;
+const ok = (name, cond, extra) => {
+  if (!cond) { console.error('FAIL ' + name + (extra === undefined ? '' : ' :: ' + JSON.stringify(extra).slice(0, 500))); throw new Error(name); }
+  total += 1;
+};
+
+const allow = new Set(['beagu-school-subscription-v1', 'beagu-game-rank-ui-v12304', 'beagu-game-rank-snapshot-v12304', 'beagu-game-medal-placement-v12304',
+  'beagu-game-medals-v12304', 'beagu-honor-core-v12310', 'beagu-honor-ui-v12311', 'beagu-first-participation-v1', 'beagu-region-honor-v1', 'school-search-card-v1',
+  'master-percentiles-v1.2', 'beagu-card-report-analysis-v1', 'beagu-report-action-dock-v1', 'beagu-detail-rails-v1', 'beagu-rotary-picker-v1',
+  '2026-approved-question-results', '2026-questionnaire-options-v1.2', 'public-school-basics-2026-v1', 'beagu-survey-fold-v1',
+  'beagu-school-stars-v1', 'historical-questionnaire-choices', 'historical-original-questions', 'beagu-history-question-v1', 'school-facilities-v11126',
+  'beagu-report-a1-layout-v1', 'beagu-dwell-ball-v1', 'beagu-bolly-widget-v1', 'beagu-first-visit-tour-v1']);
+
+const DOMAINS_NEW = ['교직 자율성과 역할', '교직원 관계와 문화', '근무와 휴가', '수업과 업무 부담', '업무분장과 학교 운영', '교외 체험학습', '교사 근무환경', '학생·학부모 관계와 대응'];
+const DOMAINS_OLD = ['교직관행', '교직원 문화', '복무관행', '업무부하', '조직운영', '체험학습 관행', '학교환경', '학생·학부모 문화'];
+const CRITERIA = ['시간의 보장', '존엄과 자율성', '공정하고 투명한 운영'];
+
+async function open(browser, width, tier) {
+  const school_id = 'X123456';
+  const school = { school_id, school_name: '가상봄초등학교', address: '강원특별자치도 가상시 봄길 12', support_office: '가상솔교육지원청', sido: '강원', establishment: '공립', status: '운영' };
+  const axis = [54, 62, 74];
+  const q49 = [{ questionId: 'Q49', row: 0, values: ['그렇다'] }, { questionId: 'Q49', row: 1, values: ['그렇다'] }];
+  const kr3x8 = { year: 2026, school_id, status: 'APPROVED', access_level: 1, formula: 'KR-3x8-C1-20261227-1643', variant: 'B',
+    edition: '2026:3847:1188', computed_on: '2026-12-27', method: 'B-2026-EDIT-20261227-v1', batch: 'af8b'.repeat(16),
+    items: [['T', 48], ['J', 55], ['P', 62], ['D01', 22], ['D02', 37], ['D03', 44], ['D04', 61], ['D05', 28], ['D06', 72], ['D07', 33], ['D08', 58]]
+      .map(([key, value]) => ({ key, value, status: 'APPROVED' })) };
+  const metrics2025 = DOMAINS_NEW.map((_, i) => ({ group: '2025년 조사 영역별 점수 · 응답 표본 참고', label: DOMAINS_OLD[i], value: (20 + i * 6).toFixed(1) + '점',
+    referenceYear: 2025, comparisonKind: 'average',
+    comparison: { status: 'APPROVED', schema: 'BURDEN-RANK-2', year: 2025, label: DOMAINS_OLD[i], school: school_id, value: 20 + i * 6, level: 1,
+      edition: '2025-CURATED', region: '강원', regional: '중간', national: { p: 50, label: '중간' }, size: '300~599명', sizeYear: 2024, similar: '중간' } }));
+  const data = {
+    'data/public-school-basics-2026-v1.json': { version: 'schoolinfo-2026-certified-v1', source_year: 2026, rows: Array.from({ length: 6277 }, (_, i) => [i ? 'Z' + String(i).padStart(6, '0') : school_id, 312, 28, 8, 4]) },
+    'data/public-school-reports-v1.json': {},
+    'data/public-2023-2025-school-records-v2.json': { schoolIdsByYear: { 2023: [school_id], 2024: [school_id], 2025: [school_id] } },
+    'data/public-lv0-percentiles-v1.2.json': { data_version: 'public-lv0-20261120-all-regions-verified-percentiles-v1.4', publication_status: 'LV0_EXISTING_PUBLIC_SCOPE', rows: [{ school_id, percentiles: axis, statuses: axis.map(() => 'EXISTING_PUBLIC_VALUE_PRESERVED') }] },
+    'rest/v1/beagu_home_cumulative_stats': [{ participation2026: { year: 2026, scope: 'public_valid_school_participation_v1', status: 'complete', revision: '1'.repeat(32), schoolIds: [school_id] } }]
+  };
+  const mobile = width <= 768;
+  const page = await browser.newPage({ viewport: { width, height: mobile ? 844 : 960 }, deviceScaleFactor: 1, hasTouch: mobile, reducedMotion: 'reduce' });
+  const errors = [];
+  page.on('pageerror', e => errors.push('pageerror: ' + e.message));
+  page.on('console', msg => { if (msg.type() === 'error') errors.push('console: ' + msg.text().slice(0, 220)); });
+  page.setDefaultTimeout(20000);
+  await page.addInitScript(({ school, tier, axis, kr3x8, metrics2025, q49, school_id }) => {
+    if (tier) localStorage.setItem('beagu-level-session-v1', 'test-token');
+    try { localStorage.setItem('beagu_first_visit_tour_v1', JSON.stringify({ done: true })); localStorage.setItem('beagu-bolly-quiet-v1', '1'); } catch (e) {}
+    window.SUPABASE_URL = 'https://preview.invalid'; window.SUPABASE_PUBLISHABLE_KEY = 'fixture';
+    window.__fixture = { kr3x8, metrics2025, q49, school_id };
+    window.supabaseClient = { from: table => {
+      const data = table === 'schools' ? school : table === 'beagu_2025_empirical_percentiles' ? { national_percentile: axis[2] } : table === 'beagu_school_report_yearly' ? axis.map((percentile, i) => ({ survey_year: 2023 + i, percentile })) : [];
+      const query = new Proxy({ then: resolve => resolve({ data, error: null }) }, { get: (t, key) => key in t ? t[key] : () => query }); return query;
+    } };
+    window.BeaguSchoolLikes = { create() { const b = document.createElement('button'); b.innerHTML = '<span class="school-like-glyph">♡</span><span class="school-like-count">0</span>'; b.className = 'school-like-button'; return b; }, refreshCards() {} };
+    window.BeaguSchoolViewCounts = { refreshOne(b) { b.querySelector('strong').textContent = '6'; } };
+    window.BeaguOfficialSchoolRankReader = async () => ({ scope: 'verified_complete', categories: { total: [{ schoolId: school.school_id, schoolName: school.school_name, rank: 1, value: 520 }], volleyFastest: [], volleyScore: [], runScore: [] } });
+    window.BeaguSchoolGamePoints = { readTotals: async () => new Map([[school.school_id, 520]]), refreshCards() {}, refreshOne() {} };
+  }, { school, tier, axis, kr3x8, metrics2025, q49, school_id });
+  await page.route('**/*', async route => {
+    const req = route.request(), url = new URL(req.url()), p = url.pathname.slice(1);
+    const json = d => route.fulfill({ json: d });
+    if (url.origin !== origin) return route.fulfill({ status: 200, body: '', contentType: req.resourceType() === 'stylesheet' ? 'text/css' : 'text/plain' });
+    if (p === 'school-report.html') {
+      const read = file => fs.readFileSync(path.join(root, file), 'utf8');
+      const html = read(p).replace(/<link [^>]*href="(styles\/[.\w-]+\.css)[^"]*"[^>]*>/gi, (tag, css) => '<style>' + read(css) + '</style>')
+        .replace(/<script [^>]*src="([^"]?[^"]*)"[^>]*><\/script>/gi, (tag, file) => allow.has(path.basename(file.split('?')[0], '.js')) ? tag : '');
+      return route.fulfill({ body: html, contentType: 'text/html; charset=utf-8' });
+    }
+    if (Object.hasOwn(data, p)) return json(data[p]);
+    if (/^data\/[.\w-]+\.json$/.test(p) && fs.existsSync(path.join(root, p))) return route.fulfill({ path: path.join(root, p) });
+    if (p.startsWith('functions/v1/')) {
+      const body = req.postDataJSON() || {};
+      if (body.action === 'verify') return json({ level: tier, authKind: tier ? 'personal' : 'none', provisional: false, expires_at: '2099-01-01T00:00:00Z' });
+      if (body.action === 'school' && body.scope === 'history') return json({ scope: 'history', school_id, level: tier, edited2026: true, editedPercentile: 86,
+        schoolQuestionModes: [{ year: 2025, questionId: 'Q17', modeOption: '② ★★★★☆' }], schoolQuestionSelections: [], historyStatus: 'OK',
+        rows: [{ year: 2025, access_level: 1, summary: { metrics: metrics2025 } }], participationYears: [2025] });
+      if (body.action === 'school') return json({ scope: body.scope, school_id, level: tier, edited2026: true, editedPercentile: 86, schoolQuestionResults2026: q49,
+        schoolQuestionModes: [], historyStatus: 'OK', rows: [], participationYears: [2025], ...(tier ? { kr3x8 } : {}) });
+      if (body.action === 'percentiles') return json({ honorParticipation2026: { scope: 'approved_registered_edition_membership_v1', basis: 'current_approved_visible_edition', level: 1, year: 2026, status: 'complete_batch', schools: [{ schoolId: school_id, participated: true }] }, housingPricesStatus: 'OK', housingPrices: { [school_id]: 203000000 }, remoteSchoolDesignations2026: {}, septemberParticipationRate2023: { [school_id]: 80 }, septemberParticipationStatus: 'OK', values: {} });
+      if (body.action === 'survey_comparisons') return json({ year: body.year, region: body.region, items: {} });
+      return json({ ok: true });
+    }
+    if (/^(styles|js)\/[.\w-]+\.(css|js)$/.test(p) && fs.existsSync(path.join(root, p)) && (!p.endsWith('.js') || allow.has(path.basename(p, '.js')))) return route.fulfill({ path: path.join(root, p) });
+    return route.fulfill({ body: '', contentType: p.endsWith('.js') ? 'application/javascript' : 'text/plain' });
+  });
+  await page.goto(origin + '/school-report.html?school_id=' + school_id);
+  await page.waitForFunction(t => (t === 0 ? true : document.querySelector('#tier' + t)?.getAttribute('aria-pressed') === 'true') && !document.querySelector('#mainContent').hidden, tier);
+  await page.waitForFunction(() => !!document.querySelector('#reportA1Grid'), null, { timeout: 15000 });
+  await page.waitForTimeout(1200);
+  return { page, errors };
+}
+
+const rowState = (page, year) => page.evaluate(y => {
+  const b = document.querySelector('#historyYears > details[data-year="' + y + '"] > .report-body');
+  if (!b) return null;
+  const rows = [...b.querySelectorAll('.question-row')];
+  return { total: rows.length,
+    hidden: rows.filter(r => r.classList.contains('a1-row-hidden')).length,
+    linked: rows.filter(r => r.classList.contains('a1-linked')).map(r => (r.querySelector('.question-code')?.textContent || '').trim()) };
+}, year);
+
+const overflowOf = page => page.evaluate(() => ({ sw: document.documentElement.scrollWidth, vw: innerWidth }));
+
+(async () => {
+  const browser = await chromium.launch({ args: ['--no-sandbox'] });
+  try {
+    /* ── 1. 1440px Lv.1 ─────────────────────────────────────────────── */
+    {
+      const { page, errors } = await open(browser, 1440, 1);
+      await page.waitForFunction(() => document.querySelectorAll('#reportA1CenterCharts button.beagu-domain-bar').length === 11, null, { timeout: 20000 });
+      await page.waitForFunction(() => document.querySelectorAll('#reportA1CenterCharts .db-topic').length === 8, null, { timeout: 20000 });
+
+      // 데스크탑 3열
+      const cols = await page.evaluate(() => {
+        const r = s => { const e = document.querySelector(s); if (!e) return null; const b = e.getBoundingClientRect(); return { l: b.left, r: b.right, t: b.top, w: b.width, h: b.height, d: getComputedStyle(e).display }; };
+        return { left: r('#reportA1ColLeft'), center: r('#reportA1ColCenter'), right: r('#reportA1ColRight'),
+          tabs: getComputedStyle(document.getElementById('reportA1Tabs')).display,
+          gridCols: getComputedStyle(document.getElementById('reportA1Grid')).gridTemplateColumns.split(' ').length };
+      });
+      ok('1440/Lv1 3열 그리드', cols.gridCols === 3 && cols.left && cols.center && cols.right, cols);
+      ok('1440/Lv1 왼쪽·가운데·오른쪽 가로로 나란히(겹침 없음)', cols.left.r <= cols.center.l + 1 && cols.center.r <= cols.right.l + 1 && cols.left.w > 300 && cols.center.w > 300 && cols.right.w > 300 &&
+        Math.abs(cols.left.t - cols.center.t) < 40 && Math.abs(cols.center.t - cols.right.t) < 40, cols);
+      ok('1440/Lv1 모바일 3탭은 숨김', cols.tabs === 'none', cols.tabs);
+
+      // 가운데: 3기준·8분야 공식 명칭 + 학교 점수 칩 + 2025 분야 카드
+      const center = await page.locator('#reportA1ColCenter').innerText();
+      ok('1440/Lv1 가운데 3기준 공식 명칭', CRITERIA.every(n => center.includes(n)), center.slice(0, 120));
+      ok('1440/Lv1 가운데 8분야 공식 명칭', DOMAINS_NEW.every(n => center.includes(n)));
+      ok('1440/Lv1 학교 점수 칩과 연도 칩', center.includes('우리 학교 점수') && center.includes('2026년') && center.includes('2025년'));
+      ok('1440/Lv1 2026 kr3x8 막대 11개가 실제 버튼', await page.locator('#reportA1CenterCharts button.beagu-domain-bar').count() === 11);
+      ok('1440/Lv1 2026 막대에 연결 문항 안내(버튼 라벨·시각 단서)', await page.locator('#reportA1CenterCharts button.beagu-domain-bar').first().evaluate(el => el.hasAttribute('aria-pressed') && (el.getAttribute('aria-label') || '').includes('연결된 설문 문항 보기') && getComputedStyle(el, '::after').content.includes('연결 문항 보기')));
+      ok('1440/Lv1 2025 분야별 카드: 항목 8개 + 연결 버튼 8개 + 참고 배지 구분 문구',
+        await page.locator('#reportA1CenterCharts .a1-chart-card[data-a1-year="2025"] .db-topic').count() === 8 &&
+        await page.locator('#reportA1CenterCharts .a1-topic-jump').count() === 8 &&
+        (await page.locator('#reportA1CenterCharts .a1-chart-card[data-a1-year="2025"]').innerText()).includes('전국·지역 참고 배지') &&
+        (await page.locator('#reportA1CenterCharts .a1-chart-card[data-a1-year="2025"]').innerText()).includes('우리 학교 점수가 아닙니다'));
+
+      // 오른쪽: 연도 탭·검색·기본 2026 본문·만족도 별점/계속 근무 의향
+      const yearTabs = await page.locator('#reportA1YearTabs button').allTextContents();
+      ok('1440/Lv1 연도 탭 2026·2025·2024·2023·전체', JSON.stringify(yearTabs) === JSON.stringify(['2026년', '2025년', '2024년', '2023년', '전체']), yearTabs);
+      ok('1440/Lv1 기본 연도 탭 2026년 선택', await page.locator('#reportA1YearTabs button[aria-selected="true"]').innerText() === '2026년');
+      ok('1440/Lv1 문항 검색 입력', (await page.locator('#reportA1Search').getAttribute('placeholder')).includes('문항 검색'));
+      ok('1440/Lv1 기본으로 2026년 본문만 열림', JSON.stringify(await page.locator('#historyYears > details[open]').evaluateAll(n => n.map(x => x.dataset.year))) === JSON.stringify(['2026']));
+      const outcomes = page.locator('#reportOutcomes-2026');
+      ok('1440/Lv1 학교 만족도 5개 별점 보존', await outcomes.locator('[data-beagu-star-rating]').count() === 1 &&
+        await outcomes.locator('[data-beagu-star-rating] svg path').count() === 5 && await outcomes.locator('[data-beagu-star-rating]').getAttribute('data-beagu-star-rating') === '4');
+      const outcomesText = (await outcomes.innerText()).replace(/\s+/g, ' ');
+      ok('1440/Lv1 별점 응답 경향 라벨·계속 근무 의향 글자 보기 보존', outcomesText.includes('응답 경향 · 그렇다') && outcomesText.includes('근무 지속 의향') && outcomesText.includes('그렇다'), outcomesText.slice(0, 160));
+      ok('1440/Lv1 2026 본문에 응답 경향·별점 안내 유지', (await page.locator('#historyYears [data-year="2026"] > .report-body').innerText()).includes('별점은 응답 경향'));
+
+      // 3기준·8분야 클릭 → 연결 문항 필터
+      await page.locator('#reportA1CenterCharts button.beagu-domain-bar[data-a1-key="D06"]').click();
+      await page.waitForFunction(() => !document.getElementById('reportA1FilterBar').hidden);
+      ok('1440/Lv1 필터 바 문구(교외 체험학습·2026·2문항)', (await page.locator('#reportA1FilterBar').innerText()).replace(/\s+/g, ' ').includes('‘교외 체험학습’ 연결 문항 · 2026년 · 2문항'));
+      ok('1440/Lv1 클릭한 항목 aria-pressed', await page.locator('#reportA1CenterCharts button.beagu-domain-bar[data-a1-key="D06"]').getAttribute('aria-pressed') === 'true');
+      const filtered = await rowState(page, 2026);
+      ok('1440/Lv1 연결 문항 Q34·Q35만 남기고 하이라이트', filtered.hidden === 48 && JSON.stringify(filtered.linked) === JSON.stringify(['Q34', 'Q35']), filtered);
+      ok('1440/Lv1 연결 문항 행 배경 하이라이트 클래스', await page.locator('#historyYears [data-year="2026"] .question-row.a1-linked').count() === 2);
+      ok('1440/Lv1 다른 연도(2025)는 영향 없음(50문항 그대로)', (await rowState(page, 2025)).hidden === 0);
+
+      // 전체 문항 보기(필터 해제)
+      await page.locator('#reportA1FilterBar button').click();
+      await page.waitForFunction(() => document.getElementById('reportA1FilterBar').hidden);
+      const restored = await rowState(page, 2026);
+      ok('1440/Lv1 전체 문항 보기로 필터 해제(50문항 복귀)', restored.hidden === 0 && restored.linked.length === 0, restored);
+      ok('1440/Lv1 해제 후 aria-pressed false', await page.locator('#reportA1CenterCharts button.beagu-domain-bar[data-a1-key="D06"]').getAttribute('aria-pressed') === 'false');
+
+      // 연도 탭 전환
+      await page.locator('#reportA1YearTabs button[data-a1-year="2025"]').click();
+      await page.waitForFunction(() => JSON.stringify([...document.querySelectorAll('#historyYears > details[open]')].map(d => d.dataset.year)) === '["2025"]');
+      ok('1440/Lv1 2025년 탭: 2025년 본문 표시', (await page.locator('#historyYears [data-year="2025"] > .report-body').innerText()).includes('2025년 근무·교육활동'));
+      ok('1440/Lv1 2025년 탭 선택 표시', await page.locator('#reportA1YearTabs button[aria-selected="true"]').innerText() === '2025년');
+      ok('1440/Lv1 2025 Q17 만족도 별점 칸 보존', await page.locator('#historyYears [data-year="2025"] [data-beagu-star-rating]').count() >= 1);
+
+      await page.locator('#reportA1YearTabs button[data-a1-year="all"]').click();
+      await page.waitForFunction(() => document.querySelectorAll('#historyYears > details[open]').length === 4, null, { timeout: 20000 });
+      await page.waitForFunction(() => [2026, 2025, 2024, 2023].every(y => (document.querySelector('#historyYears > details[data-year="' + y + '"] > .report-body')?.querySelectorAll('.question-row').length || 0) > 10), null, { timeout: 20000 });
+      const allRows = {};
+      for (const y of [2026, 2025, 2024, 2023]) allRows[y] = (await rowState(page, y)).total;
+      ok('1440/Lv1 전체 탭: 4개 연도 본문(50+50+14+14=128문항)', allRows[2026] === 50 && allRows[2025] === 50 && allRows[2024] === 14 && allRows[2023] === 14, allRows);
+
+      // 문항 검색 즉시 필터링
+      await page.locator('#reportA1Search').fill('조퇴');
+      await page.waitForFunction(() => (document.getElementById('reportA1SearchStatus')?.textContent || '').includes('5문항'), null, { timeout: 10000 });
+      const search = { status: await page.locator('#reportA1SearchStatus').innerText() };
+      for (const y of [2026, 2025, 2024, 2023]) search[y] = (await rowState(page, y)).total;
+      ok('1440/Lv1 문항 검색(조퇴): 4개년 5문항으로 즉시 필터', search[2026] === 1 && search[2025] === 2 && search[2024] === 1 && search[2023] === 1 && search.status.includes('‘조퇴’ 검색 결과 5문항'), search);
+      await page.locator('#reportA1SearchClear').click();
+      await page.waitForFunction(() => document.getElementById('reportA1SearchStatus').hidden && [2026, 2025, 2024, 2023].every(y => document.querySelector('#historyYears > details[data-year="' + y + '"] > .report-body').querySelectorAll('.question-row').length > 10), null, { timeout: 10000 });
+      ok('1440/Lv1 검색 지우기 → 전체 문항 복귀', true);
+
+      // 지표 해석 가이드(오른쪽 패널 머리로 옮긴 기존 버튼)
+      await page.locator('#comparisonHelp').click();
+      await page.waitForFunction(() => document.getElementById('infoDialog').open);
+      ok('1440/Lv1 지표 해석 가이드 대화상자 열림', await page.locator('#infoDialog').isVisible());
+      await page.keyboard.press('Escape');
+      await page.waitForFunction(() => !document.getElementById('infoDialog').open);
+
+      // 위젯 z-index 충돌 0
+      const z = await page.evaluate(() => {
+        const w = document.getElementById('beaguBwRoot');
+        return { widget: w ? getComputedStyle(w).zIndex : null, tabs: getComputedStyle(document.getElementById('reportA1Tabs')).zIndex, grid: getComputedStyle(document.getElementById('reportA1Grid')).zIndex };
+      });
+      ok('1440/Lv1 볼리 위젯(z 2000)보다 아래 z-index', Number(z.widget) >= 2000 && (z.tabs === 'auto' || Number(z.tabs) <= 10) && (z.grid === 'auto' || Number(z.grid) <= 10), z);
+
+      const ov = await overflowOf(page);
+      ok('1440/Lv1 가로 넘침 0', ov.sw <= ov.vw + 1, ov);
+
+      // 스크린샷: 깨끗한 초기 상태(2026년 탭·검색 없음·필터 없음)로 되돌린 뒤 3열 상단
+      await page.locator('#reportA1YearTabs button[data-a1-year="2026"]').click();
+      await page.waitForFunction(() => JSON.stringify([...document.querySelectorAll('#historyYears > details[open]')].map(d => d.dataset.year)) === '["2026"]');
+      await page.evaluate(() => { const g = document.getElementById('reportA1Grid'); window.scrollTo(0, g.getBoundingClientRect().top + scrollY - 8); });
+      await page.waitForTimeout(250);
+      await shot(page, 'desktop-3columns-1440.png');
+
+      // Lv.0으로 내리면 보호 차트·연도 본문이 화면과 DOM에서 즉시 사라지고 잠금으로 돌아간다.
+      await page.locator('#tier0').click();
+      await page.waitForFunction(() => !document.getElementById('reportA1CenterLock').hidden && document.getElementById('reportA1CenterCharts').childElementCount === 0, null, { timeout: 15000 });
+      const downgraded = await page.evaluate(() => ({ charts: document.getElementById('reportA1CenterCharts').childElementCount,
+        bodies: document.querySelectorAll('#historyYears .report-body').length, krNodes: document.querySelectorAll('[data-kr3x8]').length,
+        topics: document.querySelectorAll('#reportA1CenterCharts .db-topic').length, rightLock: !document.getElementById('reportA1RightLock').hidden }));
+      ok('1440/Lv1→Lv.0 하락: 옮겨 둔 2026·2025 차트와 연도 본문 제거, 잠금 복귀', downgraded.charts === 0 && downgraded.bodies === 0 && downgraded.krNodes === 0 && downgraded.topics === 0 && downgraded.rightLock, downgraded);
+      ok('1440/Lv1 console/page error 0', errors.length === 0, errors);
+      await page.close();
+    }
+
+    /* ── 2. 1440px Lv.0 ─────────────────────────────────────────────── */
+    {
+      const { page, errors } = await open(browser, 1440, 0);
+      await page.waitForTimeout(600);
+      const cols = await page.evaluate(() => ['left', 'center', 'right'].map(k => getComputedStyle(document.getElementById('reportA1Col' + k[0].toUpperCase() + k.slice(1))).display));
+      ok('1440/Lv0 3열 모두 표시', cols.every(d => d !== 'none'), cols);
+      const centerLock = await page.locator('#reportA1CenterLock').innerText();
+      ok('1440/Lv0 가운데 Lv.1 잠금 카드 + 3기준·8분야 이름 안내', centerLock.includes('🔒 LV.1') && CRITERIA.every(n => centerLock.includes(n)) && DOMAINS_NEW.every(n => centerLock.includes(n)));
+      ok('1440/Lv0 가운데 차트 버튼 없음', await page.locator('#reportA1CenterCharts button').count() === 0);
+      ok('1440/Lv0 오른쪽 잠금 카드 + Lv.1 인증 버튼', await page.locator('#reportA1RightLock').isVisible() && await page.locator('#reportA1RightLock [data-a1-unlock]').isVisible());
+      ok('1440/Lv0 연도 탭·검색 감춤', !(await page.locator('#reportA1YearTabs').isVisible()) && !(await page.locator('#reportA1Search').isVisible()));
+      ok('1440/Lv0 보호 연도 본문 0', await page.locator('#historyYears .report-body').count() === 0);
+      ok('1440/Lv0 기존 잠금 표식([data-domain26-locked]) 보존', await page.locator('#reportBasicCard [data-domain26-locked]').count() === 1);
+      await page.evaluate(() => { window.__po = []; window.addEventListener('beagu:participation-open', e => window.__po.push(e.detail)); });
+      await page.locator('#reportA1RightLock [data-a1-unlock]').click();
+      await page.waitForFunction(() => window.__po && window.__po.length === 1);
+      ok('1440/Lv0 Lv.1 인증 버튼은 기존 참여 인증 흐름(targetLevel 1)을 연다', JSON.stringify(await page.evaluate(() => window.__po)) === JSON.stringify([{ targetLevel: 1 }]));
+      const ov = await overflowOf(page);
+      ok('1440/Lv0 가로 넘침 0', ov.sw <= ov.vw + 1, ov);
+      ok('1440/Lv0 console/page error 0', errors.length === 0, errors);
+      await page.close();
+    }
+
+    /* ── 3. 390px Lv.1 모바일 3탭 ───────────────────────────────────── */
+    {
+      const { page, errors } = await open(browser, 390, 1);
+      await page.waitForFunction(() => document.querySelectorAll('#reportA1CenterCharts button.beagu-domain-bar').length === 11, null, { timeout: 20000 });
+      await page.waitForFunction(() => document.querySelectorAll('#reportA1CenterCharts .db-topic').length === 8, null, { timeout: 20000 });
+
+      const tabs = await page.evaluate(() => {
+        const box = document.getElementById('reportA1Tabs');
+        const btns = [...box.querySelectorAll('button')];
+        return { display: getComputedStyle(box).display, labels: btns.map(b => b.textContent.trim()),
+          heights: btns.map(b => Math.round(b.getBoundingClientRect().height)), selected: btns.filter(b => b.getAttribute('aria-selected') === 'true').map(b => b.textContent.trim()),
+          cols: getComputedStyle(document.getElementById('reportA1Grid')).gridTemplateColumns.split(' ').length,
+          visibleCols: ['basic', 'measures', 'history'].filter(k => { const e = document.querySelector('[data-a1-col="' + k + '"]'); return e && getComputedStyle(e).display !== 'none'; }) };
+      });
+      ok('390/Lv1 모바일 3탭 표시(기본카드/3기준·8분야/역대 설문)', tabs.display !== 'none' && JSON.stringify(tabs.labels) === JSON.stringify(['기본카드', '3기준·8분야', '역대 설문']), tabs);
+      ok('390/Lv1 탭 터치 높이 44px 이상', tabs.heights.every(h => h >= 44), tabs.heights);
+      ok('390/Lv1 한 번에 한 열만(기본 탭=기본카드)', tabs.cols === 1 && JSON.stringify(tabs.visibleCols) === JSON.stringify(['basic']) && JSON.stringify(tabs.selected) === JSON.stringify(['기본카드']), tabs);
+      ok('390/Lv1 기본 탭에서 학교 카드·배구지수 요약 표시', await page.locator('#reportSchoolBasics').isVisible() && await page.locator('#reportBasicCard').isVisible());
+
+      // 3기준·8분야 탭
+      await page.locator('#reportA1TabMeasures').click();
+      await page.waitForFunction(() => document.getElementById('reportA1Grid').dataset.a1Tab === 'measures');
+      const m = await page.evaluate(() => ({ cols: ['basic', 'measures', 'history'].filter(k => getComputedStyle(document.querySelector('[data-a1-col="' + k + '"]')).display !== 'none'),
+        mini: document.getElementById('reportA1MiniBar').dataset.a1Show, miniText: document.getElementById('reportA1MiniBar').innerText.replace(/\s+/g, ' ').trim(),
+        tabsZ: getComputedStyle(document.getElementById('reportA1Tabs')).zIndex, widgetZ: document.getElementById('beaguBwRoot') ? getComputedStyle(document.getElementById('beaguBwRoot')).zIndex : null }));
+      ok('390/Lv1 3기준·8분야 탭: 가운데만 표시 + 상단 학교 요약 유지', JSON.stringify(m.cols) === JSON.stringify(['measures']) && m.mini === 'true' && m.miniText.includes('가상봄초등학교'), m);
+      ok('390/Lv1 볼리 위젯(z 2000)보다 낮은 z-index로 탭 동작', (m.widgetZ === null || Number(m.widgetZ) >= 2000) && (m.tabsZ === 'auto' || Number(m.tabsZ) <= 10), m);
+      await page.evaluate(() => window.scrollTo(0, 0));
+      await page.waitForTimeout(200);
+      await shot(page, 'mobile-measures-390.png');
+
+      // 항목 클릭 → 역대 설문 탭 자동 전환 + 필터
+      await page.locator('#reportA1CenterCharts button.beagu-domain-bar[data-a1-key="D06"]').click();
+      await page.waitForFunction(() => document.getElementById('reportA1Grid').dataset.a1Tab === 'history' && !document.getElementById('reportA1FilterBar').hidden);
+      const f = await rowState(page, 2026);
+      ok('390/Lv1 항목 클릭 → 역대 설문 탭 자동 전환 + 2026 연결 문항(Q34·Q35) 필터', f.hidden === 48 && JSON.stringify(f.linked) === JSON.stringify(['Q34', 'Q35']), f);
+      ok('390/Lv1 필터 바 + 전체 문항 보기 버튼', (await page.locator('#reportA1FilterBar').innerText()).replace(/\s+/g, ' ').includes('2문항') && await page.locator('#reportA1FilterBar button').isVisible());
+
+      // 검색과 필터 결합
+      await page.locator('#reportA1Search').fill('체험');
+      await page.waitForFunction(() => (document.getElementById('reportA1SearchStatus')?.textContent || '').includes('검색 결과 1문항'), null, { timeout: 10000 });
+      const fs = await rowState(page, 2026);
+      ok('390/Lv1 필터 + 문항 검색(체험) 결합: Q34만 남음(1문항)', fs.total === 1 && JSON.stringify(fs.linked) === JSON.stringify(['Q34']) &&
+        (await page.locator('#reportA1FilterBar').innerText()).replace(/\s+/g, ' ').includes('1문항'), fs);
+      await page.waitForTimeout(250);
+      await shot(page, 'mobile-history-filter-390.png');
+
+      await page.locator('#reportA1SearchClear').click();
+      await page.waitForFunction(() => document.getElementById('reportA1SearchStatus').hidden, null, { timeout: 10000 });
+
+      // 연도 탭 바꾸면 연결 필터 해제, 검색은 연도별로 동작
+      await page.locator('#reportA1YearTabs button[data-a1-year="2025"]').click();
+      await page.waitForFunction(() => document.getElementById('reportA1FilterBar').hidden && JSON.stringify([...document.querySelectorAll('#historyYears > details[open]')].map(d => d.dataset.year)) === '["2025"]');
+      const r25 = await rowState(page, 2025);
+      ok('390/Lv1 연도 탭 2025 전환 시 연결 필터 해제(50문항)', r25.total === 50 && r25.hidden === 0, r25);
+      await page.locator('#reportA1Search').fill('조퇴');
+      await page.waitForFunction(() => (document.getElementById('reportA1SearchStatus')?.textContent || '').includes('2문항'), null, { timeout: 10000 });
+      ok('390/Lv1 2025년 문항 검색(조퇴) 2문항', (await rowState(page, 2025)).total === 2);
+
+      // 기본카드 탭 복귀
+      await page.locator('#reportA1TabBasic').click();
+      await page.waitForFunction(() => document.getElementById('reportA1Grid').dataset.a1Tab === 'basic');
+      ok('390/Lv1 기본카드 탭 복귀 시 학교 카드 다시 표시', await page.locator('#reportSchoolBasics').isVisible());
+      const ov = await overflowOf(page);
+      ok('390/Lv1 가로 넘침 0', ov.sw <= ov.vw + 1, ov);
+      ok('390/Lv1 console/page error 0', errors.length === 0, errors);
+      await page.close();
+    }
+
+    /* ── 4. 390px Lv.0 ─────────────────────────────────────────────── */
+    {
+      const { page, errors } = await open(browser, 390, 0);
+      await page.waitForTimeout(500);
+      ok('390/Lv0 3탭 표시', await page.locator('#reportA1Tabs').isVisible() && await page.locator('#reportA1Tabs button').count() === 3);
+      ok('390/Lv0 기본 탭: 보호 문항 0', await page.locator('#sections .question-row').count() === 0 && await page.locator('#historyYears .report-body').count() === 0);
+      await page.locator('#reportA1TabMeasures').click();
+      await page.waitForFunction(() => document.getElementById('reportA1Grid').dataset.a1Tab === 'measures');
+      ok('390/Lv0 3기준·8분야 탭: 잠금 카드', await page.locator('#reportA1CenterLock').isVisible() && (await page.locator('#reportA1CenterLock').innerText()).includes('🔒 LV.1'));
+      await page.locator('#reportA1TabHistory').click();
+      await page.waitForFunction(() => document.getElementById('reportA1Grid').dataset.a1Tab === 'history');
+      ok('390/Lv0 역대 설문 탭: 잠금 카드 + Lv.1 인증 버튼', await page.locator('#reportA1RightLock').isVisible() && await page.locator('#reportA1RightLock [data-a1-unlock]').isVisible());
+      ok('390/Lv0 보호 문항·연도 본문 여전히 0', await page.locator('#sections .question-row').count() === 0 && await page.locator('#historyYears .report-body').count() === 0);
+      const ov = await overflowOf(page);
+      ok('390/Lv0 가로 넘침 0', ov.sw <= ov.vw + 1, ov);
+      ok('390/Lv0 console/page error 0', errors.length === 0, errors);
+      await page.close();
+    }
+
+    console.log('PASS school-report A1 stage-1 browser — ' + total + ' assertions');
+  } finally { await browser.close(); }
+})().catch(e => { console.error(e && e.stack || e); process.exitCode = 1; });

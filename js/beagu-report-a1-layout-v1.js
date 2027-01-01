@@ -1,0 +1,833 @@
+/* beagu-report-a1-layout-v1.js — school-report.html A안 1단계 (2027-01-01 #69961·#69998)
+ *
+ * - HTML/CSS 레이아웃 레이어다. 데스크탑(≥1100px)은 3열(기본카드 | 3기준·8분야 | 역대 설문결과),
+ *   모바일(<1100px)은 3탭(기본카드 / 3기준·8분야 / 역대 설문)으로 나눈다.
+ * - 가운데 3기준·8분야의 항목(2026 kr3x8 · 2025 분야별 지수)을 누르면 오른쪽 ‘역대 설문결과’에서
+ *   그 연도·그 기준/분야에 연결된 문항만 남기고 스크롤한다. ‘전체 문항 보기’로 해제한다.
+ * - 오른쪽 패널에 연도 탭(2026·2025·2024·2023·전체)과 문항 검색을 붙인다.
+ * - 기존 school-report.html 렌더러·레벨 잠금(Lv.0/Lv.1/Lv.2)·실DB·만족도 별점·승진가산점·공시·
+ *   유사학교·주변학교·볼리 위젯·체류 배구공·첫 방문 투어는 건드리지 않고 DOM만 재배치·장식한다.
+ * - 이 파일이 없거나 실행되지 않으면(계약 테스트의 스크립트 allow-list 등) 기존 화면 그대로다.
+ *   스타일은 모두 html[data-report-a1="on"] 아래에서만 동작한다.
+ */
+(function (W, D) {
+  'use strict';
+  if (!W || !D) return;
+  if (W.BeaguReportA1 && W.BeaguReportA1.version) return;
+
+  var VERSION = '20270101-reporta1';
+  var YEARS = [2026, 2025, 2024, 2023];
+
+  // 공식 명칭 통일(#2415·#2416): 3기준 · 8분야. 키(T·J·P·D01~D08)와 방향(높을수록 부담)은 기존 그대로다.
+  var CRITERIA = [['T', '시간의 보장'], ['J', '존엄과 자율성'], ['P', '공정하고 투명한 운영']];
+  var FIELDS = [
+    ['D01', '교직 자율성과 역할'], ['D02', '교직원 관계와 문화'], ['D03', '근무와 휴가'], ['D04', '수업과 업무 부담'],
+    ['D05', '업무분장과 학교 운영'], ['D06', '교외 체험학습'], ['D07', '교사 근무환경'], ['D08', '학생·학부모 관계와 대응']
+  ];
+  var LABEL = {};
+  var KIND = {};
+  CRITERIA.forEach(function (c) { LABEL[c[0]] = c[1]; KIND[c[0]] = 'criteria'; });
+  FIELDS.forEach(function (f) { LABEL[f[0]] = f[1]; KIND[f[0]] = 'field'; });
+
+  // 문항 ↔ 3기준·8분야 연결표 (연구용 분류 태그).
+  // 출처: 2027-01-01 석담님이 승인한 시안 baegu-v3.html의 Q 배열 태그(문항 번호만 옮김).
+  // 점수·비율 같은 수치는 담지 않는다. 2023·2024 소급 수치의 DB 승인·연동은 2단계(닷) 몫이다.
+  var LINK = {
+    '2026': {
+      T: ['Q02', 'Q03', 'Q12', 'Q18', 'Q21', 'Q22', 'Q23', 'Q24', 'Q25', 'Q26', 'Q34', 'Q35', 'Q39', 'Q41', 'Q42', 'Q45'],
+      J: ['Q01', 'Q04', 'Q05', 'Q10', 'Q11', 'Q13', 'Q29', 'Q30', 'Q38', 'Q40', 'Q41', 'Q42', 'Q43', 'Q44', 'Q45'],
+      P: ['Q06', 'Q07', 'Q08', 'Q09', 'Q27', 'Q28', 'Q32', 'Q36', 'Q40'],
+      D01: ['Q01', 'Q05', 'Q27', 'Q28', 'Q30'], D02: ['Q04', 'Q13', 'Q29', 'Q36', 'Q40'], D03: ['Q02', 'Q03', 'Q12', 'Q18', 'Q22', 'Q27'],
+      D04: ['Q21', 'Q23', 'Q24', 'Q25', 'Q26', 'Q35', 'Q38'], D05: ['Q06', 'Q07', 'Q08', 'Q09', 'Q32'], D06: ['Q34', 'Q35'],
+      D07: ['Q39', 'Q40', 'Q41', 'Q42', 'Q43', 'Q44', 'Q45'], D08: ['Q10', 'Q11']
+    },
+    '2025': {
+      T: ['Q01', 'Q02', 'Q05', 'Q07', 'Q08', 'Q12', 'Q15', 'Q16', 'Q22', 'Q23', 'Q29', 'Q31', 'Q40'],
+      J: ['Q10', 'Q13', 'Q14', 'Q18', 'Q20', 'Q21', 'Q24', 'Q25', 'Q26', 'Q27', 'Q28', 'Q34', 'Q36', 'Q37', 'Q39'],
+      P: ['Q11', 'Q19', 'Q32', 'Q33', 'Q35', 'Q38', 'Q42', 'Q45', 'Q46', 'Q47', 'Q48', 'Q49'],
+      D01: ['Q13', 'Q25', 'Q33', 'Q34', 'Q40'], D02: ['Q01', 'Q11', 'Q14', 'Q21', 'Q24', 'Q26', 'Q28', 'Q47', 'Q48'],
+      D03: ['Q05', 'Q12', 'Q29', 'Q46'], D04: ['Q07', 'Q08', 'Q15', 'Q49'], D05: ['Q16', 'Q19', 'Q22', 'Q23', 'Q32', 'Q35', 'Q42'],
+      D06: ['Q02', 'Q31'], D07: ['Q10', 'Q18', 'Q20', 'Q36', 'Q37', 'Q38', 'Q39', 'Q45'], D08: ['Q27']
+    },
+    '2024': {
+      T: ['Q02', 'Q07', 'Q08', 'Q13', 'Q14'], J: ['Q01', 'Q04', 'Q05', 'Q06', 'Q11', 'Q12'], P: ['Q09'],
+      D01: ['Q01', 'Q04', 'Q12'], D02: ['Q05', 'Q06'], D03: ['Q02'], D04: ['Q07', 'Q08', 'Q13', 'Q14'], D05: ['Q09'], D06: [], D07: ['Q11'], D08: []
+    },
+    '2023': {
+      T: ['Q02', 'Q03', 'Q08'], J: ['Q01', 'Q04', 'Q05', 'Q06'], P: ['Q09'],
+      D01: ['Q01', 'Q04'], D02: ['Q05', 'Q06'], D03: ['Q02', 'Q03'], D04: ['Q08'], D05: ['Q09'], D06: [], D07: [], D08: []
+    }
+  };
+
+  var st = {
+    built: false, inSync: false, dirty: false, scheduled: false,
+    tier: 0, schoolId: '', demo: false, latestLoading: false,
+    tab: 'basic', yearTab: null, filter: null, search: '', searchRaw: '',
+    expectToggle: new Map(), lastPanel: undefined, pendingScroll: false, refreshKey: ''
+  };
+
+  function $(id) { return D.getElementById(id); }
+  function bridge() { return W.BeaguReportA1Bridge || null; }
+  function isReport() { return !!(D.body && D.body.classList.contains('beagu-page-report') && $('mainContent')); }
+  function isMobile() {
+    try { return W.matchMedia('(max-width: 1099px)').matches; }
+    catch (e) { return (W.innerWidth || 0) < 1100; }
+  }
+  function yearBody(year) {
+    return D.querySelector('#historyYears > details[data-year="' + year + '"] > .report-body');
+  }
+  function visibleYears() {
+    if (st.yearTab === 'all') return YEARS.slice();
+    if (st.yearTab == null) return [];
+    return [Number(st.yearTab)];
+  }
+  function pad(n) { return String(n).padStart(2, '0'); }
+
+  /* ────────────────────────── 셸 구성(1회) ────────────────────────── */
+  function ensureShell() {
+    if (st.built) return;
+    var main = $('mainContent');
+    if (!main) return;
+
+    var tabs = D.createElement('div');
+    tabs.id = 'reportA1Tabs';
+    tabs.className = 'a1-tabs';
+    tabs.setAttribute('role', 'tablist');
+    tabs.setAttribute('aria-label', '학교 상세 보기 구분');
+    tabs.innerHTML =
+      '<button type="button" class="a1-tab" role="tab" id="reportA1TabBasic" data-a1-tab-btn="basic" aria-controls="reportA1ColLeft" aria-selected="true">기본카드</button>' +
+      '<button type="button" class="a1-tab" role="tab" id="reportA1TabMeasures" data-a1-tab-btn="measures" aria-controls="reportA1ColCenter" aria-selected="false">3기준·8분야</button>' +
+      '<button type="button" class="a1-tab" role="tab" id="reportA1TabHistory" data-a1-tab-btn="history" aria-controls="reportA1ColRight" aria-selected="false">역대 설문</button>';
+
+    var mini = D.createElement('div');
+    mini.id = 'reportA1MiniBar';
+    mini.innerHTML = '<div><strong id="reportA1MiniName"></strong><small id="reportA1MiniMeta"></small></div>' +
+      '<button type="button" id="reportA1MiniBasic">기본카드 보기</button>';
+
+    var grid = D.createElement('div');
+    grid.id = 'reportA1Grid';
+    grid.dataset.a1Tab = st.tab;
+
+    var colLeft = D.createElement('div');
+    colLeft.id = 'reportA1ColLeft';
+    colLeft.dataset.a1Col = 'basic';
+    colLeft.setAttribute('aria-label', '학교 기본카드');
+
+    var colCenter = D.createElement('section');
+    colCenter.id = 'reportA1ColCenter';
+    colCenter.dataset.a1Col = 'measures';
+    colCenter.setAttribute('aria-label', '3기준·8분야 부담 지수');
+    colCenter.innerHTML =
+      '<div id="reportA1CenterHead">' +
+        '<h2>3기준·8분야 부담 지수</h2>' +
+        '<p>항목을 누르면 오른쪽 ‘역대 설문결과’에서 연결된 설문 문항만 모아 보여 줍니다. 점수가 높을수록 부담이 큽니다.</p>' +
+      '</div>' +
+      '<div id="reportA1CenterCharts" hidden></div>' +
+      '<div id="reportA1CenterLock" hidden></div>' +
+      '<div id="reportA1CenterEmpty" hidden></div>';
+
+    var colRight = D.createElement('section');
+    colRight.id = 'reportA1ColRight';
+    colRight.dataset.a1Col = 'history';
+    colRight.setAttribute('aria-label', '역대 설문결과');
+    colRight.innerHTML =
+      '<div id="reportA1RightHead">' +
+        '<div class="a1-right-top"><h2>역대 설문결과</h2></div>' +
+        '<p class="a1-right-sub">연도를 고르고 문항을 검색하면 우리 학교의 공개된 결과를 볼 수 있습니다.</p>' +
+        '<div id="reportA1YearTabs" role="tablist" aria-label="역대 설문 연도"></div>' +
+        '<div id="reportA1SearchWrap">' +
+          '<label class="sr-only" for="reportA1Search">역대 설문 문항 검색</label>' +
+          '<input id="reportA1Search" type="search" enterkeyhint="search" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="문항 검색 (예: 조퇴, 체험학습, Q02)">' +
+          '<button type="button" id="reportA1SearchClear">지우기</button>' +
+        '</div>' +
+        '<p id="reportA1SearchStatus" aria-live="polite" hidden></p>' +
+        '<div id="reportA1FilterBar" hidden></div>' +
+      '</div>' +
+      '<div id="reportA1RightLock" hidden></div>';
+
+    grid.appendChild(colLeft);
+    grid.appendChild(colCenter);
+    grid.appendChild(colRight);
+
+    // 연도 탭 버튼
+    var yearTabs = colRight.querySelector('#reportA1YearTabs');
+    YEARS.forEach(function (y) {
+      var b = D.createElement('button');
+      b.type = 'button'; b.dataset.a1Year = String(y);
+      b.setAttribute('role', 'tab'); b.setAttribute('aria-selected', 'false');
+      b.setAttribute('aria-controls', 'historyYears');
+      b.textContent = y + '년';
+      yearTabs.appendChild(b);
+    });
+    var all = D.createElement('button');
+    all.type = 'button'; all.dataset.a1Year = 'all';
+    all.setAttribute('role', 'tab'); all.setAttribute('aria-selected', 'false');
+    all.setAttribute('aria-controls', 'historyYears');
+    all.textContent = '전체';
+    yearTabs.appendChild(all);
+
+    // 기존 노드를 열로 옮긴다(계보·이벤트·레벨 잠금 로직은 그대로).
+    var sticky = main.querySelector('.beagu-report-sticky-group');
+    if (sticky) colLeft.appendChild(sticky);
+    var facilities = $('reportFacilities');
+    if (facilities) colLeft.appendChild(facilities);
+    var invite = $('schoolRecordInvite');
+    if (invite) colLeft.appendChild(invite);
+    // 지표 해석 가이드 버튼은 오른쪽 패널 머리로 옮긴다(기존 리스너 유지).
+    var history = $('reportHistory');
+    var help = (history && history.querySelector('#comparisonHelp')) || $('comparisonHelp');
+    if (history) colRight.appendChild(history);
+    if (help) colRight.querySelector('.a1-right-top').appendChild(help);
+
+    // 탭·3열은 권한 안내 아래, 나머지 기존 섹션(맞춤형 AI 상담 등) 앞에 둔다.
+    var anchor = $('reportAuthFeedback');
+    if (!anchor || anchor.parentElement !== main) anchor = $('tierPanel');
+    var after = anchor && anchor.parentElement === main ? anchor.nextSibling : main.firstChild;
+    main.insertBefore(mini, after);
+    main.insertBefore(tabs, mini.nextSibling);
+    main.insertBefore(grid, tabs.nextSibling);
+
+    // 탭 클릭
+    tabs.addEventListener('click', function (e) {
+      var b = e.target.closest && e.target.closest('button[data-a1-tab-btn]');
+      if (!b) return;
+      setTab(b.dataset.a1TabBtn, true);
+    });
+    mini.querySelector('#reportA1MiniBasic').addEventListener('click', function () { setTab('basic', true); });
+
+    // 연도 탭 클릭: 연도를 직접 바꾸면 3기준·8분야 연결 필터는 해제한다.
+    yearTabs.addEventListener('click', function (e) {
+      var b = e.target.closest && e.target.closest('button[data-a1-year]');
+      if (!b) return;
+      var v = b.dataset.a1Year;
+      if (st.filter) { st.filter = null; }
+      setYearTab(v === 'all' ? 'all' : Number(v), { url: true, user: true });
+      schedule();
+    });
+    // 탭 목록 좌우 화살표 이동(접근성)
+    [tabs, yearTabs].forEach(function (list) {
+      list.addEventListener('keydown', function (e) {
+        if (e.key !== 'ArrowLeft' && e.key !== 'ArrowRight') return;
+        var items = Array.prototype.slice.call(list.querySelectorAll('button'));
+        var i = items.indexOf(D.activeElement);
+        if (i < 0) return;
+        e.preventDefault();
+        var next = items[(i + (e.key === 'ArrowRight' ? 1 : items.length - 1)) % items.length];
+        if (next) { next.focus(); next.click(); }
+      });
+    });
+
+    // 문항 검색
+    var search = colRight.querySelector('#reportA1Search');
+    var timer = null;
+    search.addEventListener('input', function () {
+      clearTimeout(timer);
+      timer = setTimeout(function () { setSearch(search.value); }, 120);
+    });
+    search.addEventListener('search', function () { setSearch(search.value); });
+    colRight.querySelector('#reportA1SearchClear').addEventListener('click', function () {
+      search.value = ''; setSearch(''); search.focus();
+    });
+
+    // 3기준·8분야 항목 클릭(위임): kr3x8은 <button>, 2025 분야는 .db-topic 행 + 연결 버튼.
+    colCenter.addEventListener('click', function (e) {
+      var jump = e.target.closest && e.target.closest('.a1-topic-jump');
+      if (jump) { pickMeasure(Number(jump.dataset.a1Year), jump.dataset.a1Key); return; }
+      var btn = e.target.closest && e.target.closest('button.beagu-domain-bar');
+      if (btn) { pickMeasure(Number(btn.dataset.a1Year), btn.dataset.a1Key); return; }
+      var topic = e.target.closest && e.target.closest('.db-topic');
+      if (topic) {
+        if (e.target.closest('.db-size-tip')) return;
+        if (!topic.dataset.a1Key) return;
+        pickMeasure(Number(topic.dataset.a1Year), topic.dataset.a1Key);
+      }
+    });
+
+    // 연도 접힘/펼침(기존 summary 클릭 포함)을 탭 상태와 맞춘다.
+    var histYears = $('historyYears');
+    if (histYears) histYears.addEventListener('toggle', onYearToggle, true);
+
+    st.built = true;
+    W.addEventListener('resize', function () {
+      if (isMobile()) updateMiniBar();
+      schedule();
+    });
+  }
+
+  /* ────────────────────────── 탭 · 연도 탭 ────────────────────────── */
+  function setTab(tab, fromUser) {
+    if (['basic', 'measures', 'history'].indexOf(tab) < 0) tab = 'basic';
+    st.tab = tab;
+    var grid = $('reportA1Grid');
+    if (grid && grid.dataset.a1Tab !== tab) grid.dataset.a1Tab = tab;
+    var tabs = $('reportA1Tabs');
+    if (tabs) {
+      Array.prototype.forEach.call(tabs.querySelectorAll('button[data-a1-tab-btn]'), function (b) {
+        b.setAttribute('aria-selected', String(b.dataset.a1TabBtn === tab));
+      });
+    }
+    updateMiniBar();
+    if (fromUser && isMobile()) {
+      var bar = $('reportA1MiniBar');
+      var top = (bar && bar.dataset.a1Show === 'true') ? bar : $('reportA1Tabs');
+      if (top) top.scrollIntoView({ block: 'start', behavior: 'auto' });
+    }
+  }
+
+  function setYearTab(value, opts) {
+    opts = opts || {};
+    var b = bridge();
+    if (!b || typeof b.ensureYear !== 'function') return;
+    st.yearTab = value;
+    var details = D.querySelectorAll('#historyYears > details');
+    Array.prototype.forEach.call(details, function (d) {
+      var year = Number(d.dataset.year);
+      var want = value === 'all' || year === value;
+      if (want) {
+        if (!d.open) { st.expectToggle.set(year, true); d.open = true; }
+        try { b.ensureYear(year, { open: true, url: !!opts.url }); } catch (e) { /* 기존 렌더러 오류는 legacy가 처리 */ }
+      } else if (d.open) {
+        st.expectToggle.set(year, false); d.open = false;
+      }
+    });
+    syncYearTabUI();
+  }
+
+  function onYearToggle(e) {
+    var d = e.target;
+    if (!d || d.tagName !== 'DETAILS' || !d.dataset || !d.dataset.year) return;
+    var year = Number(d.dataset.year);
+    if (st.expectToggle.has(year) && st.expectToggle.get(year) === d.open) {
+      st.expectToggle.delete(year);
+      return;
+    }
+    if (d.open === false && st.yearTab === year) {
+      // 활성 연도 탭의 본문은 항상 보이도록 되돌린다(탭 UI와 일관성).
+      st.expectToggle.set(year, true); d.open = true; return;
+    }
+    if (d.open === false && st.yearTab === 'all') {
+      // 전체 탭에서도 하나를 접으면 다시 펼쳐 목록을 유지한다.
+      st.expectToggle.set(year, true); d.open = true; return;
+    }
+    // 사용자가 다른 연도를 펼쳤다: 모두 펼쳐졌으면 '전체', 하나만 남았으면 그 연도.
+    var openYears = [];
+    Array.prototype.forEach.call(D.querySelectorAll('#historyYears > details'), function (x) { if (x.open) openYears.push(Number(x.dataset.year)); });
+    if (openYears.length === YEARS.length) st.yearTab = 'all';
+    else if (openYears.length === 1) st.yearTab = openYears[0];
+    syncYearTabUI();
+    schedule();
+  }
+
+  function syncYearTabUI() {
+    var box = $('reportA1YearTabs');
+    if (!box) return;
+    Array.prototype.forEach.call(box.querySelectorAll('button[data-a1-year]'), function (b) {
+      var sel = String(st.yearTab) === b.dataset.a1Year;
+      b.setAttribute('aria-selected', String(sel));
+      b.tabIndex = sel ? 0 : -1;
+    });
+  }
+
+  /* ────────────────────────── 검색 ────────────────────────── */
+  function setSearch(raw) {
+    raw = String(raw == null ? '' : raw).trim();
+    if (st.searchRaw === raw) return;
+    st.searchRaw = raw;
+    st.search = raw.toLocaleLowerCase('ko-KR');
+    schedule();
+  }
+
+  function applySearch() {
+    var raw = st.searchRaw;
+    for (var i = 0; i < YEARS.length; i++) {
+      var year = YEARS[i];
+      var body = yearBody(year);
+      if (!body) continue;
+      if (body.dataset.a1Q === raw) continue;
+      var input = body.querySelector('#questionSearch-' + year);
+      if (!input) continue;
+      body.dataset.a1Q = raw;
+      if (input.value !== raw) input.value = raw;
+      try { input.dispatchEvent(new Event('input', { bubbles: true })); }
+      catch (e) { /* noop */ }
+    }
+    updateSearchStatus();
+  }
+
+  function updateSearchStatus() {
+    var el = $('reportA1SearchStatus');
+    if (!el) return;
+    if (!st.searchRaw) { if (!el.hidden) el.hidden = true; el.textContent = ''; return; }
+    var n = 0, years = visibleYears();
+    for (var i = 0; i < years.length; i++) {
+      var body = yearBody(years[i]);
+      if (!body) continue;
+      var rows = body.querySelectorAll('.question-row');
+      for (var j = 0; j < rows.length; j++) if (!rows[j].classList.contains('a1-row-hidden')) n++;
+    }
+    el.hidden = false;
+    el.textContent = n ? ('‘' + st.searchRaw + '’ 검색 결과 ' + n + '문항') : ('‘' + st.searchRaw + '’와 맞는 문항이 없습니다.');
+  }
+
+  /* ────────────────────────── 3기준·8분야 → 연결 문항 ────────────────────────── */
+  function pickMeasure(year, key) {
+    if (!LABEL[key] || !LINK[String(year)]) return;
+    var same = st.filter && st.filter.year === year && st.filter.key === key;
+    if (same) { clearFilter(); return; }
+    st.filter = { year: year, key: key, label: LABEL[key], kind: KIND[key] };
+    setYearTab(year, { url: true, user: true });
+    if (isMobile()) setTab('history');
+    st.pendingScroll = true;
+    schedule();
+  }
+
+  function clearFilter() {
+    st.filter = null;
+    schedule();
+  }
+
+  function applyFilter() {
+    var f = st.filter;
+    var host = $('reportA1CenterCharts');
+
+    if (host) {
+      Array.prototype.forEach.call(host.querySelectorAll('button.beagu-domain-bar'), function (btn) {
+        var on = !!f && btn.dataset.a1Year === String(f.year) && btn.dataset.a1Key === f.key;
+        btn.setAttribute('aria-pressed', String(on));
+      });
+      Array.prototype.forEach.call(host.querySelectorAll('.db-topic[data-a1-key]'), function (topic) {
+        var on = !!f && topic.dataset.a1Year === String(f.year) && topic.dataset.a1Key === f.key;
+        topic.classList.toggle('a1-selected', on);
+      });
+    }
+
+    var total = 0;
+    for (var i = 0; i < YEARS.length; i++) {
+      var year = YEARS[i];
+      var body = yearBody(year);
+      if (!body) continue;
+      var qset = f && f.year === year ? new Set(LINK[String(year)][f.key] || []) : null;
+      var rows = body.querySelectorAll('.question-row');
+      for (var j = 0; j < rows.length; j++) {
+        var row = rows[j];
+        var codeEl = row.querySelector('.question-code');
+        var code = codeEl ? String(codeEl.textContent || '').trim().split('.')[0] : '';
+        var linked = !!(qset && qset.has(code));
+        var hide = !!(qset && !linked);
+        if (row.classList.contains('a1-row-hidden') !== hide) row.classList.toggle('a1-row-hidden', hide);
+        if (row.classList.contains('a1-linked') !== linked) row.classList.toggle('a1-linked', linked);
+        if (linked) total++;
+      }
+      var groups = body.querySelectorAll('.category-group');
+      for (var g = 0; g < groups.length; g++) {
+        var any = false;
+        var gs = groups[g].querySelectorAll('.question-row');
+        for (var k = 0; k < gs.length; k++) if (!gs[k].classList.contains('a1-row-hidden')) { any = true; break; }
+        var hideG = !!qset && !any;
+        if (groups[g].classList.contains('a1-group-hidden') !== hideG) groups[g].classList.toggle('a1-group-hidden', hideG);
+      }
+    }
+
+    var bar = $('reportA1FilterBar');
+    if (bar) {
+      if (f) {
+        var text = '‘' + f.label + '’ 연결 문항 · ' + f.year + '년 · ' + total + '문항';
+        if (bar.hidden) bar.hidden = false;
+        var span = bar.querySelector('.a1-filter-text');
+        if (!span) {
+          bar.replaceChildren();
+          span = D.createElement('span'); span.className = 'a1-filter-text';
+          var btn = D.createElement('button'); btn.type = 'button'; btn.id = 'reportA1FilterClear'; btn.textContent = '전체 문항 보기';
+          btn.addEventListener('click', clearFilter);
+          bar.appendChild(span); bar.appendChild(btn);
+        }
+        if (span.textContent !== text) span.textContent = text;
+      } else if (!bar.hidden) {
+        bar.hidden = true; bar.replaceChildren();
+      }
+    }
+  }
+
+  /* ────────────────────────── 가운데 차트 옮기기 · 장식 ────────────────────────── */
+  function buildChartCard(year) {
+    var wrap = D.createElement('div');
+    wrap.className = 'a1-chart-card approved-summary';
+    wrap.dataset.a1Year = String(year);
+    wrap.dataset.a1Chart = 'measures';
+    var tags = D.createElement('div');
+    tags.className = 'a1-chart-tags';
+    tags.innerHTML = '<span class="a1-chip a1-chip-school">우리 학교 점수</span>' +
+      '<span class="a1-chip a1-chip-year">' + year + '년</span>' +
+      (year === 2025 ? '<span class="a1-chip a1-chip-ref">전국·지역 참고 배지</span>' : '');
+    wrap.appendChild(tags);
+    return wrap;
+  }
+
+  function tidyApprovedSummary(sum) {
+    if (!sum) return;
+    var meaningful = sum.querySelector('.summary-metric, .beagu-report-domain-chart, .db-topic, .beagu-report-outcomes-grid, .school-compare-grid');
+    var keep = false;
+    if (meaningful && !meaningful.classList.contains('beagu-report-domain-chart')) keep = true;
+    if (sum.querySelector('.summary-metric')) keep = true;
+    if (sum.hasAttribute('data-a1-empty') !== String(!keep)) sum.setAttribute('data-a1-empty', String(!keep));
+  }
+
+  function syncCenterCharts(s) {
+    var host = $('reportA1CenterCharts');
+    if (!host) return;
+    if (st.tier < 1) {
+      if (host.childNodes.length) host.replaceChildren();
+      if (!host.hidden) host.hidden = true;
+      return;
+    }
+    // 권한 하락·철회·만료·탭 숨김 등으로 기존 렌더러가 2026 차트를 비우면(state.kr3x8·domains26 없음)
+    // 옮겨 둔 2026 카드도 즉시 치운다. 보호 자료를 화면에 남기지 않는다.
+    var legacy2026 = !!(s && (s.kr3x8 || s.domains26));
+    if (!legacy2026) {
+      var stale = host.querySelector('.a1-chart-card[data-a1-year="2026"]');
+      if (stale) stale.remove();
+    }
+    for (var i = 0; i < 2; i++) {
+      var year = [2026, 2025][i];
+      if (year === 2026 && !legacy2026) continue;
+      var body = yearBody(year);
+      var sum = body ? body.querySelector('#approvedSummary-' + year) : null;
+      var chart = sum ? sum.querySelector('.beagu-report-domain-chart') : null;
+      var card = host.querySelector('.a1-chart-card[data-a1-year="' + year + '"]');
+      var placed = card ? card.querySelector('.beagu-report-domain-chart') : null;
+      if (chart) {
+        if (placed !== chart) {
+          var wrap = buildChartCard(year);
+          if (card) card.replaceWith(wrap);
+          else if (year === 2026) host.insertBefore(wrap, host.firstChild);
+          else host.appendChild(wrap);
+          wrap.appendChild(chart);
+          if (year === 2025) {
+            var legend = D.createElement('p');
+            legend.className = 'a1-badge-legend';
+            legend.textContent = '숫자와 파란 막대는 우리 학교 점수(높을수록 부담)입니다. ‘중간’ 같은 회색 배지는 전국·지역·비슷한 규모 학교와 견준 참고 위치로, 우리 학교 점수가 아닙니다.';
+            wrap.appendChild(legend);
+          }
+          decorateChart(wrap, year);
+        }
+        tidyApprovedSummary(sum);
+      } else if (card && !placed) {
+        // 연도 본문에 차트가 더 이상 없고(철회·권한 하락 등) 카드에도 없을 때만 치운다.
+        card.remove();
+      }
+    }
+    var has = !!host.querySelector('.a1-chart-card');
+    if (host.hidden === has) host.hidden = !has;
+    var empty = $('reportA1CenterEmpty');
+    if (empty) {
+      if (has) { empty.hidden = true; empty.replaceChildren(); }
+      else {
+        empty.hidden = false;
+        var msg = st.latestLoading ? '3기준·8분야 부담 지수를 불러오는 중입니다.' :
+          (st.demo ? '미리보기에는 실제 학교의 보호 통계가 포함되지 않습니다.' : '이 학교에는 아직 공개 승인된 3기준·8분야 부담 지수가 없습니다. 공개 범위가 확인되면 이곳에 표시됩니다.');
+        if (empty.textContent !== msg) empty.textContent = msg;
+      }
+    }
+  }
+
+  function decorateChart(wrap, year) {
+    if (year === 2026) {
+      var charts = wrap.querySelectorAll('[data-kr3x8]');
+      for (var c = 0; c < charts.length; c++) {
+        var groups = charts[c].querySelectorAll('.kr-scores');
+        var plan = [criteriaKeys(), fieldKeys()];
+        for (var g = 0; g < groups.length; g++) {
+          var keys = plan[g] || [];
+          var bars = groups[g].querySelectorAll('.beagu-domain-bar');
+          for (var b = 0; b < bars.length; b++) {
+            var key = keys[b]; if (!key) continue;
+            var bar = bars[b];
+            if (bar.dataset.a1Key === key && bar.tagName === 'BUTTON') continue;
+            var btn = D.createElement('button');
+            btn.type = 'button';
+            btn.className = bar.className + ' a1-measure';
+            btn.innerHTML = bar.innerHTML;
+            btn.dataset.a1Key = key; btn.dataset.a1Year = String(year);
+            var score = btn.querySelector('strong');
+            btn.setAttribute('aria-label', LABEL[key] + (score ? ' ' + score.textContent : '') + ' · 연결된 설문 문항 보기');
+            if (bar.parentNode) bar.parentNode.replaceChild(btn, bar);
+          }
+        }
+      }
+    } else if (year === 2025) {
+      var sections = wrap.querySelectorAll('.beagu-report-domain-chart.db-layout');
+      for (var s = 0; s < sections.length; s++) {
+        var topics = sections[s].querySelectorAll('.db-topic');
+        for (var t = 0; t < topics.length; t++) {
+          var topic = topics[t];
+          var fkey = FIELDS[t] ? FIELDS[t][0] : '';
+          if (!fkey) continue;
+          if (topic.dataset.a1Key !== fkey) { topic.dataset.a1Key = fkey; topic.dataset.a1Year = String(year); }
+          if (!topic.classList.contains('a1-measure-topic')) topic.classList.add('a1-measure-topic');
+          if (!topic.querySelector('.a1-topic-jump')) {
+            var jump = D.createElement('button');
+            jump.type = 'button';
+            jump.className = 'a1-topic-jump';
+            jump.dataset.a1Key = fkey; jump.dataset.a1Year = String(year);
+            jump.textContent = '연결 문항 보기 ›';
+            jump.setAttribute('aria-label', LABEL[fkey] + ' 관련 설문 문항 보기');
+            if (topic.tagName === 'DETAILS') { topic.appendChild(jump); }
+            else topic.appendChild(jump);
+          }
+        }
+      }
+    }
+    if (wrap.dataset.a1Decorated !== 'true') wrap.dataset.a1Decorated = 'true';
+  }
+
+  function criteriaKeys() { return CRITERIA.map(function (c) { return c[0]; }); }
+  function fieldKeys() { return FIELDS.map(function (f) { return f[0]; }); }
+
+  /* ────────────────────────── Lv.0 잠금 화면 ────────────────────────── */
+  function lockMarkup(kind) {
+    var names = '<ul class="a1-name-list" aria-label="3기준·8분야 항목 이름">' +
+      CRITERIA.map(function (c) { return '<li class="a1-name-crit">' + c[1] + '</li>'; }).join('') +
+      FIELDS.map(function (f) { return '<li>' + f[1] + '</li>'; }).join('') + '</ul>';
+    if (kind === 'center') {
+      return '<div class="a1-lock-box"><span class="a1-lock-badge">🔒 LV.1</span>' +
+        '<strong>3기준·8분야 부담 지수는 Lv.1 인증 후 볼 수 있습니다</strong>' +
+        '<p>Lv.1에서는 우리 학교의 3기준·8분야 부담 지수(0~100점, 높을수록 부담)와 연도별 분야 지수를 확인할 수 있습니다.</p>' +
+        names + '</div>';
+    }
+    return '<div class="a1-lock-box"><span class="a1-lock-badge">🔒 LV.1</span>' +
+      '<strong>역대 설문결과는 Lv.1 인증 후 볼 수 있습니다</strong>' +
+      '<p>Lv.1에서는 2023~2026년 설문 문항별 우리 학교 결과와 전국·지역 비교, 학교 만족도 별점을 확인할 수 있습니다.</p>' +
+      '<button type="button" class="a1-unlock" data-a1-unlock="history">Lv.1 인증하고 보기</button></div>';
+  }
+
+  function showLock() {
+    var host = $('reportA1CenterCharts');
+    if (host) { if (host.childNodes.length) host.replaceChildren(); if (!host.hidden) host.hidden = true; }
+    var empty = $('reportA1CenterEmpty');
+    if (empty) { empty.hidden = true; empty.replaceChildren(); }
+    var center = $('reportA1CenterLock');
+    if (center) {
+      if (!center.dataset.a1Built) { center.innerHTML = lockMarkup('center'); center.dataset.a1Built = '1'; }
+      if (center.hidden) center.hidden = false;
+    }
+    var right = $('reportA1RightLock');
+    if (right) {
+      if (!right.dataset.a1Built) { right.innerHTML = lockMarkup('history'); right.dataset.a1Built = '1'; }
+      if (right.hidden) right.hidden = false;
+    }
+    ['reportA1YearTabs', 'reportA1SearchWrap', 'reportA1SearchStatus', 'reportA1FilterBar'].forEach(function (id) {
+      var el = $(id);
+      if (el && !el.hidden && id !== 'reportA1FilterBar') el.hidden = true;
+      if (el && id === 'reportA1FilterBar' && !el.hidden) { el.hidden = true; el.replaceChildren(); }
+    });
+  }
+
+  function showUnlocked() {
+    var center = $('reportA1CenterLock');
+    if (center && !center.hidden) center.hidden = true;
+    if (center && center.dataset.a1Built) { center.replaceChildren(); delete center.dataset.a1Built; }
+    var host = $('reportA1CenterCharts');
+    if (host && !host.hidden) host.hidden = true; // syncCenterCharts가 내용 유무로 다시 켠다.
+    var empty = $('reportA1CenterEmpty');
+    if (empty) empty.hidden = true;
+    var right = $('reportA1RightLock');
+    if (right && !right.hidden) right.hidden = true;
+    if (right && right.dataset.a1Built) { right.replaceChildren(); delete right.dataset.a1Built; }
+    ['reportA1YearTabs', 'reportA1SearchWrap'].forEach(function (id) {
+      var el = $(id);
+      if (el && el.hidden) el.hidden = false;
+    });
+  }
+
+  /* ────────────────────────── 모바일 미니 바 ────────────────────────── */
+  function updateMiniBar() {
+    var bar = $('reportA1MiniBar');
+    if (!bar) return;
+    var show = isMobile() && st.tab !== 'basic' && !($('mainContent') && $('mainContent').hidden);
+    if (bar.dataset.a1Show !== String(show)) bar.dataset.a1Show = String(show);
+    if (!show) return;
+    var name = ($('schoolName') && $('schoolName').textContent || '').trim();
+    var region = ($('regionText') && $('regionText').textContent || '').trim();
+    var addr = ($('schoolAddress') && $('schoolAddress').textContent || '').trim();
+    var nm = $('reportA1MiniName'), meta = $('reportA1MiniMeta');
+    if (nm && nm.textContent !== name) nm.textContent = name || '학교 정보';
+    var text = [region, addr].filter(Boolean).join(' · ');
+    if (meta && meta.textContent !== text) meta.textContent = text;
+  }
+
+  /* ────────────────────────── 동기화 ────────────────────────── */
+  function prepareHistory() {
+    var hist = $('historyYears');
+    if (!hist) return false;
+    var had = !!hist.querySelector('details');
+    if (!had) {
+      var b = bridge();
+      if (b && typeof b.prepare === 'function') {
+        try { b.prepare(); } catch (e) { return false; }
+      }
+      var now = !!hist.querySelector('details');
+      if (now && st.yearTab != null) {
+        // 권한 변동 등으로 연도 목록이 새로 만들어졌다: 현재 탭을 다시 연다.
+        setYearTab(st.yearTab, {});
+      }
+      return now;
+    }
+    return true;
+  }
+
+  function ensureCenterSource() {
+    var b = bridge();
+    if (!b || st.tier < 1) return;
+    if ($('reportA1CenterCharts') && $('reportA1CenterCharts').querySelector('.a1-chart-card[data-a1-year="2025"]')) return;
+    try { b.ensureYear(2025, { open: false, url: false }); } catch (e) { /* noop */ }
+  }
+
+  function deriveDefaultYear(s) {
+    var sel = Number(s && s.selected);
+    return [2023, 2024, 2025, 2026].indexOf(sel) >= 0 ? 2026 : 2026; // A안: 최신 연도(2026) 기본
+  }
+
+  function syncPanelFromDock() {
+    var main = $('mainContent');
+    var panel = main && main.dataset ? main.dataset.reportPanel : undefined;
+    if (panel === st.lastPanel) return;
+    var prev = st.lastPanel; st.lastPanel = panel;
+    if (prev === undefined) return;
+    if (!isMobile() || st.tier < 1) return;
+    if (panel === 'history' && st.tab !== 'history') {
+      st.tab = 'history';
+      var grid = $('reportA1Grid'); if (grid) grid.dataset.a1Tab = 'history';
+      var tabs = $('reportA1Tabs');
+      if (tabs) Array.prototype.forEach.call(tabs.querySelectorAll('button[data-a1-tab-btn]'), function (b) { b.setAttribute('aria-selected', String(b.dataset.a1TabBtn === 'history')); });
+      updateMiniBar();
+      var anchor = $('reportA1MiniBar');
+      if (!anchor || anchor.dataset.a1Show !== 'true') anchor = $('reportA1Tabs');
+      if (anchor) requestAnimationFrame(function () { anchor.scrollIntoView({ block: 'start', behavior: 'auto' }); });
+    } else if (panel === 'basics' && st.tab !== 'basic') {
+      setTab('basic', true);
+    }
+  }
+
+  function scrollForFilter() {
+    if (!st.pendingScroll) return;
+    st.pendingScroll = false;
+    var f = st.filter;
+    requestAnimationFrame(function () {
+      if (!f) return;
+      if (isMobile()) {
+        var bar = $('reportA1MiniBar');
+        var tabs = (bar && bar.dataset.a1Show === 'true') ? bar : $('reportA1Tabs');
+        if (tabs) tabs.scrollIntoView({ block: 'start', behavior: 'auto' });
+        else { var head0 = $('reportA1RightHead'); if (head0) head0.scrollIntoView({ block: 'start', behavior: 'auto' }); }
+      } else {
+        var head = $('reportA1RightHead');
+        if (head) head.scrollIntoView({ block: 'start', behavior: 'auto' });
+      }
+    });
+  }
+
+  function sync() {
+    if (st.inSync) return;
+    if (!isReport()) return;
+    var main = $('mainContent');
+    st.inSync = true; st.dirty = false;
+    try {
+      ensureShell();
+      if (!st.built) return;
+      var b = bridge();
+      var s = b && typeof b.state === 'function' ? b.state() : null;
+      if (!s || !s.schoolId || main.hidden) { updateMiniBar(); return; }
+      if (!D.documentElement.dataset.reportA1) D.documentElement.dataset.reportA1 = 'on';
+      if (st.schoolId && st.schoolId !== s.schoolId) {
+        // 다른 학교로 바뀌었다: 탭·검색·필터 초기화.
+        st.yearTab = null; st.filter = null; st.searchRaw = ''; st.search = '';
+        var input = $('reportA1Search'); if (input) input.value = '';
+        var bar = $('reportA1FilterBar'); if (bar) { bar.hidden = true; bar.replaceChildren(); }
+      }
+      st.schoolId = s.schoolId; st.tier = Number(s.tier) || 0; st.demo = !!s.demo; st.latestLoading = !!s.latestLoading;
+
+      if (st.tier < 1) {
+        st.yearTab = null; st.filter = null; st.searchRaw = ''; st.search = '';
+        showLock();
+        syncPanelFromDock();
+        updateMiniBar();
+        return;
+      }
+      showUnlocked();
+      var hadHistory = prepareHistory();
+      if (hadHistory) {
+        if (st.yearTab == null) setYearTab(deriveDefaultYear(s), {});
+        // 자료 로딩이 끝난 뒤 한 번 더 기존 연도 렌더러를 깨운다(학교 선택 중 렌더에서 차트가 비어 있던 경우 보정).
+        var loadKey = s.schoolId + '|' + st.tier + '|' + (s.latestLoading ? '1' : '0') + '|' + (s.yearLookupError ? '1' : '0') + '|' + st.yearTab;
+        if (!s.latestLoading && st.refreshKey !== loadKey && typeof b.refresh === 'function') {
+          st.refreshKey = loadKey;
+          try { b.refresh(); } catch (e) { /* noop */ }
+        }
+        ensureCenterSource();
+        syncCenterCharts(s);
+        syncYearTabUI();
+        applySearch();
+        applyFilter();
+        if (st.pendingScroll) scrollForFilter();
+        updateSearchStatus();
+        if (st.filter) {
+          // 필터가 켜져 있는데 대상 연도 본문이 아직 없으면 다시 연다.
+          if (!yearBody(st.filter.year)) { setYearTab(st.filter.year, {}); }
+        }
+      }
+      syncPanelFromDock();
+      updateMiniBar();
+    } catch (e) {
+      if (W.console && console.warn) console.warn('report A1 sync', e);
+    } finally {
+      st.inSync = false;
+    }
+    if (st.dirty) { st.dirty = false; schedule(); }
+  }
+
+  function schedule() {
+    if (st.scheduled) return;
+    st.scheduled = true;
+    var raf = W.requestAnimationFrame || function (fn) { return setTimeout(fn, 16); };
+    raf(function () { st.scheduled = false; sync(); });
+  }
+
+  /* ────────────────────────── 시작 ────────────────────────── */
+  function boot() {
+    if (!isReport()) return;
+    ensureShell();
+    if (st.built) D.documentElement.dataset.reportA1 = 'on';
+    // unlock 버튼(동적 생성) → 기존 Lv.1 인증 흐름 재사용
+    D.addEventListener('click', function (e) {
+      var u = e.target.closest && e.target.closest('[data-a1-unlock]');
+      if (!u) return;
+      var link = D.querySelector('#reportDetailJumps a[href="#reportHistory"]');
+      if (link && typeof link.click === 'function') link.click();
+    });
+    var main = $('mainContent');
+    if (main && typeof MutationObserver === 'function') {
+      var mo = new MutationObserver(function () {
+        if (st.inSync) { st.dirty = true; return; }
+        schedule();
+      });
+      mo.observe(main, { childList: true, subtree: true, attributes: true, attributeFilter: ['hidden', 'data-report-panel', 'open'] });
+      if ($('historyYears')) mo.observe($('historyYears'), { childList: true, subtree: true, attributes: true, attributeFilter: ['open'] });
+    }
+    ['beagu:level-state-change', 'beagu:participation-logged-out', 'beagu:level-state-updated', 'beagu:participation-authenticated', 'beagu:promotion-extended'].forEach(function (ev) {
+      W.addEventListener(ev, schedule);
+    });
+    W.addEventListener('storage', schedule);
+    schedule();
+  }
+
+  W.BeaguReportA1 = {
+    version: VERSION,
+    sync: schedule,
+    openYearTab: function (y) { setYearTab(y === 'all' ? 'all' : Number(y), { user: true, url: true }); schedule(); },
+    setTab: function (t) { setTab(t, true); schedule(); },
+    linkMap: LINK
+  };
+
+  if (D.readyState === 'loading') D.addEventListener('DOMContentLoaded', boot, { once: true });
+  else boot();
+})(window, document);
