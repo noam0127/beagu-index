@@ -1,0 +1,5 @@
+/* 2027-01-01 게임 입장 통일 — 세 게임이 함께 쓰는 시작 안내·상태 줄. */
+.arcade-entry-detail{margin:8px 0 0;font-size:13px;line-height:1.45;font-weight:800;color:#ffe8a5;text-align:center;overflow-wrap:anywhere}
+.arcade-entry-detail:empty{display:none}
+.arcade-entry-detail[hidden]{display:none!important}
+.arcade-entry-note{margin:6px 0 0;font-size:12px;line-height:1.45;font-weight:650;color:#cfe3ff;text-align:center;overflow-wrap:anywhere}

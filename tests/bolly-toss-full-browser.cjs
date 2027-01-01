@@ -64,30 +64,24 @@ const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
         const shot = async (name) => { if (!SHOTS) return; await fs.mkdir(SHOTS, { recursive: true }); await page.screenshot({ path: path.join(SHOTS, name) }); };
 
         await page.goto(origin + '/teacher-bolly-toss.html');
-        await page.waitForSelector('#teacher-bolly-toss-protected:not([hidden]) .toss-arena', { timeout: 15000 });
-        // v20270101: 게이트 통과 뒤 학교 선택이 첫 팝업으로 먼저 뜬다.
-        await page.waitForSelector('#btfSchoolDlg[open]', { timeout: 6000 });
+        // v20270101 입장 통일: 게임이 바로 시작되지 않고, 페이지 안 게임 전 화면에서 학교를 고른 뒤 「▶ 이 학교로 시작」한다.
+        await page.waitForSelector('#teacher-bolly-toss-protected:not([hidden]) #btfStart:not([hidden])', { timeout: 15000 });
         await sleep(350);
-        const firstPopup = await page.evaluate(() => ({
-          open: document.getElementById('btfSchoolDlg').open,
-          inDialog: !!document.querySelector('#btfSchoolDlg #btfSchoolPicker.arcade-school-picker .arcade-school-input'),
-          note: document.querySelector('#btfSchoolDlg #btfSchoolNote')?.textContent || '',
-          text: document.getElementById('btfSchoolDlg').innerText,
+        const startScreen = await page.evaluate(() => ({
+          startVisible: !document.getElementById('btfStart').hidden,
+          gameHidden: document.getElementById('btfGame').hidden,
+          arena: !!document.querySelector('.toss-arena'),
+          inlinePicker: !!document.querySelector('#btfStart #btfSchoolPicker.arcade-school-picker .arcade-school-input'),
+          detail: document.getElementById('btfStartDetail').textContent,
+          primary: document.getElementById('btfStartBtn').textContent,
+          practice: document.getElementById('btfStartPractice').textContent,
+          dialogOpen: document.getElementById('btfSchoolDlg').open,
         }));
-        check('첫 팝업: 학교 선택 시트가 먼저 열림 · 공용 학교 선택기', firstPopup.open && firstPopup.inDialog);
-        check('첫 팝업: 「학교를 고르면 기록이 순위표에 쌓여요」 안내', firstPopup.note === '학교를 고르면 기록이 순위표에 쌓여요' && firstPopup.text.includes('학교를 고르면 기록이 순위표에 쌓여요'));
-        await shot(touch ? 'mobile-00-first-popup.png' : 'desktop-00-first-popup.png');
-        // 고르지 않고 닫으면 학교 없이 바로 플레이 + 안내 한 번
-        await page.locator('#btfSchoolDlg .btf-sheet-head button').click();
-        await page.waitForSelector('#btfSchoolDlg', { state: 'hidden' });
-        await sleep(300);
-        const dismissed = await page.evaluate(() => ({
-          toast: document.getElementById('btfToast').textContent,
-          shown: document.getElementById('btfToast').classList.contains('is-show'),
-          state: document.querySelector('.toss-arena').beaguToss.getState().state,
-        }));
-        check('첫 팝업을 닫으면 학교 없이 바로 플레이(ready) + 안내 토스트 한 번', dismissed.state === 'ready' && dismissed.shown && dismissed.toast === '학교를 고르면 기록이 순위표에 쌓여요', dismissed);
-        await sleep(2300);
+        check('게임 전 화면: 학교 선택기가 페이지 안에 인라인 · 자동 팝업 없음 · 시작 전에는 무대 없음', startScreen.startVisible && startScreen.inlinePicker && !startScreen.dialogOpen && startScreen.arena === false && startScreen.gameHidden, startScreen);
+        check('게임 전 화면: 「🏫 학교 선택하기」·「🏫 학교 없이 연습하기」·난이도 안내', startScreen.primary === '🏫 학교 선택하기' && startScreen.practice === '🏫 학교 없이 연습하기' && startScreen.detail === '게임 난이도는 고른 학교가 정합니다.', startScreen);
+        await shot(touch ? 'mobile-00-start.png' : 'desktop-00-start.png');
+        // 학교 없이 연습하기 → 학교 없이 바로 시작(타이머·공은 시작 뒤에만)
+        await page.locator('#btfStartPractice').click();
         await page.waitForSelector('#teacher-bolly-toss-protected:not([hidden]) .toss-arena', { timeout: 15000 });
         await sleep(300);
 
@@ -171,6 +165,7 @@ const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
         // ── 학교 선택 → 칩 · 난이도 추천(hard) ──
         await page.locator('#btfSchoolBtn').click();
         await page.waitForSelector('#btfSchoolDlg[open]');
+        check('게임 중 학교 변경: 같은 공용 선택기가 시트 안으로 옮겨진다', await page.evaluate(() => !!document.querySelector('#btfSchoolDlg #btfSchoolPicker.arcade-school-picker .arcade-school-input')));
         await page.locator('#btfSchoolDlg .arcade-school-input').fill('검증');
         await page.waitForSelector('#btfSchoolDlg .arcade-school-option');
         await shot(touch ? 'mobile-05-school.png' : 'desktop-05-school.png');

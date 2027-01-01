@@ -622,8 +622,10 @@ for(const [width,tier] of [[390,0],[768,1],[1440,2]]){
   selectedSchool={...selectedSchool,difficulty:'easy',eligible:true};
   await page.goto(origin+'/teacher-run.html?school_id='+selectedSchool.school_id);
   await page.locator('#teacher-run-protected').waitFor({state:'visible'});
-  await page.getByRole('button',{name:'▶ 이 학교로 시작',exact:true}).waitFor();
-  await page.getByRole('button',{name:'▶ 이 학교로 시작',exact:true}).click();
+  // 2027-01-01 입장 통일: 주 시작 버튼은 별빛교직, 기존(4.0) 티쳐런은 작은 보조 링크로 시작한다.
+  await page.getByRole('button',{name:'▶ 이 학교로 시작 · 별빛교직',exact:true}).waitFor();
+  await page.locator('#classic-entry').waitFor();
+  await page.locator('#classic-entry').click();
   await page.waitForFunction(()=>window.__run4Fixture?.snapshot().state==='playing');
   assert.equal(await page.locator('.hud').isVisible(),false);assert.equal(await page.locator('.arcade-survival-health').isVisible(),false);assert.equal(await page.locator('#run-fullscreen-health-progress').isVisible(),true);assert.equal(await page.locator('#run-fullscreen-situation').isVisible(),false);
   let result;
@@ -656,7 +658,7 @@ for(const [width,tier] of [[390,0],[768,1],[1440,2]]){
    selectedSchool={...selectedSchool,difficulty};
    await page.goto(origin+'/teacher-run-4-preview.html?school_id='+selectedSchool.school_id);
    await page.locator('#teacher-run-protected').waitFor({state:'visible'});
-   const start=page.getByRole('button',{name:'▶ 이 학교로 시작',exact:true});await start.waitFor();
+   const start=page.locator('#classic-entry');await start.waitFor();
    await page.evaluate(()=>{let seed=20261125;Math.random=()=>{seed=(Math.imul(seed,1664525)+1013904223)>>>0;return seed/4294967296;};});
    await start.click();await page.waitForFunction(()=>window.__run4Fixture?.snapshot().state==='playing');
    let run;

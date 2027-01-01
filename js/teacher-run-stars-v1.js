@@ -220,11 +220,73 @@
       polygon(c,[x0-dir*2,HOME,x0-dir*10,HOME-4,x0-dir*10,HOME+4],"#8effd6");
       c.restore();
     }
+    function streakRing(c, s) {
+      if (!s.streak && !s.shield) return;
+      const r = 20, n = 12;
+      for (let i = 0; i < n; i++) {
+        const a = -Math.PI / 2 + i * TAU / n;
+        const on = s.shield ? true : i < s.streak;
+        c.globalAlpha = on ? 1 : .3;
+        c.fillStyle = s.shield ? "#94ffdc" : on ? (s.streak >= 10 ? "#ffe38a" : "#b8f5ff") : "#dfeeff";
+        c.beginPath(); c.arc(s.x + Math.cos(a) * r, s.y + Math.sin(a) * r, on ? 1.9 : 1.1, 0, TAU); c.fill();
+      }
+      c.globalAlpha = 1;
+    }
+    function drawFx(c, s) {
+      for (const f of s.fx || []) {
+        const age = (s.tick - f.start) / 60;
+        if (age < 0 || age > 1.05) continue;
+        const k = age / 1.05;
+        const big = f.kind === "hit" || f.kind === "pickup" || f.kind === "bonus" || f.kind === "block" || f.kind === "shield";
+        c.save();
+        c.globalAlpha = k < .7 ? 1 : Math.max(0, 1 - (k - .7) / .3);
+        c.font = (big ? "900 15px " : "800 12px ") + "-apple-system,BlinkMacSystemFont,'Noto Sans KR',sans-serif";
+        c.textAlign = "center";
+        c.lineWidth = 3; c.strokeStyle = "rgba(5,14,34,.85)";
+        const y = f.y - 8 - k * 22;
+        c.strokeText(f.text, f.x, y);
+        c.fillStyle = f.kind === "hit" ? "#ff8a80" : f.kind === "graze" ? "#ffe8a3" : f.kind === "bonus" ? "#ffd76a" : "#9cffe4";
+        c.fillText(f.text, f.x, y);
+        c.restore();
+      }
+    }
+    function drawBanner(c, s, reduce) {
+      const b = s.banner;
+      if (!b) return;
+      const age = (s.tick - b.start) / 60;
+      if (age < 0 || age > 2.25) return;
+      const fadeIn = Math.min(1, age / .18);
+      const fadeOut = age > 1.85 ? Math.max(0, 1 - (age - 1.85) / .4) : 1;
+      const cy = b.kind === "boss" ? 182 : 170;
+      c.save();
+      c.globalAlpha = fadeIn * fadeOut;
+      if (!reduce && age < .24) c.translate(0, (1 - age / .24) * 8);
+      c.textAlign = "center";
+      if (b.kind === "clear") {
+        c.fillStyle = "rgba(8,16,40,.74)"; c.fillRect(24, cy - 40, W - 48, 78);
+        c.strokeStyle = "#ffd76a"; c.lineWidth = 1.5; c.strokeRect(24, cy - 40, W - 48, 78);
+        c.fillStyle = "#ffe38a"; c.font = "900 26px -apple-system,BlinkMacSystemFont,'Noto Sans KR',sans-serif";
+        c.fillText(b.title, W / 2, cy + 0);
+        c.fillStyle = "#9cffe4"; c.font = "800 13px -apple-system,BlinkMacSystemFont,'Noto Sans KR',sans-serif";
+        c.fillText(b.sub, W / 2, cy + 24);
+      } else if (b.kind === "chapter") {
+        c.fillStyle = "rgba(8,16,40,.55)"; c.fillRect(34, cy - 22, W - 68, 44);
+        c.fillStyle = "#eaf3ff"; c.font = "900 21px -apple-system,BlinkMacSystemFont,'Noto Sans KR',sans-serif";
+        c.fillText(b.title, W / 2, cy + 7);
+      } else if (b.kind === "boss") {
+        c.fillStyle = "rgba(40,10,26,.72)"; c.fillRect(38, cy - 20, W - 76, 40);
+        c.strokeStyle = "#ff9d7a"; c.lineWidth = 1.2; c.strokeRect(38, cy - 20, W - 76, 40);
+        c.fillStyle = "#ffd27f"; c.font = "900 17px -apple-system,BlinkMacSystemFont,'Noto Sans KR',sans-serif";
+        c.fillText(b.title, W / 2, cy + 6);
+      }
+      c.restore();
+    }
     function draw(game,hero=root.TeacherCast.teachers[0]) {
       const {s,path} = game, p=s.phase,c=ctx;
       if(lastSky!==p.index){backdrop=sky(p.index);lastSky=p.index;}
       c.setTransform(1,0,0,1,0,0);c.drawImage(backdrop,0,0);
       c.setTransform(scale,0,0,scale,0,0);
+      if ((s.shake || 0) > 0 && !reduce) c.translate(Math.sin(s.tick * 2.3) * s.shake * .35, Math.cos(s.tick * 1.9) * s.shake * .35);
       const scroll = reduce ? 0 : s.time*32;
       for(let i=0;i<63;i++){
         const y=(i*67+scroll*(1+i%3*.35))%H;
@@ -281,7 +343,17 @@
         }
       }
       c.globalAlpha=1;
+      if (!p.rest && (p.boss || p.warning) && !reduce) {
+        const pulse = .5 + .5 * Math.sin(s.time * 7);
+        const vg = c.createRadialGradient(W / 2, H / 2, 110, W / 2, H / 2, 280);
+        vg.addColorStop(0, "rgba(255,92,70,0)");
+        vg.addColorStop(1, "rgba(255,92,70," + (.07 + (p.boss ? .10 : .04) + pulse * .05).toFixed(3) + ")");
+        c.fillStyle = vg; c.fillRect(-24, -24, W + 48, H + 48);
+      }
       teacher(s,hero);
+      streakRing(c,s);
+      drawFx(c,s);
+      drawBanner(c,s,reduce);
     }
     return {draw,resize};
   }

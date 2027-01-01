@@ -32,7 +32,7 @@ for(const school of ['teacher-volleyball.html','teacher-run.html']){
 assert.match(read('home.html'),/href="games.html"/);
 if(/href="teacher-volleyball-duel\.html">(?:게임 시작|▶️ PLAY)/.test(read('games.html'))){assert.match(read('games.html'),/href="teacher-volleyball-duel\.html">(?:게임 시작|▶️ PLAY)/);assert.match(read('teacher-volleyball-duel.html'),/href="teacher-volleyball\.html"/);}else assert.match(read('games.html'),/href="teacher-volleyball\.html"/);
 assert.match(read('games.html'),/href="teacher-run.html"/);
-assert.match(shell,/js\/arcade-history-v1\.js\?v=(?:11119-unified-name|12304|20270101-bt1)/);
+assert.match(shell,/js\/arcade-history-v1\.js\?v=(?:11119-unified-name|12304|20270101-gamefun1)/);
 assert.match(read('styles/arcade-cabinet-v1.css'),/arcade-rank-school-link::after/);
 const script=route.match(/<script>([\s\S]*?)<\/script>/)?.[1];
 assert.ok(script);
@@ -66,7 +66,7 @@ if(read('teacher-volleyball-duel.html').includes('boot.mjs?v=1290706b')){
 }
 
 // The current entry surface exposes only solo and random; no invite or rematch actions.
-if(/boot\.mjs\?v=(?:13209-queue|indischool-lounge1)/.test(read('teacher-volleyball-duel.html'))){
+if(/boot\.mjs\?v=(?:13209-queue|indischool-lounge1|20270101-gameentry1|20270101-volleyfun1)/.test(read('teacher-volleyball-duel.html'))){
  const {mountLobby}=await import('../js/volleyball-pvp/r21/lobby.mjs');
  const nodes=[],doc={createElement(tag){return {tag,attrs:{},children:[],append(...items){this.children.push(...items)},setAttribute(k,v){this.attrs[k]=v},addEventListener(k,fn){this[k]=fn}}}};
  const root={ownerDocument:doc,append(...items){nodes.push(...items)}};

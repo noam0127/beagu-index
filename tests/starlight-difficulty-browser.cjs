@@ -41,6 +41,7 @@ async function fixture(browser, width, height, options = {}) {
   });
   await context.addInitScript(() => {
     localStorage.setItem("beagu-level-session-v1", "fixture-verified");
+    try { localStorage.setItem("beagu_first_visit_tour_v1", JSON.stringify({done:true,reason:"fixture"})); } catch (_) {}
     let api;
     Object.defineProperty(window, "TeacherSemester", {get:() => api, set: real => {
       api = {...real, create(...args) { const g = real.create(...args); window.matchState = g; return g; }};

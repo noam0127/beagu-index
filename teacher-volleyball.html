@@ -146,6 +146,7 @@ canvas{aspect-ratio:9/5;width:100%;max-width:100%;background:#bfe6f8;cursor:defa
 <link rel="stylesheet" href="styles/arcade-fullscreen-v1.css?v=11116-contain">
 <link rel="stylesheet" href="styles/arcade-scroll-rail-v1.css?v=20261120-rightscroll1">
 <link rel="stylesheet" href="styles/arcade-school-picker-v1.css?v=20261218-entry1">
+<link rel="stylesheet" href="styles/arcade-game-entry-v1.css?v=20270101-gameentry1">
 <link rel="stylesheet" href="styles/beagu-ui-refresh-v2.css?v=20261118-compare5">
 <script>if(window.self!==window.top)document.documentElement.classList.add("beagu-embedded");</script>
 <link rel="stylesheet" href="styles/beagu-site-header-v1.css?v=nav-53c73ce46ea7">
@@ -248,6 +249,7 @@ canvas{aspect-ratio:9/5;width:100%;max-width:100%;background:#bfe6f8;cursor:defa
 <script src="js/arcade-leaderboard-v1.js?v=20261227-v202228o"></script>
 <script src="js/volley-match-bonus-v1.js?v=11115-deuce"></script>
 <script src="js/arcade-school-picker-v1.js?v=20261218-entry1"></script>
+<script src="js/arcade-game-entry-v1.js?v=20270101-gameentry1"></script>
 <script src="js/arcade-fullscreen-v1.js?v=11112-wide"></script>
 <script src="js/arcade-scroll-rail-v1.js?v=140"></script>
 <script src="js/arcade-play-lock-v1.js?v=140"></script>
@@ -255,6 +257,7 @@ canvas{aspect-ratio:9/5;width:100%;max-width:100%;background:#bfe6f8;cursor:defa
 <script src="js/arcade-bgm-v1.js?v=20261123-cc0-v1"></script>
 <script src="js/arcade-fire-court-bgm-v1.js?v=11119-audio"></script>
 <script src="js/volley-touch-v1.js?v=11111"></script>
+<script src="js/volley-fx-v1.js?v=20270101-volleyfun1"></script>
 <script src="js/volley-diamond-special-v1.js?v=13300"></script>
 <script src="js/volley-special-cinematic-v1.js?v=13300"></script>
 <script src="js/beagu-game-rank-reader-v12304.js?v=12311"></script>
@@ -370,7 +373,8 @@ canvas{aspect-ratio:9/5;width:100%;max-width:100%;background:#bfe6f8;cursor:defa
     spikeBufferFrames:0,dashFrames:0,dashCooldownFrames:0,dashX:1,dashY:0,uiTick:0,playFrames:0,activeFrames:0,
     hitStopFrames:0,impactFrames:0,impactX:0,impactY:0,bossWarnFrames:0,bossCooldownFrames:0,
     maxDeficit:0,winStreak:0,bestStreak:0,pointCheer:"",recordBroken:false,timeRecordBroken:false,endedEarly:false,
-    rescueUsed:false,qualityText:"",qualityFrames:0,winCheer:"" };
+    rescueUsed:false,qualityText:"",qualityFrames:0,winCheer:"",
+    banner:null,bannerFrames:0,scorePop:"",scorePopFrames:0,rallyHits:0,sparks:[] };
   const special=window.BeaguVolleySpecial.create({reducedMotion:window.matchMedia("(prefers-reduced-motion: reduce)").matches});
   const cinematic=window.BeaguVolleyCinematic.create({court:courtElement,gameCanvas:canvas});
   const specialHud=document.getElementById("volley-special-hud"),specialButton=document.getElementById("volley-special-button");
@@ -577,13 +581,24 @@ canvas{aspect-ratio:9/5;width:100%;max-width:100%;background:#bfe6f8;cursor:defa
   const bgm=window.BeaguFireCourtBgm.create("volleyball");
   let soundOn=true,audioContext=null;
   try{const setting=localStorage.getItem(SOUND_KEY);if(setting!==null)soundOn=setting==="1";}catch(e){}
+  // 2027-01-01 선생님배구 효과음(WebAudio 합성) — 1:1 대결과 같은 소리 모듈. 프레젠테이션 전용.
+  const volleySfx=window.BeaguVolleySfx?window.BeaguVolleySfx.create({getContext:()=>bgm.getContext(),isEnabled:()=>soundOn,persist:false}):null;
+  function playSfx(name){try{if(volleySfx)volleySfx.play(name);}catch(e){}}
+  function setBanner(text,kind){state.banner={text,kind:kind||"info"};state.bannerFrames=64;}
+  function spawnSparks(x,y,kind){
+    const count=kind==="super"?26:kind==="spike"?18:kind==="perfect"?12:6;
+    for(let i=0;i<count;i++){const angle=Math.random()*Math.PI*2,speed=(kind==="super"?7.2:kind==="spike"?5.6:3.6)*(.5+Math.random());
+      state.sparks.push({x,y,vx:Math.cos(angle)*speed,vy:Math.sin(angle)*speed-1.4,life:16+Math.floor(Math.random()*14),max:30,size:3+Math.random()*4,
+        color:kind==="perfect"?"#fff6a8":kind==="super"?"#ffb347":"#ffe27a"});}
+    if(state.sparks.length>90)state.sparks.splice(0,state.sparks.length-90);
+  }
   function syncSoundUI(){
     soundButton.textContent=soundOn?"🔊":"🔇";
     soundButton.setAttribute("aria-pressed",String(soundOn));
     soundButton.setAttribute("aria-label",soundOn?"소리 끄기":"소리 켜기");
   }
   syncSoundUI();
-  function unlockSound(){if(soundOn)audioContext=bgm.unlock();}
+  function unlockSound(){if(soundOn)audioContext=bgm.unlock();try{if(volleySfx)volleySfx.unlock();}catch(e){}}
   function tone(freq,duration=.11,type="sine",volume=.055,delay=0,toFreq=null){
     if(!soundOn)return;
     try{
@@ -600,6 +615,7 @@ canvas{aspect-ratio:9/5;width:100%;max-width:100%;background:#bfe6f8;cursor:defa
     }catch(e){}
   }
   function spikeSound(superSpike=false){
+    if(volleySfx){volleySfx.play(superSpike?"super":"spike");return;}
     tone(superSpike?470:310,superSpike?.22:.14,"sawtooth",superSpike?.063:.038,0,superSpike?105:145);
     tone(superSpike?730:490,.12,"triangle",.038,.035,superSpike?1100:720);
   }
@@ -666,7 +682,7 @@ canvas{aspect-ratio:9/5;width:100%;max-width:100%;background:#bfe6f8;cursor:defa
     specialBall=ball;ball.vx=0;ball.vy=0;ball.trail.length=0;
     state.hitStopFrames=0;state.impactFrames=0;state.qualityFrames=0;state.flash=0;
     state.spikes++;releaseKeys(true);left.contactFrames=12;
-    setStatus("");spikeSound(true);syncSpecialHUD();return true;
+    setStatus("");spikeSound(true);spawnSparks(ball.x,ball.y,"super");syncSpecialHUD();return true;
   }
   function stepSpecial(){
     const previous=special.view().phase,event=special.step(),view=special.view();
@@ -736,18 +752,23 @@ canvas{aspect-ratio:9/5;width:100%;max-width:100%;background:#bfe6f8;cursor:defa
     resultView.setVisible(state.phase==="finished");
     schoolChooseButton.hidden=!isReady;
     readyTitle.textContent=chosen?.eligible?chosen.school_name:chosen?"조사 참여 필요":"선생님배구 1.0";
-    readyDetail.textContent=chosen?.eligible?(diffName[chosen.difficulty]||"")+" · 준비 완료":
-      chosen?"2026 배구지수 조사 참여 후 시작할 수 있습니다.":"";
+    const entry=window.ArcadeGameEntry;
+    readyDetail.textContent=entry?entry.detail(chosen):
+      (chosen?.eligible?(diffName[chosen.difficulty]||"")+" · 준비 완료":
+      chosen?"2026년 조사 참여 후 시작 가능":"게임 난이도는 고른 학교가 정합니다.");
     readyDetail.hidden=!readyDetail.textContent;
-    schoolChooseButton.textContent=chosen?.eligible?"▶ 이 학교로 시작하기":chosen?"🏫 다른 학교 검색":"🏫 학교 선택하기";
-    schoolChooseButton.setAttribute("aria-label",chosen?.eligible?"선택한 학교로 게임 시작하기":"학교 선택하기");
+    if(entry)entry.applyButton(schoolChooseButton,chosen);
+    else{
+      schoolChooseButton.textContent=chosen?.eligible?"▶ 이 학교로 시작":chosen?"🏫 다른 학교 검색":"🏫 학교 선택하기";
+      schoolChooseButton.setAttribute("aria-label",chosen?.eligible?"선택한 학교로 게임 시작":"학교 선택하기");
+    }
     scoreP.textContent = state.leftScore+" / "+matchTarget(state.leftScore,state.rightScore);
     scoreC.textContent = state.rightScore+" / "+matchTarget(state.leftScore,state.rightScore);
     document.getElementById("volley-fullscreen-my-score").textContent=String(state.leftScore);
     document.getElementById("volley-fullscreen-cpu-score").textContent=String(state.rightScore);
 
     updateScoreProgress();
-    startButton.textContent = state.phase === "starting" ? "⏳ 학교 확인 중" : state.phase === "finished" ? "↻ 다시 하기" : state.phase === "ready" ? "▶ 시작" : "⏹ 여기까지 기록";
+    startButton.textContent = state.phase === "starting" ? "⏳ 학교 확인 중" : state.phase === "finished" ? "↻ 다시 하기" : state.phase === "ready" ? (entry?entry.primaryLabel(chosen):"▶ 이 학교로 시작") : "⏹ 여기까지 기록";
     startButton.disabled = state.phase === "starting" ||
       ((state.phase === "ready" || state.phase === "finished") && schoolPicker.get()?.eligible !== true);
     pauseButton.hidden = !["playing","point","paused"].includes(state.phase);
@@ -775,6 +796,7 @@ canvas{aspect-ratio:9/5;width:100%;max-width:100%;background:#bfe6f8;cursor:defa
     ball.spin=0;
     ball.shadowFrames=0;
     state.hitStopFrames=0;state.impactFrames=0;state.bossWarnFrames=0;
+    state.rallyHits=0;
     ball.trail.length=0;
     activeBalls.length=1;
     // Pickups carry the changed ball count across every rally this match.
@@ -823,7 +845,7 @@ canvas{aspect-ratio:9/5;width:100%;max-width:100%;background:#bfe6f8;cursor:defa
     releaseKeys();
     state.serveLeft=Math.random()<.5;
     state.phase="playing";state.winner="";state.message="";state.flash=0;
-    resetPositions();
+    resetPositions();playSfx("serve");
     if(!canPlayerJump())setStatus(school.school_name+" · EXTREME · 공 2개 · 족쇄 · 점프 불가 · 적 부하");
     else if(currentDifficulty==="easy")setStatus(school.school_name+" · EASY · 날개·동료·관리자 지원");
     else if(currentDifficulty==="normal")setStatus(school.school_name+" · NORMAL · 동료 지원");
@@ -1075,7 +1097,7 @@ canvas{aspect-ratio:9/5;width:100%;max-width:100%;background:#bfe6f8;cursor:defa
       setStatus("🤝 "+(ally.name||"동료")+"가 공을 받아냈어요!");
     }
     hitBall.shadowFrames=12;hitBall.shadowColor="#257d84";
-    tone(540,.09,"triangle",.03);
+    tone(540,.09,"triangle",.03);playSfx(incoming?"block":"toss");
     return true;
   }
   function moveAI() {
@@ -1088,6 +1110,7 @@ canvas{aspect-ratio:9/5;width:100%;max-width:100%;background:#bfe6f8;cursor:defa
        Math.abs(ball.x-right.x)<185&&ball.y<right.y+20){
       state.bossWarnFrames=currentDifficulty==="extreme"?39:32;
       state.bossCooldownFrames=currentDifficulty==="extreme"?190:250;
+      playSfx("warn");
     }
     // Tier-specific reaction delay, aim error, anticipation and jump decisions.
     if(--state.aiRecalc<=0){
@@ -1177,7 +1200,7 @@ canvas{aspect-ratio:9/5;width:100%;max-width:100%;background:#bfe6f8;cursor:defa
       state.qualityFrames=27;
       state.impactFrames=Math.max(state.impactFrames,12);
       state.impactX=ball.x;state.impactY=ball.y;
-      tone(920,.085,"triangle",.04);
+      tone(920,.085,"triangle",.04);playSfx("perfect");spawnSparks(ball.x,ball.y,"perfect");
     }
     const spike = p.side === "left" && (p.impactSpeed >= AUTO_SPIKE_SPEED||state.spikeBufferFrames>0);
     if(p.side==="left"&&spike)state.spikeBufferFrames=0;
@@ -1228,9 +1251,13 @@ canvas{aspect-ratio:9/5;width:100%;max-width:100%;background:#bfe6f8;cursor:defa
       ball.shadowColor=p.side==="left"?"#244363":"#762b4b";
       ball.trail.length=0;
       spikeSound(false);
+      if(bossStrike)playSfx("super");
+      spawnSparks(ball.x,ball.y,bossStrike?"super":"spike");
     }else{
       tone(p.side==="left"?440:390,.07,"triangle",.023);
+      playSfx(p.side==="left"?"receive":"toss");
     }
+    state.rallyHits+=1;
     if (spike) { state.flash=9;state.spikes+=1; }
   }
   function volleyballCongratulations(cpu,difficulty,streak,newScore,newFast){
@@ -1281,6 +1308,8 @@ canvas{aspect-ratio:9/5;width:100%;max-width:100%;background:#bfe6f8;cursor:defa
       (state.timeRecordBroken?"⏱ 최단시간 신기록! ":"")+summary);
     if(won){tone(660,.17,"triangle",.06);tone(880,.18,"triangle",.05,.14);}
     else tone(early?470:240,.18,"triangle",.035);
+    playSfx(won?"win":"lose");
+    setBanner(won?"🏆 승리!":"💪 아쉬운 패배 — 다음 판에!",won?"win":"lose");state.bannerFrames=110;
     const saveResult=ranking?.finish(finalScore,{
       player:state.leftScore,cpu:state.rightScore,baseScore:base,
       survivalBonus:bonus,multiplier,itemScoreDelta,itemScoreEvents,finalScore,victory:won,
@@ -1322,6 +1351,12 @@ canvas{aspect-ratio:9/5;width:100%;max-width:100%;background:#bfe6f8;cursor:defa
       tone(660,.09,"triangle",.03);
       tone(880,.13,"triangle",.03,.1);
     }else tone(leftWins?760:340,.12,leftWins?"triangle":"sawtooth",.038);
+    playSfx(leftWins?"point":"against");
+    state.scorePop=leftWins?"+"+POINT_GAIN:"−"+POINT_LOSS;state.scorePopFrames=48;
+    if(leftWins&&state.winStreak>=2)setBanner("🔥 "+state.winStreak+"연속 득점!","streak");
+    else if(state.leftScore===24)setBanner("🏁 매치포인트!","match");
+    else if(state.rightScore===24)setBanner("⚠ 상대 매치포인트!","warn");
+    if(state.leftScore===24||state.rightScore===24)playSfx("warn");
     if(leftWins&&state.leftScore>=20)state.flash=Math.max(state.flash,17);
     if(matchEnded(state.leftScore,state.rightScore)){
       finishMatch();return;
@@ -1331,6 +1366,13 @@ canvas{aspect-ratio:9/5;width:100%;max-width:100%;background:#bfe6f8;cursor:defa
   }
   function step() {
     if(state.phase==="paused")return;
+    // 2027-01-01 연출 전용 타이머(배너·점수 팝·파티클) — 점수·물리와 무관.
+    if(state.bannerFrames>0)state.bannerFrames--;
+    if(state.scorePopFrames>0)state.scorePopFrames--;
+    if(state.sparks.length){
+      for(const spark of state.sparks){spark.x+=spark.vx;spark.y+=spark.vy;spark.vy+=.34;spark.vx*=.985;spark.life--;}
+      state.sparks=state.sparks.filter(spark=>spark.life>0);
+    }
     // A single simulation clock freezes players, extra balls, items and match time.
     if(state.phase==="playing"&&special.view().phase!=="idle"){stepSpecial();return;}
     if(state.phase==="playing"){
@@ -1428,6 +1470,7 @@ canvas{aspect-ratio:9/5;width:100%;max-width:100%;background:#bfe6f8;cursor:defa
     if (ball.x + R > W) { ball.x = W - R; ball.vx = -Math.abs(ball.vx) * .94; }
     if (ball.y - R < 25) { ball.y = R + 25; ball.vy = Math.abs(ball.vy) * .85; }
     if (Math.abs(ball.x - NET_X) < NET_W / 2 + R && ball.y + R >= NET_TOP && ball.y - R < FLOOR) {
+      if(state.phase==="playing")playSfx("net");
       if (previousY + R <= NET_TOP + 4 && ball.vy > 0) {
         ball.y = NET_TOP - R;
         ball.vy = -Math.max(3.7, Math.abs(ball.vy) * .7);
@@ -1725,6 +1768,30 @@ canvas{aspect-ratio:9/5;width:100%;max-width:100%;background:#bfe6f8;cursor:defa
       for(let i=0;i<15;i++){const fx=(i*79+state.flash*13)%W,fy=(i*41)%270+25;ctx.fillRect(fx,fy,6,6);}
       textLabel(state.flash>18?"⚡ SUPER SPIKE!":"⚡ SPIKE!",clamp(left.x+85,115,W-115),left.y-115,25,"#a94b27","center",250);
     }
+    // 2027-01-01 타격·분위기 연출(파티클·점수 팝·스트릭/매치포인트 배너·랠리 수) — 그림만 바꾼다.
+    for(const spark of state.sparks){
+      ctx.save();ctx.globalAlpha=Math.max(0,Math.min(1,spark.life/spark.max+.15));ctx.fillStyle=spark.color;
+      ctx.fillRect(spark.x-spark.size/2,spark.y-spark.size/2,spark.size,spark.size);ctx.restore();
+    }
+    if(state.rallyHits>=3&&state.phase==="playing"){
+      ctx.save();ctx.globalAlpha=.9;ctx.fillStyle="rgba(12,42,68,.72)";
+      ctx.beginPath();ctx.roundRect(W/2-62,H-26,124,22,11);ctx.fill();
+      textLabel("🔥 랠리 "+state.rallyHits+"회",W/2,H-10,14,"#fff3c4","center",110);ctx.restore();
+    }
+    if(state.scorePopFrames>0){
+      const age=48-state.scorePopFrames,t=Math.min(1,age/8),fade=Math.min(1,state.scorePopFrames/14);
+      ctx.save();ctx.globalAlpha=fade;ctx.translate(W/2,176-t*26);ctx.scale(1+.32*Math.sin(t*Math.PI/2),1+.32*Math.sin(t*Math.PI/2));
+      textLabel(state.scorePop,0,0,38,state.scorePop.startsWith("+")?"#ffe27a":"#ff9aa8","center",260);ctx.restore();
+    }
+    if(state.banner&&state.bannerFrames>0){
+      const age=64-state.bannerFrames,t=Math.min(1,age/7),fade=Math.min(1,state.bannerFrames/12);
+      const color=state.banner.kind==="warn"?"#ffd0d6":state.banner.kind==="lose"?"#dce9ff":"#fff3c4";
+      const bg=state.banner.kind==="warn"?"rgba(120,28,48,.86)":state.banner.kind==="win"?"rgba(24,84,70,.9)":"rgba(12,42,68,.86)";
+      ctx.save();ctx.globalAlpha=fade;ctx.translate(W/2,104);ctx.scale(.82+.18*t,.82+.18*t);
+      ctx.fillStyle=bg;ctx.beginPath();ctx.roundRect(-220,-30,440,60,18);ctx.fill();
+      ctx.strokeStyle="rgba(255,255,255,.35)";ctx.lineWidth=2;ctx.stroke();
+      textLabel(state.banner.text,0,10,27,color,"center",410);ctx.restore();
+    }
     // The ready-state message and action now share one accessible HTML card.
     if (state.phase === "paused") overlay("PAUSE", "");
     else if(state.phase==="point"){
@@ -1790,6 +1857,7 @@ canvas{aspect-ratio:9/5;width:100%;max-width:100%;background:#bfe6f8;cursor:defa
   if (typeof ResizeObserver !== "undefined") new ResizeObserver(notifyHeight).observe(embeddedShell);
   window.addEventListener("load", notifyHeight);
   window.addEventListener("resize", notifyHeight);
+  window.addEventListener("pagehide",()=>{try{if(volleySfx)volleySfx.close();}catch(e){}});
   syncUI();
   render();
   requestAnimationFrame(frame);

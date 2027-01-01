@@ -27,6 +27,7 @@ const frame=new Function('env',[
  'const keyboardDirection=(keys.right?1:0)-(keys.left?1:0);const keyboardVertical=(keys.down?1:0)-(keys.up?1:0);',
  'const beforeMoveX=left.x,beforeMoveY=left.y,itemSpeed=1;let lastMoveDirection=1;const window={matchMedia:()=>({matches:!!env.mobile})};',
  'function aimDash(x,y){state.dashFrames=8;state.dashX=x||1;state.dashY=hasPlayerWings()&&canPlayerJump()?y:0;}',
+ 'const playSfx=()=>{},spawnSparks=()=>{},setBanner=()=>{};',
  control,movement,'return {x:left.x,y:left.y,vy:left.vy,flightAllowed};'
 ].join('\n'));
 const make=(difficulty,wing=false,shackle=false)=>({left:{x:180,y:420,vy:0,vx:0,side:'left',jumpLock:false},touchControl:w.BeaguVolleyTouch.create(),keys:{},currentDifficulty:difficulty,wingActive:wing,shackle,attackPointer:null,state:{dashFrames:0,dashX:1,dashY:0}});

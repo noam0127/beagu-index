@@ -53,7 +53,8 @@ assert.match(volley,/<h2 id="volley-ready-title">선생님배구 1\.0<\/h2>/,"st
 assert.doesNotMatch(volley,/위의 학교 검색창에서 선택/,"obsolete instruction removed");
 assert.doesNotMatch(volley,/<h2 id="volley-ready-title">학교를 선택하세요<\/h2>/,"start overlay must not duplicate school selection prompt");
 assert.match(volley,/<div class="volley-ready-icon" aria-hidden="true">🏐<\/div>/,"volleyball uses its sport emoji");
-assert.match(volley,/▶ 이 학교로 시작하기/,"school CTA switches after eligible selection");
+assert.match(volley,/entry\.applyButton\(schoolChooseButton,chosen\)/,"school CTA switches after eligible selection");
+assert.match(volley,/schoolChooseButton\.textContent=chosen\?\.eligible\?"▶ 이 학교로 시작":chosen\?"🏫 다른 학교 검색":"🏫 학교 선택하기";/,"shared start wording without fallback");
 assert.match(volley,/if\(schoolPicker\.get\(\)\?\.eligible===true\)\{void startMatch\(\);return;\}/,
  "selected school starts the match without reopening selection");
 assert.match(html,/href="games\.html/,"home opens Playcourt");assert.match(hub,/href="teacher-run\.html"/,"Playcourt opens gated survival");
@@ -922,7 +923,7 @@ assert.match(volley,/<div class="volley-ready-overlay"[\s\S]*?<div class="volley
 assert.match(volley,/readyOverlay\.hidden=!isReady/,"ready overlay only appears before a match");
 assert.match(volley,/schoolChooseButton\.hidden=!isReady/,"button visibility follows the ready state");
 assert.match(volley,/readyTitle\.textContent=chosen\?\.eligible/,"ready panel reflects chosen school");
-assert.match(volley,/schoolChooseButton\.textContent=chosen\?\.eligible\?"▶ 이 학교로 시작하기"/,
+assert.match(volley,/entry\.applyButton\(schoolChooseButton,chosen\)/ && volley.includes('js/arcade-game-entry-v1.js?v=20270101-gameentry1'),
  "selected eligible school gets an in-panel start button");
 assert.doesNotMatch(volley,/schoolPicker\.mount\.appendChild\(schoolChooseButton\)/,
  "school CTA must not remain in the search bar");

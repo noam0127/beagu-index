@@ -133,6 +133,70 @@
       detach.push(() => node.removeEventListener(name, fn, opts));
     };
     const scoreMusic = soundtrack(music, () => game.s);
+    // v20270101-gamefun: tiny synthesized sound-effects layer (WebAudio; no files, no timers).
+    // Created only from a trusted user gesture and only while sound is on.
+    let audioCtx = null;
+    function ensureAudio(event) {
+      if (audioCtx) {
+        if (audioCtx.state === "suspended") { try { const p = audioCtx.resume(); if (p && p.catch) p.catch(() => {}); } catch (_) {} }
+        return audioCtx;
+      }
+      if (event && event.isTrusted === false) return null;
+      try {
+        const Ctx = root.AudioContext || root.webkitAudioContext;
+        if (!Ctx) return null;
+        audioCtx = new Ctx();
+        if (audioCtx.state === "suspended") { const p = audioCtx.resume(); if (p && p.catch) p.catch(() => {}); }
+      } catch (_) { audioCtx = null; }
+      return audioCtx;
+    }
+    function tone(freq, dur, type, vol, delay, slide) {
+      if (!audioCtx || !sound || document.hidden) return;
+      try {
+        const t = audioCtx.currentTime + (delay || 0);
+        const osc = audioCtx.createOscillator(), gain = audioCtx.createGain();
+        osc.type = type || "sine";
+        osc.frequency.setValueAtTime(freq, t);
+        if (slide) osc.frequency.exponentialRampToValueAtTime(slide, t + dur);
+        gain.gain.setValueAtTime(.0001, t);
+        gain.gain.exponentialRampToValueAtTime(vol || .04, t + .012);
+        gain.gain.exponentialRampToValueAtTime(.0001, t + dur);
+        osc.connect(gain); gain.connect(audioCtx.destination);
+        osc.start(t); osc.stop(t + dur + .03);
+      } catch (_) {}
+    }
+    function chord(freqs, gap, dur, vol, type) {
+      for (let i = 0; i < freqs.length; i++) tone(freqs[i], dur, type, vol, i * gap);
+    }
+    const heardFx = typeof WeakSet === "function" ? new WeakSet() : null;
+    let prevPhase = null;
+    function playFx(f) {
+      switch (f.kind) {
+        case "graze": tone(620 + Math.min(11, game.s.streak) * 46, .045, "sine", .035); break;
+        case "bonus": chord([880, 1175, 1568], .06, .12, .05, "triangle"); break;
+        case "shield": chord([659, 988], .07, .16, .05, "triangle"); break;
+        case "pickup": {
+          const name = f.text || "";
+          if (name.indexOf("커피") === 0) chord([659, 880], .05, .1, .045, "sine");
+          else if (name.indexOf("간식") === 0) chord([587, 784], .05, .1, .045, "sine");
+          else if (name.indexOf("방학") === 0) chord([659, 880, 1175], .05, .14, .045, "triangle");
+          else chord([523, 784], .06, .14, .045, "triangle");
+          break;
+        }
+        case "block": tone(880, .12, "triangle", .055); tone(1320, .1, "sine", .035, .05); break;
+        case "hit": tone(196, .16, "square", .05, 0, 82); break;
+      }
+    }
+    function soundEvents() {
+      const s = game.s, p = s.phase;
+      if (s.fx && heardFx) for (const f of s.fx) { if (heardFx.has(f)) continue; heardFx.add(f); playFx(f); }
+      if (!prevPhase) { prevPhase = {index: p.index, boss: p.boss, warning: p.warning, rest: p.rest}; return; }
+      if (p.index !== prevPhase.index) chord([392, 523], .07, .16, .035, "sine");
+      if (p.warning && !prevPhase.warning) { tone(392, .1, "square", .04); tone(294, .14, "square", .04, .13); }
+      if (p.boss && !prevPhase.boss) chord([196, 233, 294], .08, .2, .05, "sawtooth");
+      if (p.rest && !prevPhase.rest) chord([523, 659, 784], .07, .18, .045, "triangle");
+      prevPhase = {index: p.index, boss: p.boss, warning: p.warning, rest: p.rest};
+    }
     // Read the cabinet preference once. This mode's switches are session-only.
     let sound = document.getElementById("sound")?.getAttribute("aria-pressed") !== "false";
     try {
@@ -154,8 +218,8 @@
       else if (status === "play" && !closed && !gate.hidden && !document.hidden) scoreMusic.start();
     }
     paintSound();
-    listen(el("sound"), "click", toggleSound);
-    listen(el("panelSound"), "click", toggleSound);
+    listen(el("sound"), "click", (event) => { toggleSound(); if (sound) ensureAudio(event); });
+    listen(el("panelSound"), "click", (event) => { toggleSound(); if (sound) ensureAudio(event); });
     function reset() {
       const id = pointer?.id;
       pointer = null; keys.clear(); accumulator = 0; last = null;
@@ -165,6 +229,7 @@
       if (closed) return;
       closed = true;
       scoreMusic.stop(true);
+      if (audioCtx) { try { audioCtx.close(); } catch (_) {} audioCtx = null; }
       reset();
       for (const remove of detach) remove();
       resizeObserver?.disconnect();
@@ -253,8 +318,10 @@
       panel(hero.n+" · "+game.s.age+"세", "잠시 멈춤",
         "드래그 · 방향키 · WASD\n스침 12회 · 한 번 방어\n커피는 체력과 속도, 간식은 체력 회복\n보호막은 한 번 방어, 방학은 5초 무적", "계속");
     }
-    function beginRun(create) {
+    function beginRun() {
       reset(); status = "play"; painted = false;
+      lastScore = -1; prevPhase = null;
+      area.classList.remove("term-newbest");
       area.classList.remove("term-stopped");veil.hidden = true; el("pause").disabled = false;
       canvas.focus({preventScroll:true});
       if (sound) scoreMusic.start();
@@ -285,6 +352,8 @@
       status = "result";
       reset(); scoreMusic.stop();
       const s = game.s;
+      if (s.win) chord([523, 659, 784, 1047], .09, .22, .05, "triangle");
+      else if (!s.practice) chord([330, 262, 196], .1, .24, .045, "triangle");
       if (s.practice) {
         practiceRange = null;
         panel("별빛교직 연습 · "+labels[s.rank], "연습 종료",
@@ -292,12 +361,12 @@
         return;
       }
       practiceRange = s.win ? null : (s.practiceRange || null);
-      let record;
+      let record, newBest = false;
       try {
         const old = Number(localStorage.getItem(bestKey));
         const best = Number.isSafeInteger(old) && old >= 0 ? old : 0;
-        if (s.score > best) localStorage.setItem(bestKey, String(s.score));
-        record = (s.score > best ? "새 최고점 " : "기기 최고 ") + format(Math.max(best,s.score)) + "점";
+        if (s.score > best) { newBest = true; localStorage.setItem(bestKey, String(s.score)); }
+        record = (newBest ? "새 최고점 " : "기기 최고 ") + format(Math.max(best,s.score)) + "점";
       } catch (_) { record = "이 기기에 저장할 수 없어요"; }
       const goal = [12000, 12500, 13000, 13500, 14000][s.rank];
       const goalLine = s.win ? "\n✦ 숙련자 도전선 " + format(goal) + "점 · " + (s.score >= goal ? "달성" : "미달") : "";
@@ -306,8 +375,14 @@
         s.win ? "62세 정년 달성!" : "오늘의 수업 끝",
         (s.win?hero.n+"\n“"+hero.last+"”":cast.chapters[s.phase.index].retry)+adviceLine+"\n"+
         format(s.score)+"점 · 획득 "+s.picked+"개 · 고비 "+s.cleared+"/5"+goalLine+"\n"+record+"\n공식 순위·보상 제외", "다시 하기");
+      const descEl = el("desc");
+      if (descEl) {
+        const statLine = "스침 " + s.graze + "번 · 연속 스침 최고 " + (s.bestChain || 0) + (s.blocks ? " · 막기 " + s.blocks : "");
+        descEl.textContent = descEl.textContent.replace("공식 순위·보상 제외", statLine + "\n공식 순위·보상 제외");
+      }
+      area.classList.toggle("term-newbest", newBest);
     }
-    let lastPattern = -1, lineText = "", lineUntil = 0;
+    let lastPattern = -1, lineText = "", lineUntil = 0, lastScore = -1;
     function cueText(cue) {
       if (cue.kind === "hand") return "손 표시 반대쪽으로";
       if (cue.kind === "candidates") return "다음 손 표시를 봐요";
@@ -318,6 +393,10 @@
     function hud() {
       const s = game.s, p = s.phase;
       set("age",String(s.age));set("points",format(s.score));set("lives","♥".repeat(s.lives)||"♡");
+      if (s.score !== lastScore) {
+        if (lastScore >= 0) { const pe = el("points"); pe.classList.remove("is-pop"); void pe.offsetWidth; pe.classList.add("is-pop"); }
+        lastScore = s.score;
+      }
       set("hp",s.hp+" / "+s.maxHP);
       el("bar").style.width = (100*s.hp/s.maxHP)+"%";
       el("progress").style.width = (100*s.tick/engine.END)+"%";
@@ -356,6 +435,7 @@
         accumulator += last == null ? 0 : Math.max(0,Math.min(time-last,100))*engine.HZ;
         last = time;
         while (accumulator >= 1000 && !game.s.done) {move();accumulator-=1000;}
+        soundEvents();
         if (game.s.done) finish();
         else if (sound) scoreMusic.update();
       } else if (painted) return;
@@ -375,7 +455,7 @@
     listen(root,"resize",layout);
     if (root.visualViewport) listen(root.visualViewport,"resize",layout);
     choose(hero);
-    listen(el("go"),"click",start);
+    listen(el("go"),"click",(event)=>{ ensureAudio(event); start(); });
     listen(el("pause"),"click",pause);
     listen(el("back"),"click",close);
     listen(el("full"),"click",()=>full.click());

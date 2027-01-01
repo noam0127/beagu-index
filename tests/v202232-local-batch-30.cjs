@@ -52,11 +52,11 @@ const check = (name, ok, detail) => { if (ok) { pass++; console.log('  PASS ' + 
   const fullToss = read('js/beagu-bolly-toss-full-v1.js');
   check('teacher-bolly-toss: 보관함 시트(트로피·학교 순위표) · 트로피 목록', teacher.includes('id="btfHallDlg"') && teacher.includes('id="btfTrophyGrid"') && teacher.includes('data-btf-tab="rank"'));
   check('teacher-bolly-toss: 트로피 20·40·70·100 · beagu:bolly-toss-record 재렌더', fullToss.includes('{ id: "bronze", icon: "🥉", name: "동메달", how: "20토스"') && fullToss.includes('{ id: "legend", icon: "🏆", name: "전설", how: "100토스"') && fullToss.includes('addEventListener("beagu:bolly-toss-record"'));
-  check('teacher-bolly-toss: 토스 엔진 키 20261228-v202232', teacher.includes('js/beagu-bolly-toss-v1.js?v=20261231-btfull1') && read('index.html').includes('js/beagu-bolly-toss-v1.js?v=20261231-btfull1') && read('school-qa.html').includes('js/beagu-bolly-toss-v1.js?v=20261231-btfull1'));
+  check('teacher-bolly-toss: 토스 엔진 키 20261228-v202232', teacher.includes('js/beagu-bolly-toss-v1.js?v=20270101-gamefun1') && read('index.html').includes('js/beagu-bolly-toss-v1.js?v=20270101-gamefun1') && read('school-qa.html').includes('js/beagu-bolly-toss-v1.js?v=20270101-gamefun1'));
 
   const hist = read('arcade-history.html'), histJs = read('js/arcade-history-v1.js');
   // v20270101: 게임 탭·난이도 카드·페이저·장문 안내 삭제, 학교별 TOP 10 상시 펼침, 볼리 토스 최고기록 축은 공용 순위 패널에 붙는다.
-  check('arcade-history.html: 학교별 TOP 10 상시 펼침 · 볼리 토스 기록 축 스크립트', hist.includes('<section id="schoolRankPanel"') && hist.includes('js/arcade-bolly-toss-history-v1.js?v=20270101-bt1') && !hist.includes('class="history-tabs"') && !hist.includes('class="history-pages"'));
+  check('arcade-history.html: 학교별 TOP 10 상시 펼침 · 볼리 토스 기록 축 스크립트', hist.includes('<section id="schoolRankPanel"') && hist.includes('js/arcade-bolly-toss-history-v1.js?v=20270101-gamefun1') && !hist.includes('class="history-tabs"') && !hist.includes('class="history-pages"'));
   check('arcade-history-v1: GAMES bolly_toss · ?game= 분야 자동 선택 · 기기 기록 카드 없음', histJs.includes('bolly_toss:"🐱 볼리 토스 최고 기록"') && histJs.includes('teacher_run_retirement:"runScore"') && histJs.includes('bolly_toss:"bollyToss"') && !histJs.includes('loadTossHall') && !histJs.includes('beagu-bolly-toss-hall-v1'));
 
   const games = read('games.html');

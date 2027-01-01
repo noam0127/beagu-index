@@ -222,7 +222,10 @@
       cue:null, form:"", drop:null, picked:0, spawned:0, guardItem:false, coffee:0, vacation:0,
       formation:k, practice, practiceEnd, practiceDone:false,
       patternId:0, patternName:"", seenPatterns:[], advice:"", lastCause:null, practiceRange:null,
-      bonusGroups:0
+      bonusGroups:0,
+      // v20270101-gamefun: presentation-only feedback (deterministic, never affects score or physics).
+      // fx = short floating labels, banner = the current 2.3s milestone banner, shake = screen-shake ticks.
+      fx:[], banner:null, shake:0, chain:0, bestChain:0
     };
     let next = 60, beat = 0, bossBeat = 0;
     const pending = [];
@@ -245,6 +248,12 @@
     }
     function note(label, duration = 70) { s.note = label; s.noteUntil = s.tick + duration; }
     function spark(x, y, kind) { if (s.sparks.length < 32) s.sparks.push({x, y, kind, start:s.tick}); }
+    function feedback(kind, text, x, y) {
+      s.fx.push({kind, text, x:Math.round(x), y:Math.round(y), start:s.tick});
+      if (s.fx.length > 16) s.fx.shift();
+    }
+    function banner(kind, title, sub) { s.banner = {kind, title, sub:sub || "", start:s.tick}; }
+    if (!practice) banner("chapter", "01  " + s.phase.title, "24세 · 새 학기");
 
     function position(b) {
       const a = (s.tick - b.start) / HZ, q = b.i, side = b.side;
@@ -416,15 +425,16 @@
       if (distance(d.x - oldX, y - oldY, d.x - s.x, d.y - s.y) <= 20) {
         s.drop = null; s.picked++;
         if (d.id === "shield") {
-          if (!s.shield) { s.shield = 1; s.guardItem = true; note("교권 보호막 · 1회 방어"); }
-          else note("보호막 유지 · 최대 1개");
+          if (!s.shield) { s.shield = 1; s.guardItem = true; note("교권 보호막 · 1회 방어"); feedback("pickup", "교권 보호막!", s.x, s.y - 10); }
+          else { note("보호막 유지 · 최대 1개"); feedback("pickup", "보호막 유지", s.x, s.y - 10); }
         } else if (d.id === "vacation") {
-          s.vacation = 5 * HZ; s.inv = Math.max(s.inv, s.vacation); note("방학 · 5초 무적");
+          s.vacation = 5 * HZ; s.inv = Math.max(s.inv, s.vacation); note("방학 · 5초 무적"); feedback("pickup", "방학 · 5초 무적!", s.x, s.y - 10);
         } else {
           const coffee = d.id === "coffee", amount = Math.min(coffee ? 17 : 25, s.maxHP - s.hp);
           s.hp += amount;
           if (coffee) s.coffee = 6 * HZ;
           note(coffee ? "커피 · 속도 ↑" + (amount ? " +" + amount : "") : amount ? "간식 · 체력 +" + amount : "간식 · 체력 가득");
+          feedback("pickup", coffee ? (amount ? "커피 +" + amount : "커피 · 속도 ↑") : (amount ? "간식 +" + amount : "체력 가득!"), s.x, s.y - 10);
         }
         spark(s.x, s.y, "pickup");
       } else if (d.y > H + 18) s.drop = null;
@@ -432,16 +442,20 @@
 
     function hit(b) {
       s.streak = 0;
+      s.chain = 0;
       s.inv = 82;
       if (s.shield) {
         s.shield = 0; s.blocks++;
         spark(s.x, s.y, "guard");
         note(s.guardItem ? "보호막으로 막았어요!" : "동료가 막아 줬어요!"); s.guardItem = false;
+        feedback("block", "막았다!", s.x, s.y - 8); s.shake = 8;
         return;
       }
       s.hits++;
-      s.hp = Math.max(0, s.hp - [21, 23, 24, 26, 28][rank]);
+      const dmg = [21, 23, 24, 26, 28][rank];
+      s.hp = Math.max(0, s.hp - dmg);
       spark(b.x, b.y, "hit");
+      feedback("hit", "-" + dmg, s.x, s.y - 8); s.shake = 18;
       note("피격 · 잠시 무적");
       if (s.hp === 0) {
         if (--s.lives <= 0) {
@@ -463,7 +477,7 @@
               s.practiceRange = {startTick:startT, endTick:endT, pattern:cause.id};
             }
           }
-        } else { s.hp = s.maxHP; s.inv = 136; note("체력 회복"); }
+        } else { s.hp = s.maxHP; s.inv = 136; note("체력 회복"); feedback("pickup", "체력 회복!", s.x, s.y - 10); }
       }
     }
 
@@ -478,6 +492,9 @@
       s.age = 24 + Math.floor(s.time / 5);
       s.phase = phase(s.time, rank);
       s.inv = Math.max(0, s.inv - 1);
+      if (s.shake > 0) s.shake--;
+      while (s.fx.length && s.tick - s.fx[0].start > 70) s.fx.shift();
+      if (s.banner && s.tick - s.banner.start > 140) s.banner = null;
       if (s.coffee) s.coffee--;
       if (s.vacation) s.vacation--;
       if (s.cue && s.tick >= s.cue.until) s.cue = null;
@@ -502,8 +519,10 @@
         const healed = Math.min(s.maxHP - s.hp, 14);
         s.hp += healed;
         if (previous.boss) { s.cleared++; s.base += 350; }
+        if (previous.boss) banner("clear", "고비 돌파!", "+350점" + (healed ? " · 체력 +" + healed : ""));
         note(healed ? "체력 +" + healed : "체력 가득", 105);
       }
+      if (s.phase.index !== previous.index) banner("chapter", "0" + (s.phase.index + 1) + "  " + s.phase.title, "");
       if (s.phase.warning && !previous.warning) {
         s.shots.length = 0; s.drop = s.cue = null; beat = 0; bossBeat = 0;
         next = s.phase.index === 4 ? 181.5 * HZ : (s.phase.end - 10) * HZ;
@@ -513,6 +532,7 @@
         const cp = crisisPattern(s.phase.index);
         markPattern(cp);
         s.lastCause = {type:"crisis", id:cp};
+        banner("boss", "◆ " + s.phase.name, "고비 시작");
       }
       // Cue timeline.
       while (cueIndex < cueEvents.length && cueEvents[cueIndex].tick <= s.tick) {
@@ -552,11 +572,12 @@
         if (!contact && !s.inv && !b.near && d <= b.r + 16) b.pending = true;
         if (b.pending && d > b.r + 16) {
           b.pending = false; b.near = true;
-          s.graze++; s.base += 12; spark(b.x, b.y, "graze");
+          s.graze++; s.base += 12; spark(b.x, b.y, "graze"); feedback("graze", "+12", b.x, b.y);
+          s.chain++; if (s.chain > s.bestChain) s.bestChain = s.chain;
           if (++s.streak >= 12) {
             s.streak = 0;
-            if (!s.shield) { s.shield = 1; note("동료 도움 · 1회 방어"); }
-            else { s.base += 120; s.bonusGroups++; note("추가 스침 +120점"); }
+            if (!s.shield) { s.shield = 1; note("동료 도움 · 1회 방어"); feedback("shield", "동료 도움!", s.x, s.y - 14); }
+            else { s.base += 120; s.bonusGroups++; note("추가 스침 +120점"); feedback("bonus", "보너스 +120!", s.x, s.y - 14); }
           }
         }
         if (contact || b.y > H + 45) s.shots.splice(i, 1);
