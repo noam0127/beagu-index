@@ -57,6 +57,10 @@
   function setFeedback(message) {
     if (elements.feedback) elements.feedback.textContent = message;
   }
+  // 2027-01-01: 하단 AI 상담사(js/beagu-region-compare-ai-v1.js)가 선택·연도·불러오기 상태 변화를 다시 그리도록 알린다.
+  function notifyRegionChange() {
+    try { window.dispatchEvent(new CustomEvent('beagu:region-compare-change')); } catch (_) { /* 구형 브라우저: 선택 변화 알림은 선택 사항 */ }
+  }
   function shortLabel(region) {
     if (region.scope === 'national') return '전국';
     if (region.scope === 'sido') return region.display_name;
@@ -119,6 +123,7 @@
       else renderAll();
     }
     if (!options || options.url !== false) updateUrl();
+    notifyRegionChange();
   }
 
   /* ── 디렉터리 로드 ─────────────────────────────────────────── */
@@ -128,6 +133,7 @@
     state.directoryError = '';
     if (elements.pickerStatus) elements.pickerStatus.textContent = '지역 목록을 불러오는 중…';
     if (elements.directoryRetry) elements.directoryRetry.hidden = true;
+    notifyRegionChange();
     try {
       const response = await fetch(DIRECTORY_URL, { cache: 'no-store' });
       if (!response.ok) throw new Error('HTTP ' + response.status);
@@ -150,6 +156,7 @@
       if (elements.directoryRetry) elements.directoryRetry.hidden = false;
       if (elements.picked) elements.picked.replaceChildren();
       if (elements.results) elements.results.hidden = true;
+      notifyRegionChange();
     }
   }
 
@@ -681,6 +688,7 @@
       }
     }
     renderQuestions();
+    notifyRegionChange();
   }
 
   function renderAll() {
@@ -691,6 +699,7 @@
     else if (elements.compareTable) elements.compareTable.replaceChildren();
     if (elements.results) elements.results.hidden = !state.selected.length;
     renderQuestions();
+    notifyRegionChange();
   }
 
   /* ── 초기화 ───────────────────────────────────────────────── */

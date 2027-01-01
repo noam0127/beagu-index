@@ -87,7 +87,7 @@ if(releaseContract.compare(JSON.parse(read('release-info.json')).version,'v1.29.
 }
 
 // Keep identical fixed follow-up rules across the three prompt producers.
-const returnBlocks=['school-report.html','js/statistics-compare.js','js/beagu-ai-questions-v1.js'].map(path=>{
+const returnBlocks=['school-report.html','js/statistics-compare.js','js/beagu-ai-questions-v1.js','js/beagu-region-compare-ai-v1.js'].map(path=>{
  const source=read(path),marker='[상담 완료 후 · 배구지수에서 이어가기]';
  assert.equal(source.split(marker).length,2,path);
  const match=source.slice(source.indexOf(marker)-1).match(/^"(?:[^"\\]|\\.)*"/);
@@ -99,5 +99,5 @@ for(const phrase of ['첫 메뉴 안내','중간 응답에는 추천을 붙이�
 for(const path of ['school-report.html','search.html','statistics.html','survey.html','culture-reports.html','work-environment.html','school-mbti.html','games.html','teacher-volleyball.html','challenge.html','ai-guide.html','teacher-transfer.html','democratic-culture.html','research.html']){assert.ok(returnBlock.includes('https://baeguindex.com/'+path));assert.ok(read(path).length>0,path);}
 assert.ok(returnBlock.includes('https://baeguindex.com/survey.html#tc-region-stories'));
 assert.ok(returnBlock.includes('https://baeguindex.com/survey.html#tc-history'));
-assert.match(read('statistics.html'),/statistics-compare\.js\?v=20261228-v202233d/);
+assert.match(read('statistics.html'),/statistics-compare\.js\?v=20270101-regionai1/);
 console.log('PASS personalized return-link instructions: shared rule, existing route files, opt-out, privacy and cache key');

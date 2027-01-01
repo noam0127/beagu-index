@@ -568,6 +568,8 @@
     fallback.value='';fallback.hidden=true;
   }
   let compareAiUiKey='';
+  // 2027-01-01: 지역 비교 하단 AI 상담사(#regionCompareAiPanel)도 같은 Lv.2 판정을 쓰도록 공유한다.
+  let compareAiAccessKey='';
   function updateCompareAi(showSurveyStatus=false){
     const allowed=compareAiAllowed(), copy=$('compareAiCopy');
     const n=new Set(state.selected.map(e=>e.id)).size, pairs=state.selected.length;
@@ -586,6 +588,11 @@
     // Do not retain a manual-copy payload across a refresh of protected records.
     if(!allowed||state.selected.some(e=>state.approvedLoading.has(e.id)||state.public2026Loading.has(e.id))){
       const fallback=$('compareAiFallback');fallback.value='';fallback.hidden=true;
+    }
+    const accessKey=JSON.stringify([allowed,state.authLevel,state.authEpoch]);
+    if(accessKey!==compareAiAccessKey){
+      compareAiAccessKey=accessKey;
+      try{window.dispatchEvent(new CustomEvent('beagu:compare-ai-access',{detail:{allowed,level:state.authLevel,epoch:state.authEpoch}}));}catch(_){}
     }
   }
   function collectCompareAiData(){
@@ -871,7 +878,8 @@
   }
   document.addEventListener('visibilitychange',refreshVisible2026);
   window.setInterval(refreshVisible2026,60000);
-  window.BeaguStatisticsCompare={ add:addSchool, slotLimit, maxSlots:MAX_LIMIT };
+  window.BeaguStatisticsCompare={ add:addSchool, slotLimit, maxSlots:MAX_LIMIT,
+    compareAiAccess:()=>({allowed:compareAiAllowed(),level:state.authLevel,epoch:state.authEpoch}) };
   // 스토어 확장권 구매·로그인 변화로 칸 수가 바뀌면 잠긴 칸 카드와 URL 대기 토큰을 다시 그린다.
   window.addEventListener('beagu:compare-slots',()=>{
     if(!state.ready)return;

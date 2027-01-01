@@ -83,10 +83,10 @@ check('SQL 공개 뷰: all/sido/office만 · 공개 SELECT · 쓰기 회수', sq
 check('SQL은 all/sido/office 행만(필터 2곳) · school/size_band 행 없음', (sql.match(/group_type in \('all', 'sido', 'office'\)/g) || []).length === 2);
 
 // ── 4. statistics.html — 모드 탭 · 지역 작업영역 ─────────────────────────
-check('캐시 키: statistics-compare.js = v20261228-v202233d', html.includes('<script src="js/statistics-compare.js?v=20261228-v202233d"></script>'));
+check('캐시 키: statistics-compare.js = v20270101-regionai1 (2027-01-01 지역 AI 상담사 공유)', html.includes('<script src="js/statistics-compare.js?v=20270101-regionai1"></script>'));
 const compareSrc = 'js/beagu-region-compare-v1.js?v=' + sha(js).slice(0, 12);
-check('캐시 키: 지역 비교 스크립트의 파일 지문과 순서', html.includes('<script src="' + compareSrc + '"></script>') && html.indexOf('js/statistics-compare.js?v=20261228-v202233d') < html.indexOf(compareSrc));
-check('캐시 키: 비교 칸 확장 스크립트가 비교 스크립트 앞', html.includes('<script src="js/beagu-compare-slots-v1.js?v=20261228-v202233b"></script>') && html.indexOf('js/beagu-compare-slots-v1.js?v=20261228-v202233b') < html.indexOf('js/statistics-compare.js?v=20261228-v202233d'));
+check('캐시 키: 지역 비교 스크립트의 파일 지문과 순서', html.includes('<script src="' + compareSrc + '"></script>') && html.indexOf('js/statistics-compare.js?v=20270101-regionai1') < html.indexOf(compareSrc));
+check('캐시 키: 비교 칸 확장 스크립트가 비교 스크립트 앞', html.includes('<script src="js/beagu-compare-slots-v1.js?v=20261228-v202233b"></script>') && html.indexOf('js/beagu-compare-slots-v1.js?v=20261228-v202233b') < html.indexOf('js/statistics-compare.js?v=20270101-regionai1'));
 check('구 캐시 키 v20261226-v202228g 없음', !html.includes('v20261226-v202228g'));
 check('지역 비교 CSS 연결 v20261228-v202233b', html.includes('<link rel="stylesheet" href="styles/beagu-region-compare-v1.css?v=20261228-v202233b">'));
 check('모드 전환 탭: 학교 비교 | 지역 · 교육지원청 비교 (기본 학교 비교)', html.includes('id="compareModeSwitch"') && html.includes('id="compareModeSchool" aria-pressed="true">학교 비교</button>') && html.includes('id="compareModeRegion" aria-pressed="false">지역 · 교육지원청 비교</button>'));
@@ -101,7 +101,9 @@ check('연도 선택 탭 2026·2025·2024·2023 (2026 기본)', ['2026', '2025',
 const wsStart = html.indexOf('<section id="regionCompareWorkspace"');
 const wsEnd = html.indexOf('<span id="snapshotLabel"', wsStart);
 const regionHtml = html.slice(wsStart, wsEnd);
-check('지역 영역에 🔒 잠금 표기 없음(Lv.0 공개)', !regionHtml.includes('🔒') && !regionHtml.includes('Lv.1부터') && !regionHtml.includes('Lv.2부터'));
+// 2027-01-01: 지역·교육지원청 통계는 그대로 Lv.0 공개이고, Lv.2 잠금은 하단 AI 상담사(#regionCompareAiPanel)에만 있다.
+const regionStatsHtml = regionHtml.slice(0, regionHtml.indexOf('<section id="regionCompareAiPanel"'));
+check('지역 통계 영역에 🔒 잠금 표기 없음(Lv.0 공개) — 잠금은 하단 AI 상담사 패널에만', regionHtml.indexOf('<section id="regionCompareAiPanel"') > 0 && !regionStatsHtml.includes('🔒') && !regionStatsHtml.includes('Lv.1부터') && !regionStatsHtml.includes('Lv.2부터') && regionHtml.includes('id="regionCompareAiPanel"'));
 check('지역 공개 안내: 로그인 없이 누구나 · 195개 단위', regionHtml.includes('로그인 없이 누구나') && regionHtml.includes('195개 단위') && regionHtml.includes('최대 5개') && regionHtml.includes('비교 칸 확장권'));
 check('주의 문구 1: 연도 간 직접 비교 금지 · 2023·2024 문항 번호 다름 · 2026년에만', regionHtml.includes('연도 간 직접 비교 금지') && regionHtml.includes('문항 번호·보기·척도가 서로 다름') && regionHtml.includes('분야별지수는 2026년에만 있습니다'));
 check('주의 문구 2: 소표본(low_sample) — 5개교 미만/응답 15명 미만', regionHtml.includes('소표본(low_sample)') && regionHtml.includes('5개교 미만') && regionHtml.includes('응답 15명 미만'));
