@@ -33,3 +33,10 @@
 .duel-start-panel .duel-start-btn:hover:not(:disabled){background:#a9f2df}
 .duel-start-panel .duel-start-btn:focus-visible{outline:3px solid #ffe9a4;outline-offset:3px}
 .duel-start-panel .duel-start-btn:disabled{opacity:.55;cursor:wait}
+
+/* 2027-01-01 선생님배구 재미 개선 — 효과음 토글 */
+.duel-head{display:flex;align-items:center;justify-content:space-between;gap:8px}
+.duel-head h1{margin:0}
+.duel-sound{flex:none;min-width:44px;min-height:36px;padding:0 10px;border:1px solid #466789;border-radius:10px;background:#1c3856;color:#e6f4ff;font:inherit;font-size:16px;font-weight:800;line-height:1;cursor:pointer;-webkit-tap-highlight-color:transparent}
+.duel-sound:hover{background:#27506f}
+.duel-sound:focus-visible{outline:3px solid #7be3ca;outline-offset:2px}

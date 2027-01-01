@@ -66,7 +66,7 @@ if(read('teacher-volleyball-duel.html').includes('boot.mjs?v=1290706b')){
 }
 
 // The current entry surface exposes only solo and random; no invite or rematch actions.
-if(/boot\.mjs\?v=(?:13209-queue|indischool-lounge1|20270101-gameentry1)/.test(read('teacher-volleyball-duel.html'))){
+if(/boot\.mjs\?v=(?:13209-queue|indischool-lounge1|20270101-gameentry1|20270101-volleyfun1)/.test(read('teacher-volleyball-duel.html'))){
  const {mountLobby}=await import('../js/volleyball-pvp/r21/lobby.mjs');
  const nodes=[],doc={createElement(tag){return {tag,attrs:{},children:[],append(...items){this.children.push(...items)},setAttribute(k,v){this.attrs[k]=v},addEventListener(k,fn){this[k]=fn}}}};
  const root={ownerDocument:doc,append(...items){nodes.push(...items)}};

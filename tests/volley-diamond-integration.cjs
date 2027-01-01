@@ -52,6 +52,7 @@ function make({roll=0,coarse=false,difficulty='normal'}={}){
   'const enemyMinion={x:810,y:420,contactFrames:0,cooldown:0},bonusFriend={x:260,y:420,contactFrames:0},volleyShackle={x:156,dir:-1};',
   'const pauseStatus=node("pause-status"),pauseOverlay=node("pause-overlay");',
   'const setStatus=message=>{fixture.status=message},tone=()=>{},spikeSound=()=>{},unlockSound=()=>{},isMysteryBuff=()=>false;',
+  'const playSfx=()=>{},spawnSparks=()=>{},setBanner=()=>{};',
   'const updateMatchScoreUI=()=>calls.scoreUI++,syncUI=()=>calls.ui++;',
   'const matchEnded=(a,b)=>Math.max(a,b)>=25&&Math.abs(a-b)>=2,matchTarget=(a,b)=>Math.max(25,Math.min(a,b)+2);',
   'const finishMatch=()=>{throw Error("unexpected full-match finish in isolated rally fixture")};',

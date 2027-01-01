@@ -18,6 +18,7 @@ let passed = 0;
 const check = (name, cond, detail) => { assert.ok(cond, name + (detail !== undefined ? ' — ' + JSON.stringify(detail).slice(0, 400) : '')); passed += 1; };
 
 const KEY = '20270101-gameentry1';
+const FUN_KEY = '20270101-volleyfun1';
 const entry = read('js/arcade-game-entry-v1.js');
 const entryCss = read('styles/arcade-game-entry-v1.css');
 const run = read('teacher-run.html');
@@ -80,7 +81,7 @@ check('대결: 학교를 고르는 즉시가 아니라 begin()에서 choose · �
   integration.includes('async function begin(){') && integration.includes('return {controller:exposed,choose,begin,frame(input){') &&
   integration.includes('picker.onRequestChange=async()=>{') && integration.includes('confirmChange()') &&
   integration.includes('choice:choiceView()') && integration.includes('const wanted=selectionBusy||active(s.room);') && integration.includes('schoolModal.append(schoolNode)') === false && page.includes('schoolModal.append(schoolNode)'));
-check('대결: 모듈 캐시 키 — boot·page·integration', read('js/volleyball-pvp/boot.mjs').includes("'./r21/page.mjs?v=" + KEY + "'") && page.includes("'../r18/integration.mjs?v=" + KEY + "'") && duel.includes('js/volleyball-pvp/boot.mjs?v=' + KEY) && duel.includes('styles/volleyball-duel-v1.css?v=' + KEY));
+check('대결: 모듈 캐시 키 — boot·page·integration(재미 개선 뒤 ' + FUN_KEY + ')', read('js/volleyball-pvp/boot.mjs').includes("'./r21/page.mjs?v=" + FUN_KEY + "'") && page.includes("'../r18/integration.mjs?v=" + FUN_KEY + "'") && duel.includes('js/volleyball-pvp/boot.mjs?v=' + FUN_KEY) && duel.includes('styles/volleyball-duel-v1.css?v=' + FUN_KEY));
 
 // ── 5. 볼리 토스 ────────────────────────────────────────────────────────────
 check('볼리 토스 페이지: 게임 전 화면(인라인 선택기·안내·시작·연습) + 게임 화면 분리',
