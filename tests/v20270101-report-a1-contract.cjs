@@ -44,7 +44,7 @@ check('html: A1 링크는 tour CSS 앞, 스크립트는 dwell-ball 뒤(기존 �
 check('html: 기존 스크립트 캐시 키 유지(분석·체류배구공·볼리·투어)',
   html.includes('js/beagu-card-report-analysis-v1.js?v=20270101-rename38') &&
   html.includes('js/beagu-dwell-ball-v1.js?v=20270101-dwell4') &&
-  html.includes('js/beagu-bolly-widget-v1.js?v=20270101-bollyfold1') &&
+  html.includes('js/beagu-bolly-widget-v1.js?v=20270101-copy1') &&
   html.includes('js/beagu-first-visit-tour-v1.js?v=20270101-tour2'));
 
 // ── 2. 기존 DOM·권한 통로 100% 보존 ────────────────────────────────────────────
@@ -77,7 +77,7 @@ check('html: 2026 새 3기준·8분야 표시 명칭(rename 계약) 그대로',
   html.includes("const burdenFormula26='KR-3x8-C1-20261227-1643';"));
 check('html: 만족도 별점·계속 근무 의향·승진가산점 렌더러(모듈) 유지',
   html.includes('js/beagu-school-stars-v1.js?v=20261231-v202243stars1') &&
-  html.includes('js/promotion-designation-extended-v1.js?v=20261230-v202238p') &&
+  html.includes('js/promotion-designation-extended-v1.js?v=20270101-tiers2') &&
   html.includes('js/beagu-card-report-analysis-v1.js?v=20270101-rename38'));
 check('html: 위젯·체류 배구공·첫 방문 투어 스크립트 유지',
   html.includes('beagu-bolly-widget-v1.js') && html.includes('beagu-dwell-ball-v1.js') && html.includes('beagu-first-visit-tour-v1.js'));

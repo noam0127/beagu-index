@@ -106,14 +106,14 @@ const PATCH_PATH = '/workspace/work/promo_updates_20270101/out/extracted_confirm
 (async () => {
   const mjs = read('supabase/functions/_shared/promotion-designation-extended-v1.mjs');
   check('mjs: "count":729 · 새 학교(청주교육대학교부설초·대구감삼초·광주계림초) 포함', mjs.includes('"count":729') && mjs.includes('청주교육대학교부설초등학교') && mjs.includes('대구감삼초등학교') && mjs.includes('광주계림초등학교'));
-  check('mjs: Lv.1 게이트([1,2,3]) 유지', mjs.includes('if(![1,2,3].includes(Number(tier)))return {schools:{},count:0};') && mjs.includes("if(![1,2,3].includes(Number(tier))||!Array.isArray(ids))return {};"));
+  check('mjs: Lv.2 게이트([2,3]) — v2.02.45 3단계 규칙', mjs.includes('if(![2,3].includes(Number(tier)))return {schools:{},count:0};') && mjs.includes("if(![2,3].includes(Number(tier))||!Array.isArray(ids))return {};") && !mjs.includes('[1,2,3]'));
   const mod = { exports: {} };
   const src = mjs.replace(/export const /g, 'const ').replace(/export function /g, 'function ') + '\nmodule.exports={PROMOTION_EXTENDED_V1,projectPromotionExtendedV1,projectPromotionExtendedForIds};';
   vm.runInNewContext(src, { module: mod });
   const m = mod.exports;
   check('mjs: 데이터 = JSON(count·개수)', m.PROMOTION_EXTENDED_V1.count === 729 && Object.keys(m.PROMOTION_EXTENDED_V1.schools).length === 729 && m.PROMOTION_EXTENDED_V1.schools['7003915'].name === '청주교육대학교부설초등학교');
-  check('mjs: projectPromotionExtendedV1 — 0/비회원 빈 객체 · 1 은 729', m.projectPromotionExtendedV1(0).count === 0 && m.projectPromotionExtendedV1(1).count === 729 && m.projectPromotionExtendedV1(null).count === 0);
-  check('mjs: projectPromotionExtendedForIds — 새 id 만 반환', Object.keys(m.projectPromotionExtendedForIds(1, ['7003915', '7271070', 'NOPE000'])).sort().join(',') === '7003915,7271070');
+  check('mjs: projectPromotionExtendedV1 — 0/비회원·Lv.1 빈 객체 · Lv.2 는 729', m.projectPromotionExtendedV1(0).count === 0 && m.projectPromotionExtendedV1(1).count === 0 && m.projectPromotionExtendedV1(2).count === 729 && m.projectPromotionExtendedV1(null).count === 0);
+  check('mjs: projectPromotionExtendedForIds — 새 id 만 반환(Lv.2) · Lv.1 빈 객체', Object.keys(m.projectPromotionExtendedForIds(2, ['7003915', '7271070', 'NOPE000'])).sort().join(',') === '7003915,7271070' && Object.keys(m.projectPromotionExtendedForIds(1, ['7003915'])).length === 0);
 
   const js = read('js/promotion-designation-extended-v1.js');
   const TOKEN = 'a'.repeat(64);
@@ -148,17 +148,19 @@ const PATCH_PATH = '/workspace/work/promo_updates_20270101/out/extracted_confirm
   const directory = core.directoryIndex({ schema_version: 2, source: 'public.schools', generated_at: '2026-12-14T00:00:00Z', count: records.length, rows: records });
   const basics = new Map(records.map((r) => [r[0], { student_count: 300, teacher_total: 20, male_teacher_ratio: 50, second_grade_teacher_ratio: 50 }]));
   const historyIndex = new Map(records.map((r) => [r[0], { percentiles: [50, 50] }]));
-  const args = { directory, basics, historyIndex, history: { schema: 1, paused: true, schools: [], regions: [] }, level: 1, seed: 'x', rows: ids.map((id) => ({ id, name: byId(id).name, region: byId(id).region, office: byId(id).office })), promotionExtended: EXT.schools };
+  const args = { directory, basics, historyIndex, history: { schema: 1, paused: true, schools: [], regions: [] }, level: 2, seed: 'x', rows: ids.map((id) => ({ id, name: byId(id).name, region: byId(id).region, office: byId(id).office })), promotionExtended: EXT.schools };
   const lv1 = schoolTopics(args, core);
   const topic = (list, id) => list.find((t) => t.id === id);
   const research = topic(lv1, 'school-promotion-research');
   const practicum = topic(lv1, 'school-promotion-practicum');
   const extended = topic(lv1, 'school-promotion-extended');
-  check('topic: Lv.1 연구 325 · 교육실습 79 · 전체 729', research?.entries.length === 325 && practicum?.entries.length === 79 && extended?.entries.length === 729, [research?.entries.length, practicum?.entries.length, extended?.entries.length]);
+  check('topic: Lv.2 연구 325 · 교육실습 79 · 전체 729', research?.entries.length === 325 && practicum?.entries.length === 79 && extended?.entries.length === 729, [research?.entries.length, practicum?.entries.length, extended?.entries.length]);
   check('topic: 설명 문구 개수도 데이터에서 계산(325·79·729개교)', research?.description.includes('325개교예요') && practicum?.description.includes('79개교예요') && extended?.description.includes('729개교예요'));
   check('topic: 충북·대구 연구 → 연구 행, 대구 대용·광주 실습 → 교육실습 행', research.entries.some((r) => r.id === '7003915') && research.entries.some((r) => r.id === '7261081') && practicum.entries.some((r) => r.id === '7271070') && practicum.entries.some((r) => r.id === '7392112') && extended.entries.some((r) => r.id === '8092019'));
   const lv0Ids = schoolTopics({ ...args, level: 0 }, core).map((t) => t.id);
   check('topic: Lv.0 은 연구·교육실습·확장 행 없음', !lv0Ids.includes('school-promotion-research') && !lv0Ids.includes('school-promotion-practicum') && !lv0Ids.includes('school-promotion-extended'));
+  const lv1Ids = schoolTopics({ ...args, level: 1 }, core).map((t) => t.id);
+  check('topic: Lv.1 도 연구·교육실습·확장 행 없음 (v2.02.45 3단계)', !lv1Ids.includes('school-promotion-research') && !lv1Ids.includes('school-promotion-practicum') && !lv1Ids.includes('school-promotion-extended'));
 
   // ── 7. 본인 학교(명주초·유천초) 공개 예시/안내 문구 노출 0 ───────────────────
   const publicFiles = [
