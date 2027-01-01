@@ -184,8 +184,12 @@ const compareState = page => page.evaluate(() => {
     bars: [...(card('2026')?.querySelectorAll('button.beagu-domain-bar') || [])].map(pick),
     topics: [...(card('2025')?.querySelectorAll('.db-topic') || [])].map(pick),
     legends: [...document.querySelectorAll('#reportA1CenterCharts .a1-avg-legend')].map(l => {
-      const keys = l.querySelector('.a1-avg-legend-keys');
-      return { text: l.innerText.replace(/\s+/g, ' ').trim(), keysH: keys ? Math.round(keys.getBoundingClientRect().height) : null, keysCount: keys ? keys.querySelectorAll('.a1-lg').length : 0 };
+      const keys = l.querySelector('.a1-avg-legend-keys'), d = l.querySelector('.a1-avg-legend-more'), detail = l.querySelector('.a1-avg-legend-detail');
+      return { text: l.innerText.replace(/\s+/g, ' ').trim(), full: l.textContent.replace(/\s+/g, ' ').trim(),
+        hasDetails: !!d, open: d ? d.open : null, toggle: d ? (d.querySelector('summary')?.textContent || '').trim() : '',
+        detailText: detail ? detail.innerText.replace(/\s+/g, ' ').trim() : '',
+        keysH: keys ? Math.round(keys.getBoundingClientRect().height) : null, keysCount: keys ? keys.querySelectorAll('.a1-lg').length : 0,
+        overflow: l.scrollWidth > l.clientWidth + 1, cw: l.clientWidth, sw: l.scrollWidth };
     })
   };
 });
@@ -231,14 +235,17 @@ const checkComparison = (label, cmp) => {
     cmp.topics.every(t => t.cmp === (t.above ? 'above' : 'below') && t.fill === (t.above ? ORANGE : TEAL) && t.scoreColor === (t.above ? WARM : TEAL) &&
       t.label === '전국 평균 ' + AVG_2025[t.key].toFixed(1) + '점' && t.aria.includes('전국 평균 ' + AVG_2025[t.key].toFixed(1) + '점') &&
       t.n === null && t.lineN === null && !t.aria.includes('유효 학교')), cmp.topics.map(t => [t.key, t.label, t.n, t.lineN]));
-  ok(label + ' 차트 상단 범례 — 우리 학교 점수 vs 전국 평균 · ■ 평균보다 부담 큼 · ■ 평균 이하 · | 전국 평균 · 출처 · n 안내(2026)',
+  const L0 = cmp.legends[0], L1 = cmp.legends[1];
+  ok(label + ' 차트 상단 범례(기본 접힘) — 핵심 범례 한 줄(부담 큼·평균 이하·전국 평균) + 「평균 기준 설명 보기」 토글 · 가로 잘림 0',
     cmp.legends.length === 2 &&
-    cmp.legends[0].text.includes('우리 학교 점수 vs 전국 평균') && cmp.legends[0].text.includes('평균보다 부담 큼') && cmp.legends[0].text.includes('평균 이하') &&
-    cmp.legends[0].text.includes('전국 평균') && cmp.legends[0].text.includes('2026 B안 전국 학교 평균') &&
-    cmp.legends[0].text.includes('괄호 안 n은') && cmp.legends[0].text.includes('기준·분야마다 n이 다릅니다') &&
-    cmp.legends[0].text.includes('시간의 보장 n 791 · 존엄과 자율성 n 763 · 공정하고 투명한 운영 n 791') &&
-    cmp.legends[1].text.includes('2025 전국 평균') && !cmp.legends[1].text.includes('괄호 안 n은') &&
-    cmp.legends.every(l => l.keysCount === 3 && l.keysH !== null && l.keysH <= 24), cmp.legends);
+    L0.text.includes('우리 학교 점수 vs 전국 평균') && L0.text.includes('평균보다 부담 큼') && L0.text.includes('평균 이하') && L0.text.includes('전국 평균') &&
+    L0.text.includes('평균 기준 설명 보기') && L0.hasDetails === true && L0.open === false && L1.open === false &&
+    !L0.text.includes('2026 B안 전국 학교 평균') && !L0.text.includes('괄호 안 n은') && !L1.text.includes('2025 전국 평균') &&
+    cmp.legends.every(l => l.keysCount === 3 && l.keysH !== null && l.keysH <= 24 && l.overflow === false), cmp.legends);
+  ok(label + ' 접힌 범례 안에 원문 보존 — 2026 B안 출처·n 안내(791·763·791) / 2025 출처(괄호 n 안내 없음)',
+    L0.full.includes('2026 B안 전국 학교 평균') && L0.full.includes('괄호 안 n은') && L0.full.includes('기준·분야마다 n이 다릅니다') &&
+    L0.full.includes('시간의 보장 n 791 · 존엄과 자율성 n 763 · 공정하고 투명한 운영 n 791') &&
+    L1.full.includes('2025 전국 평균') && !L1.full.includes('괄호 안 n은'), cmp.legends);
 };
 
 // 2026 3기준 전국·시도 공개 표(#reportCriteria2026Public) — 접힘·Lv.0에서도 표시·n>=15 시도 14개·보호 3개
@@ -331,6 +338,15 @@ const checkPublicTable = async (label, page) => {
 
       // #70128·#70143: 전국 평균 세로선(|) · 주황/초록 · 범례(2026 B안·2025)
       checkComparison('1440/Lv1', await compareState(page));
+      {
+        const leg = page.locator('#reportA1CenterCharts .a1-avg-legend-more').first();
+        await leg.locator('summary').click();
+        await page.waitForFunction(() => document.querySelector('#reportA1CenterCharts .a1-avg-legend-more')?.open === true);
+        const opened = await page.evaluate(() => { const d = document.querySelector('#reportA1CenterCharts .a1-avg-legend-more'); const l = d.closest('.a1-avg-legend'); return { open: d.open, text: d.innerText.replace(/\s+/g, ' ').trim(), sw: l.scrollWidth, cw: l.clientWidth }; });
+        ok('1440/Lv1 범례 토글 펼침 — 출처·n 안내 원문 표시 · 가로 잘림 0', opened.open && opened.text.includes('2026 B안 전국 학교 평균') && opened.text.includes('괄호 안 n은') && opened.text.includes('전국 평균 기준') && opened.sw <= opened.cw + 1, opened);
+        await leg.locator('summary').click();
+        await page.waitForFunction(() => document.querySelector('#reportA1CenterCharts .a1-avg-legend-more')?.open === false);
+      }
       await checkPublicTable('1440/Lv1', page);
       ok('1440/Lv1 2025 참고 배지 안내도 주황·초록 막대 기준으로 갱신', (await page.locator('#reportA1CenterCharts .a1-chart-card[data-a1-year="2025"] .a1-badge-legend').innerText()).includes('주황·초록 막대'));
 

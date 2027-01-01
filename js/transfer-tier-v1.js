@@ -264,31 +264,48 @@ function triggerButton(doc,id,rec,entry,extraClass){
  b.setAttribute('aria-label',labelFor(entry)+' · 전보 급지 정보 보기');
  return b;
 }
+// v2.02.45c(석담님 2027-01-02 01:26 지시): 기본카드에서 급지 자료가 없는 학교도
+// 승진 가산점 「해당 없음」과 같은 결로 「전보 급지 · 확인된 자료 없음」을 명시한다.
+//  - 자료(transfer_tiers)를 아직 받지 못했거나 실패한 상태는 '없음'이 아니라 '모름'이므로 아무것도 단정하지 않는다
+//    (load()가 성공하면 decorateCards가 카드 전체를 다시 장식한다).
+//  - 자료가 있는 학교는 기존처럼 클릭 팝오버가 열리는 급지 배지 버튼을 그대로 둔다.
+function emptyValue(doc,text){
+ const s=doc.createElement('strong');
+ s.className='glory-fact-value glory-context-value beagu-transfer-tier-empty';
+ s.textContent=text||'확인된 자료 없음';
+ s.title='공개된 전보 급지 자료가 없는 학교입니다. 도서·벽지·승진가산점과 별개의 전보 제도입니다.';
+ return s;
+}
 function decorateCard(card){
  if(!card||!card.querySelector)return false;
  const level=Number(card.dataset?.accessLevel||0),id=String(card.dataset?.schoolId||'');
  if(level<1||!id)return false;
  ensureStyle();
  for(const old of card.querySelectorAll('[data-beagu-transfer-tier],[data-beagu-transfer-tier-affil]'))old.remove();
+ if(!isLoaded())return false;
  const rec=get(id),entry=latestEntry(rec);
- if(!rec||!entry)return false;
  const doc=root.document;
  // 1) 기본카드(공용 createCard): 「전보 급지」 행을 승진 가산점 행 옆에 따로 만든다.
  const promoRow=card.querySelector('.beagu-promotion-meta');
  if(promoRow&&promoRow.parentNode){
   const row=doc.createElement('div');
-  row.className='glory-fact glory-context-row beagu-transfer-tier-meta';
+  row.className='glory-fact glory-context-row beagu-transfer-tier-meta'+(entry?'':' beagu-transfer-tier-meta-empty');
   row.dataset.beaguTransferTier='1';
   const label=doc.createElement('span');label.className='glory-fact-label glory-context-label';label.textContent='전보 급지';
-  const tags=doc.createElement('div');tags.className='glory-context-tags';
-  tags.append(triggerButton(doc,id,rec,entry,'glory-context-tag beagu-transfer-tier-tag'));
-  row.append(label,tags);
+  if(entry){
+   const tags=doc.createElement('div');tags.className='glory-context-tags';
+   tags.append(triggerButton(doc,id,rec,entry,'glory-context-tag beagu-transfer-tier-tag'));
+   row.append(label,tags);
+  }else{
+   row.dataset.beaguTransferTierEmpty='1';
+   row.append(label,emptyValue(doc));
+  }
   promoRow.parentNode.insertBefore(row,promoRow);
   return true;
  }
- // 2) 압축 피드 카드: 소속 줄에 버튼 배지를 붙인다.
+ // 2) 압축 피드 카드: 소속 줄에 버튼 배지를 붙인다(자료가 없으면 소속 줄에는 아무것도 덧붙이지 않는다).
  const aff=card.querySelector('.beagu-feed-affiliation');
- if(aff){
+ if(aff&&entry){
   const sep=doc.createElement('span');sep.className='beagu-feed-promotion-sep';sep.dataset.beaguTransferTierAffil='sep';sep.textContent=' · ';
   const b=triggerButton(doc,id,rec,entry,'beagu-feed-promotion-tag beagu-feed-transfer-tag');
   b.dataset.beaguTransferTierAffil='1';

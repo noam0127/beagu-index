@@ -22,7 +22,7 @@
   if (!W || !D) return;
   if (W.BeaguReportA1 && W.BeaguReportA1.version) return;
 
-  var VERSION = '20270101-report3c1';
+  var VERSION = '20270102-reportfix1';
   var YEARS = [2026, 2025, 2024, 2023];
 
   // 공식 명칭 통일(#2415·#2416): 3기준 · 8분야. 키(T·J·P·D01~D08)와 방향(높을수록 부담)은 기존 그대로다.
@@ -59,6 +59,18 @@
     D01: 794, D02: 791, D03: 794, D04: 784, D05: 793, D06: 777, D07: 754, D08: 767
   };
   var NATIONAL_N = { '2026': NATIONAL_N_2026 };
+  // 2026 R4(2026년 분야별 지수 · R4 화면 · 기존 분야별 지수 산식) 전국 학교 평균.
+  //  - 출처: data/survey-region-domains-2026-v1.json (beagu_region_2026_domain_v1 · 2026-12-25 계산 ·
+  //    「2026년 8개 분야 지수(0~100, 점수가 높을수록 교사 부담이 큼, 학교 동일 가중)」)의 national.values · national.nSchools.
+  //  - B안(NATIONAL_AVG_2026)과 산식이 달라 섞지 않는다: 이 표는 R4 분야(D26R4_01~08) 순서의 D01~D08 키에만 쓴다.
+  //  - n은 개인 응답 수가 아니라 그 분야 점수가 있는 유효 학교 수다. 모두 ‘높을수록 부담이 큼’ 방향이다.
+  var NATIONAL_AVG_2026_R4 = {
+    D01: 36.6, D02: 26.4, D03: 14.2, D04: 33.5, D05: 38.8, D06: 35.1, D07: 34.3, D08: 27.5
+  };
+  var NATIONAL_N_2026_R4 = {
+    D01: 1085, D02: 989, D03: 880, D04: 845, D05: 835, D06: 956, D07: 807, D08: 980
+  };
+  var NATIONAL_AVG_SOURCE_R4 = '2026 R4 전국 학교 평균';
 
   // 2026 3기준 전국·시도 공개 표 (석담님 2027-01-01 「공개해」·「상세조회에서도」 승인).
   //  - 출처: beagu_private.kr3x8_stage_20261227 + public.schools.sido_standard
@@ -739,10 +751,18 @@
   }
   // 비교 평균: ① 행에 붙은 동적 값(data-national-average) ② 등록된 동적 평균 ③ 전국 평균 상수
   //  n(유효 학교 수)은 상수 평균에 붙은 값만 쓴다. 동적 평균에는 같은 판본의 n이 없으니 지어내지 않고 비운다.
+  function r4NationalAverage(key) {
+    var base = avgValue(NATIONAL_AVG_2026_R4[key]);
+    if (base === null) return null;
+    var n = NATIONAL_N_2026_R4[key];
+    return { value: base, dynamic: false, n: (isFinite(n) && n > 0) ? n : null };
+  }
   function nationalAverage(year, key, el) {
     if (el && el.getAttribute) {
       var own = avgValue(el.getAttribute('data-national-average'));
       if (own !== null) return { value: own, dynamic: true, n: null };
+      // 2026 R4 분야별 지수 막대는 B안과 다른 산식의 R4 전국 평균 표를 쓴다(섞지 않는다).
+      if (el.getAttribute('data-a1-avg-set') === 'r4') return String(year) === '2026' ? r4NationalAverage(key) : null;
     }
     var dyn = dynamicAverage(year, key);
     if (dyn !== null) return { value: dyn, dynamic: true, n: null };
@@ -790,7 +810,8 @@
     label.textContent = '전국 평균 ' + avgText + '점' + nText;
     if (n) {
       label.setAttribute('data-a1-avg-n', String(n));
-      label.title = '전국 평균 ' + avgText + '점 · 유효 학교 수 n ' + n + ' (' + (NATIONAL_AVG_SOURCE[String(year)] || '전국 평균') + ')';
+      var avgSource = (el.dataset && el.dataset.a1AvgSet === 'r4') ? NATIONAL_AVG_SOURCE_R4 : (NATIONAL_AVG_SOURCE[String(year)] || '전국 평균');
+      label.title = '전국 평균 ' + avgText + '점 · 유효 학교 수 n ' + n + ' (' + avgSource + ')';
     }
     if (track.parentNode) track.parentNode.insertBefore(label, track.nextSibling);
     var sentence = LABEL[key] + ' ' + value.toFixed(1) + '점, 전국 평균 ' + avgText + '점' + nAria + ', ' + verdict;
@@ -798,26 +819,46 @@
     track.setAttribute('aria-label', sentence);
     return true;
   }
-  function ensureAvgLegend(wrap, year) {
+  // v2.02.45c(석담님 2027-01-02 01:27 「텍스트는 팝오버나 토글같은 걸로 요약해서 정리해」):
+  // 아주 작은 안내 텍스트를 통째로 늘어놓지 않는다. 핵심 범례(주황·초록·세로선 한 줄)만 남기고,
+  // 전국 평균 출처와 n 안내(긴 설명)는 기본 접힘 <details> 토글 안에 원문 그대로 보존한다.
+  function legendNote(year, variant) {
+    if (variant === 'r4' && String(year) === '2026') {
+      var parts = fieldKeys().map(function (k) { return LABEL[k] + ' n ' + NATIONAL_N_2026_R4[k].toLocaleString('ko-KR'); });
+      return '괄호 안 n은 그 분야의 전국 평균에 쓰인 유효 학교 수입니다. 분야마다 n이 다릅니다(' + parts.join(' · ') + ').';
+    }
+    if (String(year) === '2026') {
+      return '괄호 안 n은 그 기준·분야의 전국 평균에 쓰인 유효 학교 수입니다. 기준·분야마다 n이 다릅니다(예: 시간의 보장 n 791 · 존엄과 자율성 n 763 · 공정하고 투명한 운영 n 791).';
+    }
+    return '';
+  }
+  function ensureAvgLegend(wrap, year, variant) {
     var old = wrap.querySelector('[data-a1-avg-legend]');
     if (old) old.remove();
-    var p = D.createElement('p');
-    p.className = 'a1-avg-legend';
-    p.setAttribute('data-a1-avg-legend', '');
-    p.innerHTML =
-      '<span class="a1-avg-legend-head"><span class="a1-avg-legend-title">우리 학교 점수 vs 전국 평균</span>' +
-      '<span class="a1-avg-source">' + (NATIONAL_AVG_SOURCE[String(year)] || '전국 평균') + '</span></span>' +
+    var isR4 = variant === 'r4';
+    var source = isR4 ? NATIONAL_AVG_SOURCE_R4 : (NATIONAL_AVG_SOURCE[String(year)] || '전국 평균');
+    var note = legendNote(year, variant);
+    var box = D.createElement('div');
+    box.className = 'a1-avg-legend';
+    box.setAttribute('data-a1-avg-legend', '');
+    box.setAttribute('data-a1-avg-legend-variant', variant || '');
+    box.innerHTML =
+      '<div class="a1-avg-legend-head"><span class="a1-avg-legend-title">우리 학교 점수 vs 전국 평균</span></div>' +
       '<span class="a1-avg-legend-keys">' +
       '<span class="a1-lg"><i class="a1-sw a1-sw-above" aria-hidden="true"></i>평균보다 부담 큼</span>' +
       '<span class="a1-lg"><i class="a1-sw a1-sw-below" aria-hidden="true"></i>평균 이하</span>' +
       '<span class="a1-lg"><i class="a1-sw a1-sw-line" aria-hidden="true"></i>전국 평균</span>' +
       '</span>' +
-      (String(year) === '2026'
-        ? '<span class="a1-avg-legend-note">괄호 안 n은 그 기준·분야의 전국 평균에 쓰인 유효 학교 수입니다. 기준·분야마다 n이 다릅니다(예: 시간의 보장 n 791 · 존엄과 자율성 n 763 · 공정하고 투명한 운영 n 791).</span>'
-        : '');
+      '<details class="a1-avg-legend-more">' +
+        '<summary class="a1-avg-legend-toggle">평균 기준 설명 보기</summary>' +
+        '<div class="a1-avg-legend-detail">' +
+          '<p class="a1-avg-source"><b>전국 평균 기준</b> ' + source + '</p>' +
+          (note ? '<p class="a1-avg-legend-note">' + note + '</p>' : '') +
+        '</div>' +
+      '</details>';
     var chart = wrap.querySelector('.beagu-report-domain-chart');
-    if (chart && chart.parentNode === wrap) wrap.insertBefore(p, chart);
-    else wrap.appendChild(p);
+    if (chart && chart.parentNode === wrap) wrap.insertBefore(box, chart);
+    else wrap.appendChild(box);
   }
 
   function decorateChart(wrap, year) {
@@ -845,7 +886,25 @@
           }
         }
       }
-      ensureAvgLegend(wrap, year);
+      // v2.02.45c(석담님 2027-01-02 01:28 「2026 분야별지수는 평균에 작대기가 없어 · 파란 주황으로 구별되지 않고」):
+      // 2026년 R4 분야별 지수(.db-layout[data-domain26], data-kr3x8 없음) 막대에도 B안과 같은
+      // 전국 평균 세로선(|)·주황/초록 색 판정을 적용한다. R4는 산식이 달라 R4 전국 평균 표를 따로 쓴다.
+      var r4Chart = null;
+      if (!charts.length) {
+        r4Chart = wrap.querySelector('.beagu-report-domain-chart.db-layout[data-domain26]');
+        if (r4Chart) {
+          var r4topics = r4Chart.querySelectorAll('.db-topic');
+          for (var q = 0; q < r4topics.length; q++) {
+            var r4topic = r4topics[q];
+            var r4key = FIELDS[q] ? FIELDS[q][0] : '';
+            if (!r4key) continue;
+            if (r4topic.dataset.a1R4Key !== r4key) { r4topic.dataset.a1R4Key = r4key; r4topic.dataset.a1Year = String(year); }
+            if (r4topic.dataset.a1AvgSet !== 'r4') r4topic.dataset.a1AvgSet = 'r4';
+            applyNationalAverage(r4topic, year, r4key);
+          }
+        }
+      }
+      ensureAvgLegend(wrap, year, r4Chart ? 'r4' : 'b');
     } else if (year === 2025) {
       var sections = wrap.querySelectorAll('.beagu-report-domain-chart.db-layout');
       for (var s = 0; s < sections.length; s++) {
@@ -869,7 +928,7 @@
           applyNationalAverage(topic, year, fkey);
         }
       }
-      ensureAvgLegend(wrap, year);
+      ensureAvgLegend(wrap, year, 'p');
     }
     if (wrap.dataset.a1Decorated !== 'true') wrap.dataset.a1Decorated = 'true';
   }
