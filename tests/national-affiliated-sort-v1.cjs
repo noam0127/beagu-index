@@ -14,8 +14,9 @@ const rank=(key,direction='desc',tier=1)=>M.aggregateSortRows(schools,basics,his
 test('same thirteen school criteria, with the established national access boundary',()=>{
  const defs=[...M.AGGREGATE_SORTS,...M.NATIONAL_REMOTE_SORTS];
  assert.deepEqual(defs.map(d=>d[0]).sort(),['address','school_name','beagu_percentile_2026','beagu_percentile_mean','student_count','housing_price_won','junior_teacher_ratio','male_teacher_ratio','september_participation_rate','promotion_designation','game_points','view_count','like_count'].sort());
- // v2.02.28o: 승진 가산점은 비회원(0)부터 공개 정렬이다.
- assert.deepEqual(defs.filter(d=>d[2]===0).map(d=>d[0]).sort(),['school_name','address','like_count','promotion_designation'].sort());
+ // v2.02.45(석담님 2027-01-01 22:50 지시): 승진 가산점 정렬은 Lv.2부터 — Lv.0 공개 정렬은 주소·학교명·좋아요 수뿐이다.
+ assert.deepEqual(defs.filter(d=>d[2]===0).map(d=>d[0]).sort(),['school_name','address','like_count'].sort());
+ assert.equal(defs.find(d=>d[0]==='promotion_designation')[2],2);
  assert.equal(defs.find(d=>d[0]==='beagu_percentile_2026')[2],2);
 });
 

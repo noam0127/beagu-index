@@ -82,9 +82,12 @@ const stripComments = (s) => s.replace(/\/\*[\s\S]*?\*\//g, '').replace(/^\s*\/\
   const basics = new Map(records.map((r) => [r[0], { student_count: 300, teacher_total: 20, male_teacher_ratio: 50, second_grade_teacher_ratio: 50 }]));
   const historyIndex = new Map(records.map((r) => [r[0], { percentiles: [50, 50] }]));
   const args1 = { directory, basics, historyIndex, history: { schema: 1, paused: true, schools: [], regions: [] }, level: 1, seed: 'x', rows: ids.map((id) => ({ id, name: EXT.schools[id].name, region: EXT.schools[id].region, office: EXT.schools[id].office })), promotionExtended: EXT.schools };
-  const t1 = schoolTopics(args1, core);
   const byId = (list, id) => list.find((t) => t.id === id);
-  check('model Lv.1: 연구 325 · 교육실습 79 · 전체 729 (2027-01-01 충북·대구·광주 153교 병합 뒤)', byId(t1, 'school-promotion-research')?.entries.length === 325 && byId(t1, 'school-promotion-practicum')?.entries.length === 79 && byId(t1, 'school-promotion-extended')?.entries.length === 729);
+  // v2.02.45(석담님 2027-01-01 22:50 지시): 승진가산점 주제 행은 Lv.2 이상만.
+  const t1 = schoolTopics(args1, core).map((t) => t.id);
+  check('model Lv.1: 승진가산점 주제 행 없음 (Lv.2 전용)', !t1.includes('school-promotion-research') && !t1.includes('school-promotion-practicum') && !t1.includes('school-promotion-extended'));
+  const t2 = schoolTopics({ ...args1, level: 2 }, core);
+  check('model Lv.2: 연구 325 · 교육실습 79 · 전체 729 (2027-01-01 충북·대구·광주 153교 병합 뒤)', byId(t2, 'school-promotion-research')?.entries.length === 325 && byId(t2, 'school-promotion-practicum')?.entries.length === 79 && byId(t2, 'school-promotion-extended')?.entries.length === 729);
   const t0 = schoolTopics({ ...args1, level: 0 }, core).map((t) => t.id);
   check('model Lv.0: 연구·교육실습·확장 행 없음', !t0.includes('school-promotion-research') && !t0.includes('school-promotion-practicum') && !t0.includes('school-promotion-extended'));
 }

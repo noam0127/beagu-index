@@ -184,35 +184,67 @@ addRanked('school-sea',74,'망망대해',
 const promotionCounts={도서:0,벽지:0,접적:0};
 for(const v of Object.values(PROMOTION_DESIGNATION_2026))if(v in promotionCounts)promotionCounts[v]++;
 const promotionEntries=ordered.filter(r=>Object.prototype.hasOwnProperty.call(PROMOTION_DESIGNATION_2026,r.id));
-if(promotionEntries.length){
+if(level>=2&&promotionEntries.length){
  // v2.02.30a #1936: 주제피드 상단고정 해제 — order 5(맨 위 고정)→51(관심 지역 주제 다음·기본 순서).
  topics.push({id:'school-promotion-points',order:51,title:'승진가산점이 있는 학교',
-  description:'2026년 3월 1일 시행 법정 승진가산점 지정(도서·벽지·접적)이 확인된 초등학교 '+promotionEntries.length.toLocaleString('ko-KR')+'개교예요(도서 '+promotionCounts.도서+'·벽지 '+promotionCounts.벽지+'·접적 '+promotionCounts.접적+'). 단순 연구학교 지정이나 교육실습협력학교 배정은 승진가산점 인정과 다른 사실이라 이 주제에 넣지 않았어요. 학교별 점수·기간·인정 요건은 소속 교육청 평정 규정과 Lv.2 학교 카드에서 확인하세요. 지정 사실은 학교의 좋고 나쁨이나 전보 선호를 뜻하지 않아요.',
+  description:'2026년 3월 1일 시행 법정 승진가산점 지정(도서·벽지·접적)이 확인된 초등학교 '+promotionEntries.length.toLocaleString('ko-KR')+'개교예요(도서 '+promotionCounts.도서+'·벽지 '+promotionCounts.벽지+'·접적 '+promotionCounts.접적+'). 단순 연구학교 지정이나 교육실습협력학교 배정은 승진가산점 인정과 다른 사실이라 이 주제에 넣지 않았어요. 학교별 점수·기간·인정 요건은 소속 교육청 평정 규정과 Lv.2 학교 카드에서 확인하세요. Lv.2 이상 회원부터 볼 수 있어요. 지정 사실은 학교의 좋고 나쁨이나 전보 선호를 뜻하지 않아요.',
   link:{label:'볼리에게 승진가산점 물어보기 →',href:'school-qa.html?ask='+encodeURIComponent('승진가산점이 있는 학교는 어떻게 확인하나요?')},
   entries:promotionEntries});
 }
-// v2.02.31f: Lv.1 이상 전용 — 정보공개청구·교육청 확정 추가 자료(연구학교·교육실습학교·추가 지역가산점).
-// 비회원·Lv.0 은 이 행을 받지 않고, 서버(beagu-level-api promotion_extended)도 Lv.1 미만에는 데이터를 주지 않는다.
-if(level>=1&&args.promotionExtended&&typeof args.promotionExtended==='object'){
+// v2.02.45(석담님 2027-01-01 22:50 지시): 승진가산점(법정 도서·벽지·접적 + 연구학교·교육실습학교·추가 지역가산점)은 Lv.2 이상 전용.
+// 비회원·Lv.0·Lv.1 은 이 행들을 받지 않고, 서버(beagu-level-api promotion_extended)도 Lv.2 미만에는 데이터를 주지 않는다.
+if(level>=2&&args.promotionExtended&&typeof args.promotionExtended==='object'){
  const extMap=args.promotionExtended;
  const extEntries=ordered.filter(r=>Object.prototype.hasOwnProperty.call(extMap,r.id));
  const hasKind=(rec,kind)=>!!rec&&Array.isArray(rec.entries)&&rec.entries.some(e=>e&&e.kind===kind);
  const researchEntries=extEntries.filter(r=>hasKind(extMap[r.id],'research'));
  const practicumEntries=extEntries.filter(r=>hasKind(extMap[r.id],'practice'));
  if(extEntries.length)topics.push({id:'school-promotion-extended',order:52,title:'연구학교·교육실습학교 승진가산점',
-  description:'정보공개청구와 시도교육청 공개자료로 확정된 2026·2027학년도 연구학교·교육실습협력학교·추가 지역가산점 대상 학교 '+extEntries.length.toLocaleString('ko-KR')+'개교예요. 🔬26 연구는 2026학년도까지, 🔬27 연구는 2027학년도까지 계속되는 연구학교이고, 🎓26 교육실습·🎓27 교육실습은 2026·2027학년도 교육실습협력학교·교육실습 대용학교예요. Lv.1 이상 회원부터 볼 수 있어요. 지정 사실은 학교의 좋고 나쁨이나 전보 선호를 뜻하지 않아요. 학교별 점수·기간·인정 요건은 소속 교육청 평정 규정에서 확인하세요.',
+  description:'정보공개청구와 시도교육청 공개자료로 확정된 2026·2027학년도 연구학교·교육실습협력학교·추가 지역가산점 대상 학교 '+extEntries.length.toLocaleString('ko-KR')+'개교예요. 🔬26 연구는 2026학년도까지, 🔬27 연구는 2027학년도까지 계속되는 연구학교이고, 🎓26 교육실습·🎓27 교육실습은 2026·2027학년도 교육실습협력학교·교육실습 대용학교예요. Lv.2 이상 회원부터 볼 수 있어요. 지정 사실은 학교의 좋고 나쁨이나 전보 선호를 뜻하지 않아요. 학교별 점수·기간·인정 요건은 소속 교육청 평정 규정에서 확인하세요.',
   link:{label:'볼리에게 연구학교 승진가산점 물어보기 →',href:'school-qa.html?ask='+encodeURIComponent('연구학교 승진가산점은 어떻게 확인하나요?')},
   entries:extEntries});
  // v2.02.37c(로컬 배치 40차 · 석담님 2026-12-30 지시 "주제피드에 교육실습학교도 추가해줘"): Lv.1 이상 전용 전용 주제 행 2개.
  // 연구학교(🔬26 연구·🔬27 연구 — 2026·2027 둘 다 해당하면 둘 다) 행과 교육실습학교(🎓26·🎓27 교육실습) 행을 따로 둔다.
  if(researchEntries.length)topics.push({id:'school-promotion-research',order:52.1,title:'연구학교 승진가산점 🔬 연구',
-  description:'정보공개청구와 시도교육청 공개자료로 확정된 2026·2027학년도 연구학교 승진가산점 대상 학교 '+researchEntries.length.toLocaleString('ko-KR')+'개교예요. 🔬26 연구는 2026학년도까지, 🔬27 연구는 2027학년도까지 계속(또는 상설)되는 연구학교이고, 두 연도에 모두 해당하는 학교는 🔬26 연구·🔬27 연구를 함께 보여 드려요. Lv.1 이상 회원부터 볼 수 있어요. 지정 사실은 학교의 좋고 나쁨이나 전보 선호를 뜻하지 않아요. 학교별 점수·기간·인정 요건은 소속 교육청 평정 규정에서 확인하세요.',
+  description:'정보공개청구와 시도교육청 공개자료로 확정된 2026·2027학년도 연구학교 승진가산점 대상 학교 '+researchEntries.length.toLocaleString('ko-KR')+'개교예요. 🔬26 연구는 2026학년도까지, 🔬27 연구는 2027학년도까지 계속(또는 상설)되는 연구학교이고, 두 연도에 모두 해당하는 학교는 🔬26 연구·🔬27 연구를 함께 보여 드려요. Lv.2 이상 회원부터 볼 수 있어요. 지정 사실은 학교의 좋고 나쁨이나 전보 선호를 뜻하지 않아요. 학교별 점수·기간·인정 요건은 소속 교육청 평정 규정에서 확인하세요.',
   link:{label:'볼리에게 연구학교 승진가산점 물어보기 →',href:'school-qa.html?ask='+encodeURIComponent('연구학교 승진가산점은 어떻게 확인하나요?')},
   entries:researchEntries});
  if(practicumEntries.length)topics.push({id:'school-promotion-practicum',order:52.2,title:'교육실습학교 승진가산점 🎓 교육실습',
-  description:'정보공개청구와 시도교육청 공개자료로 확정된 2026·2027학년도 교육실습협력학교·교육실습 대용학교 승진가산점 대상 학교 '+practicumEntries.length.toLocaleString('ko-KR')+'개교예요. 🎓26 교육실습·🎓27 교육실습은 해당 연도의 교육실습협력학교·교육실습 대용학교예요. Lv.1 이상 회원부터 볼 수 있어요. 지정 사실은 학교의 좋고 나쁨이나 전보 선호를 뜻하지 않아요. 학교별 점수·기간·인정 요건은 소속 교육청 평정 규정에서 확인하세요.',
+  description:'정보공개청구와 시도교육청 공개자료로 확정된 2026·2027학년도 교육실습협력학교·교육실습 대용학교 승진가산점 대상 학교 '+practicumEntries.length.toLocaleString('ko-KR')+'개교예요. 🎓26 교육실습·🎓27 교육실습은 해당 연도의 교육실습협력학교·교육실습 대용학교예요. Lv.2 이상 회원부터 볼 수 있어요. 지정 사실은 학교의 좋고 나쁨이나 전보 선호를 뜻하지 않아요. 학교별 점수·기간·인정 요건은 소속 교육청 평정 규정에서 확인하세요.',
   link:{label:'볼리에게 교육실습학교 승진가산점 물어보기 →',href:'school-qa.html?ask='+encodeURIComponent('교육실습학교 승진가산점은 어떻게 확인하나요?')},
   entries:practicumEntries});
+}
+// v2.02.45(석담님 2027-01-01 22:50 지시): Lv.1 이상 전용 — 전보 급지(시·도교육청 공식 인사관리기준 별표).
+// 승진가산점·도서벽지와 다른 제도이므로 별도 주제 행(「전보급지별 학교」·급지별 행)으로만 둔다.
+// 비회원·Lv.0 은 이 행들을 받지 않고, 서버(beagu-level-api transfer_tiers)도 Lv.1 미만에는 데이터를 주지 않는다.
+if(level>=1&&args.transferTiers&&typeof args.transferTiers==='object'){
+ const tt=args.transferTiers,ttSchools=tt.schools&&typeof tt.schools==='object'&&!Array.isArray(tt.schools)?tt.schools:null;
+ if(ttSchools){
+  const tierOf=id=>{const rec=ttSchools[id];if(!rec||!Array.isArray(rec.entries)||!rec.entries.length)return null;return [...rec.entries].sort((a,b)=>(Number(b.school_year)||0)-(Number(a.school_year)||0))[0]||null;};
+  const ttRecords=ordered.map(r=>({r,e:tierOf(r.id)})).filter(x=>x.e);
+  if(ttRecords.length){
+   ttRecords.sort((a,b)=>String(a.e.tier||'').localeCompare(String(b.e.tier||''),'ko')||String(a.r.name||'').localeCompare(String(b.r.name||''),'ko')||a.r.id.localeCompare(b.r.id));
+   const label=o=>'📍 '+o.e.tier+'급지 · '+o.e.school_year;
+   const byTier=new Map();
+   for(const item of ttRecords){const k=String(item.e.tier||'');if(!byTier.has(k))byTier.set(k,[]);byTier.get(k).push(item);}
+   const regions=[...new Set(ttRecords.map(x=>x.e.source_region||x.e.region||(ttSchools[x.r.id]&&ttSchools[x.r.id].region)||'').filter(Boolean))];
+   const years=[...new Set(ttRecords.map(x=>x.e.school_year))].sort();
+   const counts=[...byTier.entries()].map(([k,v])=>k+'급지 '+v.length).join('·');
+   topics.push({id:'school-transfer-tier',order:51.5,title:'전보급지별 학교',
+    description:'시·도교육청 공식 인사관리기준 별표로 확인된 초등교사 전보 급지 학교 '+ttRecords.length.toLocaleString('ko-KR')+'개교예요('+regions.join('·')+' '+years.join('·')+'학년도 기준 · '+counts+'). 전보 급지는 도서·벽지·승진가산점과 다른 제도이고 '+years.join('·')+'학년도 기준이라 2027학년도 현행 값이 아니에요. 학교의 좋고 나쁨이나 전보 선호를 뜻하지 않아요. Lv.1 이상 회원부터 볼 수 있어요.',
+    link:{label:'볼리에게 전보 급지 물어보기 →',href:'school-qa.html?ask='+encodeURIComponent('전보 급지(학교 급지)는 어떻게 확인하나요?')},
+    entries:ttRecords.map(x=>x.r)});
+   let order=51.6;
+   for(const [tier,items] of byTier){
+    if(items.length<2)continue;
+    topics.push({id:'school-transfer-tier-'+tier,order:order,title:'전보급지 '+tier+'급지 학교',
+     description:'시·도교육청 공식 인사관리기준 별표에서 '+tier+'급지로 확인된 초등교사 전보 급지 학교 '+items.length.toLocaleString('ko-KR')+'개교예요('+regions.join('·')+' '+years.join('·')+'학년도 기준). '+years.join('·')+'학년도 기준이라 2027학년도 현행 값이 아니고, 도서·벽지·승진가산점과 다른 제도예요. Lv.1 이상 회원부터 볼 수 있어요. 급지별 근무연한·전입 기준은 시도 전보 규정을 확인하세요.',
+     link:{label:'볼리에게 전보 급지 물어보기 →',href:'school-qa.html?ask='+encodeURIComponent('전보 급지(학교 급지)는 어떻게 확인하나요?')},
+     entries:items.map(x=>x.r)});
+    order+=0.01;
+   }
+  }
+ }
 }
 // v2.02.33d(#125): Lv.1 이상 전용 — 2026년 학교알리미 공시 교감 수 2명 이상 학교 주제 행.
 // 비회원·Lv.0 은 이 행을 받지 않고, 서버(beagu-level-api vice_principals_2026)도 Lv.1 미만에는 데이터를 주지 않는다.
@@ -506,14 +538,16 @@ const PROMOTION_RANKED_SKIP=new Set(['school-beagu-high','school-beagu-low','sch
 function mixHash(s){let h=2166136261;for(let i=0;i<s.length;i++){h^=s.charCodeAt(i);h=Math.imul(h,16777619);}return h>>>0;}
 const PROMOTION_VISIT_SALT=Math.random().toString(36).slice(2);
 function mixPromotion(entries,rows,options){const topicId=options?.topicId||'',seed=String(options?.seed||'')+'|visit:'+PROMOTION_VISIT_SALT;
- const level=Number(options?.level||0),extMap=level>=1&&options?.promotionExtended&&typeof options.promotionExtended==='object'?options.promotionExtended:null;
+ const level=Number(options?.level||0),extMap=level>=2&&options?.promotionExtended&&typeof options.promotionExtended==='object'?options.promotionExtended:null;
+ // v2.02.45: 승진가산점(법정 지정·확정 추가 자료)은 Lv.2 이상에게만 섞는다.
+ if(level<2)return entries;
  const extendedOf=id=>extMap&&Object.prototype.hasOwnProperty.call(extMap,id)&&Array.isArray(extMap[id]?.badges)&&extMap[id].badges.length?extMap[id].badges:null;
  if(!Array.isArray(entries)||!Array.isArray(rows))return entries;
  // v2.02.33d(#124): 지표 순위 행에는 승진가산점 학교를 섞지 않는다.
  // 「신규·저연차 선생님이 많은 학교」(2급 정교사 비율 순)에 벽지지역 지정 학교가 끼어들어
  // 순위 기준과 주제가 어긋난다는 지적 — 배구지수·남교사·2급 정교사·좋아요 순위 행도 같이 뺀다.
  // 승진가산점 학교는 전용 주제 행(school-promotion-points · school-promotion-extended · school-promotion-research · school-promotion-practicum)에 그대로 있다.
- if(topicId==='school-promotion-points'||topicId==='school-promotion-extended'||topicId==='school-promotion-research'||topicId==='school-promotion-practicum'||PROMOTION_RANKED_SKIP.has(topicId)||/^honor-/.test(topicId)||entries.length<8)return entries;
+ if(topicId==='school-promotion-points'||topicId==='school-promotion-extended'||topicId==='school-promotion-research'||topicId==='school-promotion-practicum'||/^school-transfer-tier/.test(topicId)||PROMOTION_RANKED_SKIP.has(topicId)||/^honor-/.test(topicId)||entries.length<8)return entries;
  const window=Math.min(entries.length,PROMOTION_WINDOW);
  const head=entries.slice(0,window),headIds=new Set(head.map(r=>r?.id));
  // 이 주제의 순서에서 눈에 보이는 앞 32장 밖에 있는 지정 학교를 우선 쓰고,

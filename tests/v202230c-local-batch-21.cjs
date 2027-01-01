@@ -8,9 +8,9 @@ const home=read('home.html'),search=read('search.html'),lv1=read('search-lv1.htm
 const school=read('js/personal-discovery-ui-v1.js'),region=read('js/region-personal-feed-v1.js'),rows=read('js/beagu-home-topic-rows-v1.js');
 
 // 캐시 키
-check(home.includes('js/personal-discovery-ui-v1.js?v=20261230-v202238p'),'home personal discovery key v202230c');
-check(home.includes('js/beagu-home-topic-rows-v1.js?v=20261230-v202238p'),'home topic rows key v202230c -> v202234a');
-for(const [name,h] of [['home',home],['search',search],['search-lv1',lv1]])check(h.includes('js/region-personal-feed-v1.js?v='+sha12('js/region-personal-feed-v1.js')),'region feed key = sha12 on '+name);
+check(home.includes('js/personal-discovery-ui-v1.js?v=20270101-tiers2'),'home personal discovery key v202230c');
+check(home.includes('js/beagu-home-topic-rows-v1.js?v=20270101-tiers2'),'home topic rows key v202230c -> v202234a');
+for(const [name,h] of [['home',home],['search',search],['search-lv1',lv1]])check(h.includes('js/region-personal-feed-v1.js?v=20270101-tiers2'),'region feed key = 20270101-tiers2 on '+name);
 
 // 1) 늦게 온 명예·좋아요 순위로 주제 행을 다시 발행할 때는 keep=true — 그리드/행을 비우지 않는다.
 check(school.includes('function republishTopicRows(){if(root.BeaguHomeTopicRows?.isActive()&&currentInput)publishTopicRows(true);}'),'republish helper keeps rows');

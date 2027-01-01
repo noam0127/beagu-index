@@ -84,6 +84,16 @@ function beforeUnified(read){
  return current;
 }
 function beforeAuthCache(path,html){
+ // 2027-01-01 v2.02.45(전보 급지 · 3단계 열람 규칙): 바뀐 로더 키를 20270101-tiers2로 올리고 transfer-tier-v1.js 를 새로 넣었다(뒤 단계 역순 적용).
+ if(path.endsWith('.html')){
+  html=html.split('js/region-personal-feed-v1.js?v=20270101-tiers2"').join('js/region-personal-feed-v1.js?v=0f740b320c84"');
+  html=html.split('js/level-search.js?v=20270101-tiers2"').join('js/level-search.js?v=20270101-rename38"');
+  html=html.split('js/beagu-home-topic-rows-v1.js?v=20270101-tiers2"').join('js/beagu-home-topic-rows-v1.js?v=20261230-v202238p"');
+  html=html.split('js/personal-discovery-ui-v1.js?v=20270101-tiers2"').join('js/personal-discovery-ui-v1.js?v=20261230-v202238p"');
+  html=html.split('js/promotion-designation-extended-v1.js?v=20270101-tiers2"').join('js/promotion-designation-extended-v1.js?v=20261230-v202238p"');
+  html=html.split('js/school-search-card-v1.js?v=20270101-tiers2"').join('js/school-search-card-v1.js?v=20261230-v202238p"');
+  html=html.replace(/<script(?: defer)? src="js\/transfer-tier-v1\.js\?v=20270101-tiers2"><\/script>\n?/g,'');
+ }
  // v2.02.37c 로컬 배치 40차(2026-12-30): Lv.3 댓글 삭제·승진 배지/주제 행·주차 안내·스토어 사유 메시지 — 수정한 로더 키를 20261230-v202238p로 올렸다(뒤 단계 역순 적용).
  if(path.endsWith('.html')){
   // 2027-01-01 모바일 스페이스바 예시 자동 입력: 예시 공간 스크립트 키를 20270101-mspace1로 올렸다(뒤 단계에서 계속 역순 적용).

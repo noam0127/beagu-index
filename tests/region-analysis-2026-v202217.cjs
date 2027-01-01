@@ -18,8 +18,8 @@ check(ui.includes("const ANALYSIS_2026_STAGE_TITLES=Object.freeze({1:'1단계 ·
 check(ui.includes("['2026 분야별지수',analysis2026.querySelector('#regionAnalysis2026Domain')]")&&ui.includes("['2026 문항별 응답',analysis2026.querySelector('#regionAnalysis2026Questions')]"),'jump links to 2026 sections');
 check(ui.includes("['Q31','Q50','Q51'].includes(q.question_id)"),'client rejects excluded questions');
 check(css.includes('.region-q-option{display:grid')&&css.includes('.region-q-opt-bar')&&css.includes('.region-sample-tag')&&css.includes('.region-analysis-2026'),'2026 analysis styles present');
-check(search.includes('styles/region-personal-feed-v1.css?v='+sha12('styles/region-personal-feed-v1.css'))&&search.includes('js/region-personal-feed-v1.js?v='+sha12('js/region-personal-feed-v1.js')),'search.html cache keys match file sha256');
-check(lv1.includes('styles/region-personal-feed-v1.css?v='+sha12('styles/region-personal-feed-v1.css'))&&lv1.includes('js/region-personal-feed-v1.js?v='+sha12('js/region-personal-feed-v1.js')),'search-lv1.html cache keys match file sha256');
+check(search.includes('styles/region-personal-feed-v1.css?v='+sha12('styles/region-personal-feed-v1.css'))&&search.includes('js/region-personal-feed-v1.js?v=20270101-tiers2'),'search.html cache keys v2.02.45 (css sha12 · js 20270101-tiers2)');
+check(lv1.includes('styles/region-personal-feed-v1.css?v='+sha12('styles/region-personal-feed-v1.css'))&&lv1.includes('js/region-personal-feed-v1.js?v=20270101-tiers2'),'search-lv1.html cache keys v2.02.45 (css sha12 · js 20270101-tiers2)');
 check(!/지역분석[\s\S]{0,40}2026[\s\S]{0,20}Lv\.1/.test(ui),'no level change introduced');
 
 // 2) 지역 키·비교 대상
