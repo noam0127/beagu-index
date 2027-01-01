@@ -192,3 +192,12 @@ html body #semester .faculty-grid canvas{display:block;width:68px!important;heig
 #semester .term-actions button{flex:1 1 84px;min-width:0}
 #semester .term-actions button[data-id="practice"]{background:#26406e;border-color:#7fa4dd;color:#fff8db}
 #semester .term-actions button[data-id="alt"]{background:#2a2f63;border-color:#9c8fe0;color:#f1ecff}
+
+/* v20270101-gamefun — 점수 팝·새 최고점 카드 강조 */
+#semester .term-points strong.is-pop{transform-origin:right center;animation:termPointPop .26s ease-out}
+@keyframes termPointPop{0%{transform:scale(1.16);color:#fff6c9;text-shadow:0 0 14px #ffd66a99}100%{transform:scale(1);text-shadow:none}}
+#semester.term-newbest .term-card{border-color:#ffd76a;box-shadow:0 0 0 1px #ffd76a55,0 20px 60px #040b24a3,0 0 34px #ffd76a33}
+#semester.term-newbest .term-card > [data-id="tag"]{color:#ffe38a}
+@media (prefers-reduced-motion:reduce){
+ #semester .term-points strong.is-pop{animation:none}
+}

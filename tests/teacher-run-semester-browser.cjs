@@ -62,6 +62,7 @@ async function fixture(width=390,height=844,options={}){
   });
   await context.addInitScript(({guest,manual,storageFailure})=>{
     if(!guest)localStorage.setItem("beagu-level-session-v1","fixture-verified");
+    try{localStorage.setItem("beagu_first_visit_tour_v1",JSON.stringify({done:true,reason:"fixture"}));}catch(e){}
     localStorage.setItem("teacherRun4PreviewBestV1","12345");
     if(storageFailure){
       const set=Storage.prototype.setItem;

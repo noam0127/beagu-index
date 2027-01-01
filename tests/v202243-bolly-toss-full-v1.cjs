@@ -18,8 +18,8 @@ const read = (p) => fs.readFileSync(path.join(root, p), 'utf8');
 let passed = 0;
 const check = (name, cond, detail) => { assert.ok(cond, name + (detail !== undefined ? ' — ' + JSON.stringify(detail).slice(0, 400) : '')); passed += 1; };
 
-const KEY = '20261231-btfull1';
-const UI_KEY = '20270101-bt1';
+const KEY = '20270101-gamefun1';
+const UI_KEY = '20270101-gamefun1';
 const page = read('teacher-bolly-toss.html');
 const engine = read('js/beagu-bolly-toss-v1.js');
 const full = read('js/beagu-bolly-toss-full-v1.js');
@@ -213,7 +213,7 @@ function loadModule(storage) {
 check('모듈: 학교 난이도(조사 자료 EASY~EXTREME) → 3단계 추천', full.includes('const SCHOOL_TIER_TO_DIFF = { easy: "easy", normal: "normal", hard: "hard", very_hard: "hard", extreme: "hard" };') && full.includes('const suggested = SCHOOL_TIER_TO_DIFF[school.difficulty] || "normal";'));
 check('모듈: 공용 학교 선택기 ArcadeSchoolPicker 를 시트 안에 쓴다(?school_id=·저장은 선택기가 담당)', full.includes('new window.ArcadeSchoolPicker("#btfSchoolPicker")') && full.includes('picker.onChange = (next) => {') && full.includes('window.addEventListener("load", () => { ensurePicker(); syncTop(); });'));
 check('모듈: 서버는 초안 — school_rank_snapshot 의 categories.bollyToss 로 지원 여부만 확인(모르는 서버엔 400 요청 없음)', full.includes('async function serverSupportsBollyToss() {') && full.includes('data.categories.bollyToss') && full.includes('if (remoteReady)') === false && full.includes('if (!remoteReady || !school || !/^[A-Z0-9]{7}$/.test(String(school.school_id || ""))) return false;'));
-check('모듈: 한 판 종료 → 점수 저장 · 트로피 토스트 · 종료 화면 · 서버 제출은 지원할 때만', full.includes('function handleLose() {') && full.includes('recordScore({ school_id: school.school_id, school_name: school.school_name, difficulty, hits, seconds, saves, at });') && full.includes('const fresh = awardTrophies({ hits, seconds, saves, difficulty, schoolRank });') && full.includes('void submitRemote(school, difficulty, { hits, seconds, saves });') && full.includes('showEnd({ hits, isRecord, isFirst, fresh });'));
+check('모듈: 한 판 종료 → 점수 저장 · 트로피 토스트 · 종료 화면 · 서버 제출은 지원할 때만', full.includes('function handleLose() {') && full.includes('recordScore({ school_id: school.school_id, school_name: school.school_name, difficulty, hits, seconds, saves, at });') && full.includes('const fresh = awardTrophies({ hits, seconds, saves, difficulty, schoolRank });') && full.includes('void submitRemote(school, difficulty, { hits, seconds, saves });') && full.includes('showEnd({ hits, isRecord, isFirst, fresh, bestCombo, perfects, prevHits });'));
 check('모듈: 게이트 이벤트 — unlocked 일 때만 시작, 아니면 정지', full.includes('window.addEventListener("beagu:bolly-toss-gate", (event) => {') && full.includes('const unlocked = !!(event && event.detail && event.detail.unlocked);') && full.includes('if (unlocked) {') && full.includes('} else {') && full.includes('stop();'));
 check('모듈: 첫 팝업 — 게이트 해제 뒤 학교 선택 시트를 먼저 띄우고, 저장된 학교가 있으면 띄우지 않는다', full.includes('function openSchoolFirst(attempt) {') && full.includes('window.setTimeout(() => openSchoolFirst(0), 260);') && full.includes('function hasSavedSchool() {') && full.includes('beagu-arcade-school-id') && full.includes('openDialog(schoolDlg);'));
 check('모듈: 학교를 고르지 않고 닫으면 「학교를 고르면 기록이 순위표에 쌓여요」 한 번 안내 · 고르면 바로 시작 흐름', full.includes('schoolDlg.addEventListener("close", () => {') && full.includes('notify("학교를 고르면 기록이 순위표에 쌓여요");') && full.includes('schoolDismissToastShown = true;'));

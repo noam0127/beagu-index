@@ -93,8 +93,8 @@ const REV = '20270101-polish1';
   const html = read('teacher-bolly-toss.html');
   check('toss rank grid 22px | 1fr | auto | auto · gap 6px', css.includes('grid-template-columns: 22px minmax(0, 1fr) auto auto;') && css.includes('column-gap: 6px;'));
   check('toss rank r-best/r-plays nowrap right aligned', css.includes('.btf-rank-row .r-best { font-weight: 900; font-variant-numeric: tabular-nums; text-align: right; white-space: nowrap;') && css.includes('.btf-rank-row .r-plays { font-size: 11px; color: #9db6d6; text-align: right; white-space: nowrap;'));
-  // v20270101 볼리 토스 명예의 전당·스킨 개편에서 풀세트 CSS/모듈 키만 20270101-bt1 로 올렸다(엔진 키 btfull1 유지).
-  check('toss assets keys (btfull1 또는 20270101-bt1)', html.includes('js/beagu-bolly-toss-full-v1.js?v=20270101-bt1') && html.includes('styles/beagu-bolly-toss-full-v1.css?v=20270101-bt1') && html.includes('js/beagu-bolly-toss-v1.js?v=20261231-btfull1'));
+  // v20270101 볼리 토스 명예의 전당·스킨 개편에서 풀세트 CSS/모듈 키만 20270101-gamefun1 로 올렸다(엔진 키 btfull1 유지).
+  check('toss assets keys (btfull1 또는 20270101-gamefun1)', html.includes('js/beagu-bolly-toss-full-v1.js?v=20270101-gamefun1') && html.includes('styles/beagu-bolly-toss-full-v1.css?v=20270101-gamefun1') && html.includes('js/beagu-bolly-toss-v1.js?v=20270101-gamefun1'));
 }
 
 console.log('PASS v20270101 dawn polish (' + passed + ' checks)');

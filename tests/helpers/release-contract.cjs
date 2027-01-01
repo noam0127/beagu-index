@@ -223,13 +223,13 @@ function reverseSemesterEntry(h,p,v){
  h=h.replace('<link rel="stylesheet" href="styles/beagu-first-visit-tour-v1.css?v=20270101-tour2">','').replace('<script defer src="js/beagu-first-visit-tour-v1.js?v=20270101-tour2"></script>\n','').replace('<script defer src="js/beagu-dwell-ball-v1.js?v=20270101-dwell4"></script>\n','');
  const edits=[
   ["<link rel=\"stylesheet\" href=\"styles/beagu-page-layout-v1.css\">\n", [
-   "<link rel=\"stylesheet\" href=\"styles/teacher-run-semester-v1.css?v=10-grieg\">\n"
+   "<link rel=\"stylesheet\" href=\"styles/teacher-run-semester-v1.css?v=20270101-gamefun1\">\n"
   ].join(""), "", "</head>\n"],
   ["<script src=\"js/run4-official-client-v1.js?v=12309-session\"></script>\n", [
-   "<script src=\"js/teacher-run-cast-v2.js?v=10-grieg\"></script>\n",
-   "<script src=\"js/teacher-run-semester-v1.js?v=10-grieg\"></script>\n",
-   "<script src=\"js/teacher-run-stars-v1.js?v=10-grieg\"></script>\n",
-   "<script src=\"js/teacher-run-semester-ui-v1.js?v=10-grieg\"></script>\n"
+   "<script src=\"js/teacher-run-cast-v2.js?v=20270101-gamefun1\"></script>\n",
+   "<script src=\"js/teacher-run-semester-v1.js?v=20270101-gamefun1\"></script>\n",
+   "<script src=\"js/teacher-run-stars-v1.js?v=20270101-gamefun1\"></script>\n",
+   "<script src=\"js/teacher-run-semester-ui-v1.js?v=20270101-gamefun1\"></script>\n"
   ].join(""), "", "<script>\n"],
   ["}\n", [
    "const classicTitle = document.title;\n",

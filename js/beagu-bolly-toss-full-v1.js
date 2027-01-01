@@ -16,7 +16,9 @@
     difficulty: "beagu-bolly-toss-difficulty-v1",
     scores: "beagu-bolly-toss-scores-v1",
     trophies: "beagu-bolly-toss-trophies-v1",
-    hint: "beagu-bolly-toss-hint-v1"
+    hint: "beagu-bolly-toss-hint-v1",
+    sound: "beagu-bolly-toss-sound-v1",
+    last: "beagu-bolly-toss-last-v1"
   };
   const DIFFS = [
     { key: "easy", label: "쉬움", note: "느린 공 · 넓은 세이브 판정 · 바람 없음" },
@@ -186,7 +188,10 @@
     let difficulty = readDifficulty();
     let school = null;
     let hintEl = null;
-    let hintDone = readFlag(KEYS.hint);
+    let hintDone = false;
+    let soundOn = true;
+    try { if (localStorage.getItem(KEYS.sound) === "0") soundOn = false; } catch (_) {}
+    let lastHits = -1;
     let rankFilter = "";
     let hallTab = "trophy";
     let pendingToast = []; // 종료 화면을 닫고 다음 판을 시작할 때 새 트로피를 토스트로도 알려 준다(시트와 겹치지 않게).
@@ -252,12 +257,57 @@
     /* ── HUD ────────────────────────────────────────────────────── */
     function paintHud(state) {
       if (timeEl) timeEl.textContent = (Math.max(0, roundMs) / 1000).toFixed(1);
-      if (hitsEl && state) hitsEl.textContent = String(state.hits | 0);
+      if (hitsEl && state) {
+        const next = String(state.hits | 0);
+        if (hitsEl.textContent !== next) {
+          hitsEl.textContent = next;
+          if (state.state === "live") {
+            hitsEl.classList.remove("is-pop");
+            void hitsEl.offsetWidth;
+            hitsEl.classList.add("is-pop");
+          }
+        }
+      }
       if (bestEl && state) bestEl.textContent = String(Math.max(0, state.best | 0));
+    }
+    function paintSound() {
+      const b = $("btfSound");
+      if (!b) return;
+      b.textContent = soundOn ? "🔊" : "🔇";
+      b.setAttribute("aria-pressed", String(soundOn));
+      b.setAttribute("aria-label", soundOn ? "효과음 끄기" : "효과음 켜기");
+    }
+    function toggleSound() {
+      soundOn = !soundOn;
+      try { localStorage.setItem(KEYS.sound, soundOn ? "1" : "0"); } catch (_) {}
+      if (ctrl && typeof ctrl.setSound === "function") { try { ctrl.setSound(soundOn); } catch (_) {} }
+      paintSound();
+    }
+    // 경기장 바닥·코트 라인 장식(페이지 전용, 입력을 가로막지 않는 aria-hidden 레이어)
+    function decorate(stageEl) {
+      if (!stageEl || stageEl.querySelector(".btf-court")) return;
+      const deco = document.createElement("div");
+      deco.className = "btf-court";
+      deco.setAttribute("aria-hidden", "true");
+      deco.innerHTML = '<svg viewBox="0 0 360 520" preserveAspectRatio="xMidYMid slice" focusable="false">' +
+        '<defs><radialGradient id="btfCourtGlow" cx="50%" cy="8%" r="85%"><stop offset="0%" stop-color="#ffffff" stop-opacity=".75"/><stop offset="70%" stop-color="#ffffff" stop-opacity=".08"/></radialGradient></defs>' +
+        '<rect width="360" height="520" fill="url(#btfCourtGlow)"/>' +
+        '<g fill="none" stroke="#5b8be0" stroke-opacity=".22" stroke-width="1.4">' +
+        '<path d="M-20 520 L120 236 L240 236 L380 520 Z"/>' +
+        '<path d="M40 330 L320 330"/>' +
+        '<path d="M62 520 L132 236"/><path d="M298 520 L228 236"/>' +
+        '<ellipse cx="180" cy="418" rx="92" ry="30"/>' +
+        '<ellipse cx="180" cy="418" rx="44" ry="14"/>' +
+        '</g>' +
+        '<g fill="#7fa7ea" fill-opacity=".24">' +
+        '<circle cx="44" cy="96" r="2.4"/><circle cx="312" cy="132" r="2"/><circle cx="88" cy="188" r="2.2"/><circle cx="292" cy="208" r="1.8"/><circle cx="130" cy="64" r="1.8"/><circle cx="238" cy="82" r="2.2"/><circle cx="196" cy="150" r="1.6"/>' +
+        '</g>' +
+        '</svg>';
+      stageEl.insertBefore(deco, stageEl.firstChild);
     }
     function hideHint() {
       if (hintEl) hintEl.hidden = true;
-      if (!hintDone) { hintDone = true; writeFlag(KEYS.hint); }
+      hintDone = true;
     }
     function paintHint(state) {
       if (!hintEl || hintDone) return;
@@ -304,14 +354,17 @@
           difficulty,
           autoRestart: false,
           waiting: false,
+          sound: soundOn,
           onLose: () => { window.setTimeout(handleLose, 0); }
         });
       } catch (_) { ctrl = null; return; }
       // 힌트는 무대(.toss-stage) 안에 붙여 볼리 좌표 그대로 쓴다(무대가 다시 만들어지면 다시 붙인다).
       const stageEl = host.querySelector(".toss-stage");
       if (hintEl && stageEl && hintEl.parentNode !== stageEl) stageEl.append(hintEl);
+      decorate(stageEl);
       roundMs = 0;
       lastTick = 0;
+      lastHits = -1;
       roundOpen = true;
       try { roundStartBest = ctrl.getState().best | 0; } catch (_) { roundStartBest = 0; }
       const state = (() => { try { return ctrl.getState(); } catch (_) { return null; } })();
@@ -332,10 +385,15 @@
       try { state = ctrl.getState(); } catch (_) { state = null; }
       const hits = state ? state.hits | 0 : 0;
       const saves = state ? state.saves | 0 : 0;
+      const bestCombo = state ? state.bestCombo | 0 : 0;
+      const perfects = state ? state.perfects | 0 : 0;
       const seconds = Math.round(Math.max(0, roundMs) / 100) / 10;
       const at = new Date().toISOString();
       const isRecord = roundStartBest >= 1 && hits > roundStartBest;
       const isFirst = roundStartBest === 0 && hits >= 1;
+      const prevRound = readJSON(KEYS.last, null);
+      const prevHits = prevRound && Number.isFinite(prevRound.hits) ? prevRound.hits | 0 : null;
+      writeJSON(KEYS.last, { hits, at });
       let schoolRank = 0;
       if (school && school.school_id && hits >= 1) {
         recordScore({ school_id: school.school_id, school_name: school.school_name, difficulty, hits, seconds, saves, at });
@@ -346,7 +404,7 @@
       }
       const fresh = awardTrophies({ hits, seconds, saves, difficulty, schoolRank });
       pendingToast = fresh || [];
-      showEnd({ hits, isRecord, isFirst, fresh });
+      showEnd({ hits, isRecord, isFirst, fresh, bestCombo, perfects, prevHits });
     }
     function toastTrophies(fresh) {
       if (!toastEl || !fresh || !fresh.length) return;
@@ -374,7 +432,22 @@
       if (meta) {
         const parts = [DIFF_LABEL[difficulty]];
         if (school && school.school_name) parts.push(school.school_name);
+        if (info.bestCombo >= 2) parts.push("최고 콤보 " + info.bestCombo);
+        if (info.perfects >= 1) parts.push("PERFECT " + info.perfects);
         meta.textContent = parts.join(" · ");
+      }
+      const tipEl = $("btfEndTip");
+      if (tipEl) {
+        const steps = [{ at: 20, icon: "🥉", name: "동메달" }, { at: 40, icon: "🥈", name: "은메달" }, { at: 70, icon: "🥇", name: "금메달" }, { at: 100, icon: "🏆", name: "전설" }];
+        const next = steps.find((x) => info.hits < x.at);
+        const bits = [];
+        if (info.prevHits !== null && info.prevHits !== info.hits) {
+          const d = info.hits - info.prevHits;
+          bits.push(d > 0 ? "지난 판보다 +" + d + "토스!" : "지난 판보다 " + (-d) + "토스 아쉬워요");
+        }
+        if (next) bits.push("다음 목표: " + next.icon + " " + next.name + "까지 " + (next.at - info.hits) + "토스");
+        else bits.push("전설 달성! 한 번 더 도전해 보세요");
+        tipEl.textContent = bits.join(" · ");
       }
       openDialog(endDlg);
     }
@@ -483,6 +556,9 @@
     if (schoolBtn) schoolBtn.addEventListener("click", () => { ensurePicker(); openDialog(schoolDlg); });
     window.addEventListener("load", () => { ensurePicker(); syncTop(); });
     if (trophyBtn) trophyBtn.addEventListener("click", () => showHall("trophy"));
+    const soundBtn = $("btfSound");
+    if (soundBtn) soundBtn.addEventListener("click", () => { toggleSound(); });
+    paintSound();
     if (restartTop) restartTop.addEventListener("click", () => { closeDialog(endDlg); restartGame(); });
     for (const b of document.querySelectorAll("[data-btf-tab]")) {
       b.addEventListener("click", () => {

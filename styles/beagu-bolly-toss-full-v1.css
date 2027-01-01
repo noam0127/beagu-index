@@ -368,3 +368,36 @@ body.btf-open { overflow: hidden; }
   .btf-hint { animation: none; }
   .btf-toast { transition: none; }
 }
+
+/* v20270101-gamefun — 경기장 코트 장식 · 효과음 칩 · HUD 팝 · 종료 화면 팁 */
+.btf-court {
+  position: absolute; inset: 0; z-index: 0;
+  pointer-events: none; overflow: hidden;
+}
+.btf-court svg { display: block; width: 100%; height: 100%; }
+.btf .toss-ball { z-index: 2; }
+.btf .toss-floor { z-index: 1; }
+.btf .btf-hits b { display: inline-block; }
+.btf .btf-hits b.is-pop { animation: btfHitPop .22s ease-out; }
+@keyframes btfHitPop {
+  0% { transform: scale(1.35); color: #ffe38a; }
+  100% { transform: scale(1); color: #fff; }
+}
+.btf-chip.btf-sound { position: relative; padding: 0 6px; font-size: 15px; }
+.btf-chip.btf-sound::after { content: ""; position: absolute; inset: -5px; }
+.btf-chip.btf-sound[aria-pressed="false"] { opacity: .55; }
+.btf-end-tip {
+  margin: 7px 0 0; padding: 0 4px;
+  font-size: 11.5px; font-weight: 750; line-height: 1.45;
+  color: #ffd88a; word-break: keep-all;
+}
+.btf-end-tip:empty { display: none; }
+.btf .toss-combo { top: 10px; left: 10px; }
+.btf .toss-milestone { font-size: clamp(13px, 3.7vw, 16px); padding: 7px 12px; }
+@media (max-width: 370px) {
+  .btf-chip.btf-sound { padding: 0 4px; font-size: 13px; }
+  .btf .toss-combo { font-size: 10.5px; padding: 1px 6px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .btf .btf-hits b.is-pop { animation: none; }
+}

@@ -19,7 +19,7 @@ const root = path.join(__dirname, '..');
 const read = (p) => fs.readFileSync(path.join(root, p), 'utf8');
 let passed = 0;
 const check = (name, cond, detail) => { assert.ok(cond, name + (detail !== undefined ? ' — ' + JSON.stringify(detail).slice(0, 400) : '')); passed += 1; };
-const UI = '20270101-bt1';
+const UI = '20270101-gamefun1';
 
 const page = read('teacher-bolly-toss.html');
 const full = read('js/beagu-bolly-toss-full-v1.js');
