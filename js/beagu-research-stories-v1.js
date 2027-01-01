@@ -1,4 +1,4 @@
-/* Public aggregate research stories. Loaded only when the research view opens. */
+/* Public aggregate research stories. Mounted immediately on survey.html (v2.02.45 3-tier); fails soft with retry after 8s. */
 (()=>{
 'use strict';
 const SOURCE='data/research-stories-v1.json?v=research-stories-v1';
@@ -114,9 +114,13 @@ function mount(parent){
  }
  async function fill(){
   pending=true;failed=false;draw();host.setAttribute('aria-busy','true');
-  try{data=await load();intro.textContent=data.intro;}
+  let timer;
+  try{
+   const timeout=new Promise((_,reject)=>{timer=setTimeout(()=>reject(Error('research timeout')),8000);});
+   data=await Promise.race([load(),timeout]);intro.textContent=data.intro;
+  }
   catch(_){failed=true;}
-  finally{pending=false;host.removeAttribute('aria-busy');draw();}
+  finally{clearTimeout(timer);pending=false;host.removeAttribute('aria-busy');draw();}
  }
  host.append(intro,choices,yearFilter,status,body);parent.append(host);void fill();return host;
 }

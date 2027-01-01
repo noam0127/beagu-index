@@ -27,7 +27,7 @@ check('volleyball SQL exposes no school id/name column',!/school_id\s*,/.test(sq
 check('volleyball SQL anon select only',/revoke all on public\.beagu_region_2026_volleyball_v1 from public, anon, authenticated/.test(sql)&&/grant select on public\.beagu_region_2026_volleyball_v1 to anon, authenticated/.test(sql));
 check('volleyball SQL 창원/세종 office normalization matches 2026 region tables',sql.includes("'창원교육지원청(마산센터)', '창원교육지원청(진해센터)') then '창원교육지원청'")&&sql.includes("'세종특별자치시교육청', '교육부') then ''"));
 
-check('topic rows: two volleyball topic ids/titles',topicJs.includes("id:'region-volleyball-yes'")&&topicJs.includes("id:'region-volleyball-no'")&&topicJs.includes("title:'배구하는 학교·지원청'")&&topicJs.includes("title:'배구 안 하는 학교·지원청'"));
+check('topic rows: two volleyball topic ids/titles',topicJs.includes("id:'region-volleyball-yes'")&&topicJs.includes("id:'region-volleyball-no'")&&topicJs.includes("title:'배구하는 지원청'")&&topicJs.includes("title:'배구 안 하는 지원청'"));
 check('topic rows: volleyball rows marked visitRotate',(topicJs.match(/order:5[35],visitRotate:true/g)||[]).length===2);
 check('topic rows: eligibility n_answered >= 10 and office profiles only',topicJs.includes('nA<10')&&topicJs.includes("p?.kind==='office'"));
 check('topic rows: no level gate on volleyball rows',/region-volleyball-yes[\s\S]{0,200}visitRotate:true/.test(topicJs)&&!/level.*volleyball/.test(topicJs));
@@ -35,8 +35,9 @@ check('topic rows: disclaimer school quality/transfer preference',(topicJs.match
 check('topic rows: visit rotation mixer + visit salt',topicJs.includes('function mixVisitTopics(')&&topicJs.includes('TOPIC_VISIT_SALT=Math.random()')&&topicJs.includes('mixVisitTopics(activeSources().flatMap(sourceDescriptors)'));
 check('region feed: volleyball public table fetch (anon REST)',regionJs.includes("VOLLEYBALL_TABLE='beagu_region_2026_volleyball_v1'")&&regionJs.includes('/rest/v1/'+String.fromCharCode(39)+'+VOLLEYBALL_TABLE'));
 check('region feed: missing/failed table returns null (feed unaffected)',regionJs.includes('if(!res.ok)return null;')&&regionJs.includes('return Array.isArray(rows)?rows:null;'));
-check('region feed: home only fetch + passed into regionTopics',regionJs.includes('const vball=home?await volleyball():null;')&&regionJs.includes('volleyball:input.volleyball'));
-check('home cache keys bumped for topic rows and region feed',homeHtml.includes('js/beagu-home-topic-rows-v1.js?v=20261226-v202228b')&&homeHtml.includes('js/region-personal-feed-v1.js?v=f88a290444d8'));
+check('region feed: home only fetch + passed into regionTopics',regionJs.includes('const vball=volleyballSettled?volleyballRows:null;')&&regionJs.includes('volleyball:vball')&&regionJs.includes('volleyball:input.volleyball'));
+const feedSha=require('node:crypto').createHash('sha256').update(fs.readFileSync(path.join(root,'js/region-personal-feed-v1.js'))).digest('hex').slice(0,12);
+check('home cache keys bumped for topic rows and region feed',homeHtml.includes('js/beagu-home-topic-rows-v1.js?v=20261230-v202238p')&&homeHtml.includes('js/region-personal-feed-v1.js?v='+feedSha));
 
 // ── 2) 백로그 55 — 지역 카드 학교당 평균 라벨 ───────────────────────────────
 const cardJs=read('js/beagu-home-feed-card-v1.js');
@@ -63,10 +64,11 @@ check('old misleading wording removed',!participate.includes('학교를 입력�
 check('map basis label element next to map title',survey.includes('<h2 id="tc-region-map-title">목소리가 모여 우리의 이야기가 됩니다</h2>\n<p class="tc-map-basis" id="tc-region-map-basis">기준일 확인 중 · 공개 학교 기준</p>'));
 check('map basis computed from asOf in JS',partJs.includes("basisText='기준일 '+asOfText+' · 공개 학교 기준'")&&partJs.includes("headingBasis.textContent=basisText")&&partJs.includes("make('div','tc-map-basis',basisText)"));
 check('map svg aria label linked to basis',partJs.includes("'aria-label':'대한민국 17개 시도 참여 지도 · '+basisText"));
-check('historical heading marked 이전 공개 기준 (static + JS)',survey.includes('id="tc-historical" class="tc-note">2023~2025 누적 18,797건 · 4,177개교 (이전 공개 기준)</p>')&&survey.includes("fmt(baseSchools)+'개교 (이전 공개 기준)'"));
-check('participation script cache key bumped',survey.includes('js/beagu-history-participation-v12802.js?v=20261226-v202228c"'));
-// 숫자·범위는 그대로 (기준일 스냅샷 997/6,335, 17개 시도, 2026-12-06T16:27:14.018Z).
+// v2.02.45: 4년 통계로 문구를 갱신하고 이전 공개 누계 기준은 각주로 보존한다.
+check('historical heading shows 2023~2025 re-aggregate with previous baseline footnote (static + JS)',survey.includes('id="tc-historical" class="tc-note">2023~2025 다시 집계 18,983건 · 공개 학교 4,163곳</p>')&&survey.includes('2023~2025 누적 18,797건 · 4,177개교 (이전 공개 기준)')&&survey.includes("el('tc-historical').textContent='2023~2025 다시 집계 18,983건 · 공개 학교 4,163곳';"));
+check('participation script cache key bumped',survey.includes('js/beagu-history-participation-v12802.js?v=20270101-survey6"'));
+// v2.02.45: 공개 테이블 실측(2026-12-31 11:56 KST) 스냅샷 — 17개 시도, 1,188/6,335, 2026-12-31T02:56:48.355Z.
 const m=survey.match(/<script type="application\/json" id="tc-region-map-data">([\s\S]*?)<\/script>/);
 const mapData=JSON.parse(m[1]);
-check('map snapshot untouched (17 regions, 997/6335, asOf)',mapData.regions.length===17&&mapData.regions.reduce((a,r)=>a+r.schools,0)===997&&mapData.regions.reduce((a,r)=>a+r.eligible,0)===6335&&mapData.asOf==='2026-12-06T16:27:14.018Z');
+check('map snapshot refreshed (17 regions, 1188/6335, asOf, public_valid scope)',mapData.regions.length===17&&mapData.regions.reduce((a,r)=>a+r.schools,0)===1188&&mapData.regions.reduce((a,r)=>a+r.eligible,0)===6335&&mapData.asOf==='2026-12-31T02:56:48.355Z'&&mapData.scope==='public_valid_school_participation_v1');
 console.log('PASS v2.02.28 후속 local batch contract: '+passed+' checks');

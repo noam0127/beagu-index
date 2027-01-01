@@ -162,6 +162,22 @@ const server=http.createServer((req,res)=>{
    await page.goto(origin+'/'+file,{waitUntil:'domcontentloaded'});
    if(file==='survey.html'&&!robot&&require('./helpers/release-contract.cjs').compare(require('../release-info.json').version,'v1.28.02')>=0){
     const archive=page.locator('#tc-history-archive'),researchSection=page.locator('#tc-research-section');
+    // v2.02.45 survey 3-tier: the research reader mounts immediately — no placeholder and no scroll needed.
+    const preScroll=await page.evaluate(()=>({y:scrollY,text:document.getElementById('tc-research-section')?.innerText||''}));
+    strictAssert.equal(preScroll.y,0,'survey starts at the top before the pre-scroll research check');
+    strictAssert.doesNotMatch(preScroll.text,/검증된 연구 기록|확인 중입니다/,'no research placeholder before scroll');
+    await researchSection.locator('.tc-research-stories .tc-rs-card').first().waitFor({state:'visible'});
+    strictAssert.equal(await researchSection.locator('.tc-research-stories').count(),1,'research reader mounted without scrolling');
+    strictAssert.match(await page.locator('#tc-historical').innerText(),/2023~2025 다시 집계 18,983건 · 공개 학교 4,163곳/);
+    strictAssert.match(await page.locator('#tc-historical-baseline').innerText(),/이전 공개 누계 2023~2025 누적 18,797건 · 4,177개교 \(이전 공개 기준\)/);
+    strictAssert.equal(await page.locator('#tc-dashboard .tc-kpi').count(),4,'four KPI tiles');
+    strictAssert.equal(await page.locator('#tc-year-rows li').count(),4,'four static year rows');
+    await page.waitForFunction(()=>document.querySelectorAll('#tc-domain-grid .tc-domain-card').length===8,null,{timeout:10000});
+    strictAssert.deepEqual(await page.locator('#tc-domain-grid .tc-domain-label').allTextContents(),['교직 자율성과 역할','교직원 관계와 문화','근무와 휴가','수업과 업무 부담','업무분장과 학교 운영','교외 체험학습','교사 근무환경','학생·학부모 관계와 대응'],'eight 2026 R4 domain labels');
+    strictAssert.deepEqual(await page.locator('#tc-domain-grid .tc-domain-value').allTextContents(),['36.6','26.4','14.2','33.5','38.8','35.1','34.3','27.5'],'national 2026 R4 values');
+    strictAssert.equal(await page.locator('#tc-domain-grid .tc-domain-count').first().innerText(),'유효 학교 1,085곳','valid-school count only, no respondents');
+    strictAssert.equal(await page.locator('#tc-axis-cards .tc-axis-card').count(),0,'no 7-axis card before approval');
+    strictAssert.equal(await page.locator('#tc-axis-cards').isVisible(),false,'7-axis grid hidden before approval');
     // v2.02.44 survey 4-tier: the same public archive now opens from the 1단 「지난 3년 기록 자세히 보기」 card.
     const historyToggle=page.locator('#tc-history > summary');
     if(await historyToggle.count())await historyToggle.click();
@@ -259,6 +275,11 @@ const server=http.createServer((req,res)=>{
       const map=page.locator('#tc-region-map'),select=map.locator('select');
       await page.locator('.beagu-loading-screen:not([hidden])').waitFor({state:'hidden',timeout:40000});
       strictAssert.deepEqual(await map.locator('.tc-map-side > .tc-map-card > .tc-map-card-title').allTextContents(),['우리 지역은 어떨까요?','올해 함께 기록한 학교'],'region card before national card');
+      // v2.02.45: refreshed public map snapshot (2026-12-31 11:56 KST · 1,188/6,335 = 18.8%).
+      strictAssert.match(await page.locator('#tc-region-map-basis').innerText(),/기준일 2026\. 12\. 31\. 오전 11:56 · 공개 학교 기준/,'map basis date');
+      strictAssert.deepEqual((await map.locator('.tc-map-shape').evaluateAll(es=>es.map(e=>e.getAttribute('aria-label')))).sort(),['강원 7.3%','경기 35.0%','경남 12.2%','경북 15.0%','광주 12.7%','대구 10.1%','대전 14.2%','부산 32.5%','서울 17.5%','세종 32.7%','울산 17.7%','인천 19.5%','전남 8.8%','전북 8.1%','제주 9.1%','충남 13.4%','충북 13.0%'].sort(),'17 region aria-labels with refreshed percentages');
+      strictAssert.equal((await map.locator('.tc-map-side > .tc-map-card:last-child .tc-map-number').innerText()).trim(),'18.8%','national participation rate');
+      strictAssert.match(await map.locator('.tc-map-side > .tc-map-card:last-child').innerText(),/1,188 \/ 6,335개교/,'national schools / eligible');
       strictAssert.deepEqual((await map.locator('.tc-map-shape').evaluateAll(es=>es.map(e=>e.dataset.region))).sort(),stories.regions.map(r=>r.region).sort(),'map and stories cover the same 17 regions');
       const date=value=>new Intl.DateTimeFormat('ko-KR',{timeZone:'Asia/Seoul',dateStyle:'medium'}).format(new Date(value));
       await page.evaluate(()=>{window.__regionalClipboardDescriptor=Object.getOwnPropertyDescriptor(navigator,'clipboard');window.__regionalCopyWrites=[];Object.defineProperty(navigator,'clipboard',{configurable:true,value:{writeText:async value=>{window.__regionalCopyWrites.push(value);}}});});

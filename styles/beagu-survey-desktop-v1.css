@@ -1,5 +1,5 @@
 /* DEV-0636 넓게 읽는 기록: survey.html desktop-only layout.
-   v2.02.44 survey 4-tier: hero → 1단 KPI(핵심 한눈에) → 2단 지도+게이지 → 3단 핵심 연구 → 4단 안내.
+   v2.02.45 survey 3-tier: hero → ① 4년 통계·누적(KPI·연도별 행·게이지·지난 기록) → ② 지도·지역·8개 분야 → ③ 핵심 연구 → 하단 안내.
    No changes to survey data, permissions, map handlers, or the 390px mobile layout. */
 
 @media (min-width: 1100px) {
@@ -112,7 +112,7 @@
   .beagu-page-survey #tc-dashboard .tc-numbers #tc-historical { font-size: 14.5px; }
   .beagu-page-survey .tc-past-details { margin-top: 18px; }
 
-  /* 2단 · 지도(우리 지역 참여) + 다음 천 개의 목소리 게이지. */
+  /* ② 지도·지역·8개 분야: one full-width card. 「다음 천 개의 목소리」 게이지는 ① 안으로 들어갔다. */
   .beagu-page-survey .tc-live-grid {
     display: grid;
     grid-template-columns: minmax(0, 1fr);
@@ -120,17 +120,17 @@
     min-width: 0;
   }
   .beagu-page-survey .tc-live-grid > .tc-regions-section { padding: 26px 28px 28px; }
-  .beagu-page-survey .tc-live-grid > .tc-promise-section {
+  .beagu-page-survey #tc-dashboard .tc-kpi-section .tc-promise-section {
     display: flex;
     flex-direction: column;
     justify-content: center;
-    padding: 24px 28px;
+    padding: 22px 24px;
     background: linear-gradient(140deg, #f3f6fe, #eaf0fd);
     border-color: #d9e4f3;
   }
-  .beagu-page-survey .tc-live-grid > .tc-promise-section #tc-milestone { font-size: 15px; }
-  .beagu-page-survey .tc-live-grid > .tc-promise-section #tc-progress { height: 12px; }
-  .beagu-page-survey .tc-live-grid > .tc-promise-section .tc-note { font-size: 12.5px; }
+  .beagu-page-survey #tc-dashboard .tc-kpi-section .tc-promise-section #tc-milestone { font-size: 15px; }
+  .beagu-page-survey #tc-dashboard .tc-kpi-section .tc-promise-section #tc-progress { height: 12px; }
+  .beagu-page-survey #tc-dashboard .tc-kpi-section .tc-promise-section .tc-note { font-size: 12.5px; }
 
   /* Keep the map visible as readers explore the longer regional stories. */
   .beagu-page-survey #tc-region-map .tc-map-layout {
@@ -184,16 +184,6 @@
 }
 
 @media (min-width: 1360px) {
-  .beagu-page-survey .tc-live-grid {
-    grid-template-columns: minmax(0, 1fr) 300px;
-    align-items: start;
-    gap: 18px;
-  }
-  .beagu-page-survey .tc-live-grid > .tc-promise-section {
-    position: sticky;
-    top: 82px;
-    padding: 24px 22px;
-  }
   .beagu-page-survey #tc-region-map .tc-map-layout {
     grid-template-columns: minmax(0, .86fr) minmax(0, 1.14fr);
     gap: 16px;
