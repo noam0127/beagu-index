@@ -60,13 +60,13 @@ check('기존 지역 비교 표·문항 패널·주의사항 그대로', ['regio
 
 // ── 2. 캐시 키 · 로드 순서 ────────────────────────────────────────────────
 const regionSha = crypto.createHash('sha256').update(regionJs).digest('hex').slice(0, 12);
-check('캐시 키: statistics-compare.js = 20270101-regionai1 (compareAiAccess 공유로 범프)', html.includes('<script src="js/statistics-compare.js?v=20270101-regionai1"></script>'));
+check('캐시 키: statistics-compare.js = 20270101-rename38 (명칭 통일 최신 키)', html.includes('<script src="js/statistics-compare.js?v=20270101-rename38"></script>'));
 check('캐시 키: beagu-region-compare-v1.js = 파일 지문 12자리', html.includes('<script src="js/beagu-region-compare-v1.js?v=' + regionSha + '"></script>'));
 check('캐시 키: 새 AI 스크립트 20270101-regionai1', html.includes('<script src="js/beagu-region-compare-ai-v1.js?v=20270101-regionai1"></script>'));
 check('캐시 키: 새 CSS 20270101-regionai1', html.includes('<link rel="stylesheet" href="styles/beagu-region-compare-ai-v1.css?v=20270101-regionai1">'));
 check('로드 순서: compare-slots < statistics-compare < region-compare-v1 < region-compare-ai',
-  html.indexOf('js/beagu-compare-slots-v1.js') < html.indexOf('js/statistics-compare.js?v=20270101-regionai1') &&
-  html.indexOf('js/statistics-compare.js?v=20270101-regionai1') < html.indexOf('js/beagu-region-compare-v1.js?v=' + regionSha) &&
+  html.indexOf('js/beagu-compare-slots-v1.js') < html.indexOf('js/statistics-compare.js?v=20270101-rename38') &&
+  html.indexOf('js/statistics-compare.js?v=20270101-rename38') < html.indexOf('js/beagu-region-compare-v1.js?v=' + regionSha) &&
   html.indexOf('js/beagu-region-compare-v1.js?v=' + regionSha) < html.indexOf('js/beagu-region-compare-ai-v1.js?v=20270101-regionai1'));
 check('CSS 순서: beagu-ai-guide-v1.css 뒤(공용 .beagu-ai-panel · .compare-personal-ai 규칙을 지역 규칙이 덮음)',
   html.indexOf('styles/beagu-ai-guide-v1.css') < html.indexOf('styles/beagu-region-compare-ai-v1.css?v=20270101-regionai1'));
