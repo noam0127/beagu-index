@@ -424,6 +424,24 @@ html[data-report-a1="on"] #reportA1CenterLock,
 html[data-report-a1="on"] #reportA1CenterEmpty {
   padding: 4px 2px 2px;
 }
+/* 공개 승인된 3기준·8분야 지수가 없는 학교(Lv.1): 빈 화면 대신 잠금 카드와 같은 결의 안내 상자로 보여 준다.
+   항목이 없을 때는 ‘항목을 누르면…’ 머리 설명을 감춘다. */
+html[data-report-a1="on"] #reportA1CenterEmpty {
+  margin: 0;
+  padding: 13px 14px;
+  border: 1px solid #d9e2ef;
+  border-radius: 12px;
+  background: #f7faff;
+  color: #475c7a;
+  font-size: 13px;
+  font-weight: 600;
+  line-height: 1.7;
+  word-break: keep-all;
+  overflow-wrap: anywhere;
+}
+html[data-report-a1="on"] #reportA1ColCenter:has(#reportA1CenterEmpty:not([hidden])) #reportA1CenterHead p {
+  display: none;
+}
 html[data-report-a1="on"] .a1-lock-box {
   border: 1px solid #d9e2ef;
   border-radius: 12px;
