@@ -191,13 +191,35 @@ const server=http.createServer((req,res)=>{
     const domainFold=page.locator('#tc-domain-fold');
     strictAssert.equal(await domainFold.getAttribute('open'),null,'domain 기준·출처 starts collapsed');
     strictAssert.equal((await page.locator('#tc-domain-note').innerText()).trim(),'점수가 높을수록 교사 부담이 큼 · 2026년 1회 조사');
-    strictAssert.match(await page.locator('.tc-domain-criteria').innerText(),/세 가지 기준\(시간의 보장 · 존엄과 자율성 · 공정하고 투명한 운영\)의 지역별 점수는 공개 승인 후 제공합니다\./);
+    strictAssert.equal(await page.locator('.tc-domain-criteria').count(),0,'old 3기준 공개 승인 후 제공 notice removed');
     await domainFold.locator(':scope > summary').click();
     strictAssert.equal(await domainFold.getAttribute('open'),'','domain fold opens');
     strictAssert.match(await page.locator('#tc-domain-source').innerText(),/출처: 배구지수 2026 조사 8개 분야 지수\(2026-12-25 계산\)/);
     strictAssert.match(await domainFold.innerText(),/다른 연도와 직접 비교하지 않아요/);
     await domainFold.locator(':scope > summary').click();
     strictAssert.equal(await domainFold.getAttribute('open'),null,'domain fold closes again');
+    // v2.02.48 3기준 공개(2027-01-01 20:15 승인): 전국 3막대(전국 평균선) + 17개 시도 표(n 병기, 강원·세종·제주 보호).
+    strictAssert.equal(await page.locator('#tc-crit-bars .tc-crit-bar').count(),3,'three national criteria bars');
+    strictAssert.deepEqual(await page.locator('#tc-crit-bars .tc-crit-bar-label').allTextContents(),['시간의 보장','존엄과 자율성','공정하고 투명한 운영'],'3 criteria labels');
+    strictAssert.deepEqual(await page.locator('#tc-crit-bars .tc-crit-bar-value').allTextContents(),['38.58','34.42','41.39'],'national 3 criteria values (2 decimals)');
+    strictAssert.deepEqual(await page.locator('#tc-crit-bars .tc-crit-bar-n').allTextContents(),['n 791','n 763','n 791'],'national valid-school n per metric');
+    strictAssert.deepEqual(await page.locator('#tc-crit-bars .tc-crit-avgline').evaluateAll(es=>es.map(e=>e.style.left)),['38.58%','34.42%','41.39%'],'national average line on each bar');
+    strictAssert.equal(await page.locator('#tc-crit-rows tr').count(),17,'17 시도 rows (14 shown + 3 protected)');
+    strictAssert.equal(await page.locator('#tc-crit-rows tr[data-protected="true"]').count(),3,'강원·세종·제주 protected rows');
+    strictAssert.deepEqual(await page.locator('#tc-crit-rows tr[data-protected="true"] td').allTextContents(),['표본이 적어 보호(비표시)','표본이 적어 보호(비표시)','표본이 적어 보호(비표시)'],'protected rows carry no numbers');
+    strictAssert.deepEqual(await page.locator('#tc-crit-rows tr[data-region="서울"] td').allTextContents(),['33.5n 86','35.2n 78','40.4n 87'],'서울 row: T·J·P with each n');
+    strictAssert.deepEqual(await page.locator('#tc-crit-rows tr[data-region="대전"] td').allTextContents(),['26.3n 18','31.6n 17','37.8n 18'],'대전 row: n differs by metric');
+    strictAssert.equal((await page.locator('#tc-crit-status').innerText()).trim(),'시도별 평균 · 유효 학교 15곳 이상 14개 시도','3 criteria status line');
+    const critFold=page.locator('#tc-crit-fold');
+    strictAssert.equal(await critFold.getAttribute('open'),null,'3기준 기준·출처 starts collapsed');
+    strictAssert.equal((await critFold.locator(':scope > summary').innerText()).trim(),'3기준 지수 기준·출처 보기');
+    strictAssert.ok((await critFold.locator(':scope > summary').boundingBox()).height>=43.5,'3 criteria fold summary is a 44px touch target');
+    await critFold.locator(':scope > summary').focus();await page.keyboard.press('Enter');
+    strictAssert.equal(await critFold.getAttribute('open'),'','3 criteria fold opens by keyboard');
+    strictAssert.match(await critFold.innerText(),/유효 학교가 15곳 이상일 때만 보여 주고, 15곳 미만인 강원·세종·제주는 표본 보호를 위해 숫자를 표시하지 않아요/);
+    strictAssert.match(await critFold.innerText(),/판본 B-2026-EDIT-20261227-v1/);
+    await page.keyboard.press('Space');
+    strictAssert.equal(await critFold.getAttribute('open'),null,'3 criteria fold closes by keyboard');
     strictAssert.equal(await page.locator('#tc-axis-cards .tc-axis-card').count(),0,'no 7-axis card before approval');
     strictAssert.equal(await page.locator('#tc-axis-cards').isVisible(),false,'7-axis grid hidden before approval');
     // v2.02.44 survey 4-tier: the same public archive now opens from the 1단 「지난 3년 기록 자세히 보기」 card.
