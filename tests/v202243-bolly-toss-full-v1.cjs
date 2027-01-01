@@ -44,7 +44,7 @@ check('페이지: 마크업 짝 — section/main/form/script/dialog/div 수 일�
   return n(/<section\b/g) === n(/<\/section>/g) && n(/<main\b/g) === n(/<\/main>/g) && n(/<form\b/g) === n(/<\/form>/g) && n(/<script\b/g) === n(/<\/script>/g) && n(/<dialog\b/g) === n(/<\/dialog>/g) && n(/<div\b/g) === n(/<\/div>/g);
 })());
 check('페이지: 게이트 잠금 블록 유지(Lv.2 · 인라인 회원번호 폼)', page.includes('id="teacher-bolly-toss-lv2-gate"') && page.includes('Lv.2 인증이 필요합니다') && page.includes('data-game-lv2-form') && page.includes('data-game-lv2-code') && page.includes('data-game-lv2-submit') && page.includes('data-game-lv2-message') && page.includes('<main id="teacher-bolly-toss-protected" class="bolly-toss-shell btf" hidden>'));
-check('페이지: 사이트 머리글·내비·레벨 배지·공통 위젯 스크립트 유지', page.includes('<header class="beagu-unified-header">') && page.includes('<a href="games.html" aria-current="page">플레이</a>') && page.includes('id="beaguLevelState"') && page.includes('js/beagu-bolly-widget-v1.js?v=20270101-bollyfold1') && page.includes('js/visit-stats.js?v=20261220-owner1'));
+check('페이지: 사이트 머리글·내비·레벨 배지·공통 위젯 스크립트 유지', page.includes('<header class="beagu-unified-header">') && page.includes('<a href="games.html" aria-current="page">플레이</a>') && page.includes('id="beaguLevelState"') && page.includes('js/beagu-bolly-widget-v1.js?v=20270101-copy1') && page.includes('js/visit-stats.js?v=20261220-owner1'));
 
 // ── 2. CSS 계약 — 화면 확보·최소 텍스트 ─────────────────────────────────────────
 check('CSS: 무대가 화면 전체(.btf 고정 · .btf-mount flex 1 · .toss-arena height 100%)', fullCss.includes('.btf {\n  position: fixed;') && fullCss.includes('.btf-mount {\n  flex: 1 1 auto;') && fullCss.includes('.btf-mount .toss-arena {\n  flex: 1 1 auto;\n  width: 100%;\n  max-width: none;\n  height: 100%;'));

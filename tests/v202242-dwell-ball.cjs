@@ -21,7 +21,7 @@ const check = (name, cond) => { assert.ok(cond, name); passed += 1; };
 
 const KEY = '20270101-dwell4';
 const TOUR_KEY = '20270101-tour2';
-const WIDGET_KEY = '20270101-bollyfold1';
+const WIDGET_KEY = '20270101-copy1';
 const SCRIPT = 'js/beagu-dwell-ball-v1.js';
 const TAG = '<script defer src="js/beagu-dwell-ball-v1.js?v=' + KEY + '"></script>';
 const js = read(SCRIPT);
