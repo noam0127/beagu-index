@@ -107,9 +107,14 @@ function mount(parent){
   const longitudinal=selected===1,section=longitudinal?data.longitudinal:data.crossSection,record=longitudinal?section:section.years.find(y=>y.year===year);
   body.append(make('h4','tc-rs-heading',longitudinal?'해를 건너, 달라진 학교의 하루':year+'년, 우리가 남긴 모습'));
   body.append(make('p','tc-rs-description',longitudinal?section.description:record.intro));
-  body.append(make('p','tc-rs-scope',record.scopeNote));
   const cards=make('div','tc-rs-cards');record.cards.forEach(c=>cards.append(renderCard(c,longitudinal)));body.append(cards);
-  body.append(make('p','tc-rs-asof','기록 확인일 '+data.asOf+' · 학교를 고를 때 함께 살펴볼 이야기입니다.'));
+  // v2.02.46: 자료 기준·확인일은 카드 아래 접힌 토글로 — 펼치면 원래 문장 그대로.
+  const basis=make('details','tc-fold tc-rs-fold');
+  basis.append(make('summary','','자료 기준·확인일 보기'));
+  const basisBody=make('div','tc-fold-body');
+  basisBody.append(make('p','tc-rs-scope',record.scopeNote));
+  basisBody.append(make('p','tc-rs-asof','기록 확인일 '+data.asOf+' · 학교를 고를 때 함께 살펴볼 이야기입니다.'));
+  basis.append(basisBody);body.append(basis);
   status.textContent=(longitudinal?'시간이 들려주는 변화':year+'년의 모습')+' · 이야기 '+record.cards.length+'개';
  }
  async function fill(){

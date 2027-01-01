@@ -177,7 +177,7 @@ function renderCurrentParticipation(p){
  const registered=sum(p.regions.map(r=>r.schools)),eligible=sum(p.regions.map(r=>r.eligible));
  const overview=make('div','tc-map-card'),nationalRate=pct(registered,eligible);
  const meter=rate=>{const track=make('div','tc-map-meter'),bar=make('progress','tc-map-bar'),goal=make('span','tc-map-goal');bar.max=100;bar.value=rate;bar.setAttribute('aria-label','실제 비율 '+percent(rate));goal.setAttribute('aria-hidden','true');track.append(bar,goal);return track;};
- overview.append(make('div','tc-map-card-title','올해 함께 기록한 학교'),make('div','tc-map-basis',basisText),make('div','tc-map-number',percent(nationalRate)),make('div','tc-map-small',fmt(registered)+' / '+fmt(eligible)+'개교'),meter(nationalRate),make('div','tc-map-small','점선은 함께 향하는 목표 30%입니다.'));
+ overview.append(make('div','tc-map-card-title','올해 함께 기록한 학교'),make('div','tc-map-basis',basisText),make('div','tc-map-number',percent(nationalRate)),make('div','tc-map-small',fmt(registered)+' / '+fmt(eligible)+'개교'),meter(nationalRate),make('div','tc-map-small','점선: 목표 30%'));
  const detail=make('div','tc-map-card'),select=make('select',''),detailText=make('div','tc-map-detail'),paths=new Map();
  detail.id='tc-region-stories';
  let selectedRegion='',storiesData=null,storiesState='loading';
@@ -237,9 +237,9 @@ function renderCurrentParticipation(p){
   window.dispatchEvent(new CustomEvent('beagu:survey-region',{detail:{region:selectedRegion}}));
   paths.forEach((path,key)=>path.setAttribute('aria-pressed',String(key===region)));
   detailText.replaceChildren();
-  if(!r){detailText.append(make('div','tc-map-small','지도의 지역을 누르거나 위에서 선택해 보세요. 우리 지역의 이야기를 만나볼 수 있어요.'));return;}
+  if(!r){detailText.append(make('div','tc-map-small','지도를 누르거나 위에서 지역을 골라 보세요.'));return;}
   const rate=pct(r.schools,r.eligible);
-  detailText.append(make('div','tc-map-card-title',r.region+'의 이야기'),make('div','tc-map-number',percent(rate)),make('div','tc-map-small',fmt(r.schools)+'개 학교가 함께했어요 · 전체 '+fmt(r.eligible)+'개교'),meter(rate),make('div','tc-map-small','점선은 함께 향하는 목표 30%입니다.'));
+  detailText.append(make('div','tc-map-card-title',r.region+'의 이야기'),make('div','tc-map-number',percent(rate)),make('div','tc-map-small',fmt(r.schools)+'개 학교가 함께했어요 · 전체 '+fmt(r.eligible)+'개교'),meter(rate),make('div','tc-map-small','점선: 목표 30%'));
   appendStories(r.region);
  }
  select.addEventListener('change',()=>choose(select.value));detail.append(make('div','tc-map-card-title','우리 지역은 어떨까요?'),select,detailText);
@@ -252,7 +252,14 @@ function renderCurrentParticipation(p){
  choose(requestedRegion);
  if(requestedRegion&&selectedRegion===requestedRegion&&window.location.hash==='#tc-region-stories')detail.scrollIntoView?.({block:'start'});
  void loadRegionalStories().then(d=>{storiesData=d;storiesState='ready';if(selectedRegion)choose(selectedRegion);}).catch(()=>{storiesState='error';if(selectedRegion)choose(selectedRegion);});
- status.textContent='2026년 기록이 공개된(공개 유효) 학교를 운영 명부 '+fmt(eligible)+'곳 기준으로 본 비율입니다. '+asOfText+' 확인 · 설문 전체 응답 건수와는 다릅니다.'+participationAdditionsNote()+' 지역 이야기의 유효 학교 수는 2026-12-07 기준으로 지도와 시점이 달라요. 지도: 국가공간정보포털(2023.7), KnellBalm/kr-admin-geojson 가공 · 작은 섬은 간략화.';
+ // v2.02.46: 긴 기준·출처 문단은 접힌 토글(.tc-fold)로 — 한 줄 요약만 보이고 펼치면 원문 그대로.
+ status.replaceChildren();
+ const statusFold=make('details','tc-fold tc-map-status-fold');statusFold.id='tc-map-status-fold';
+ statusFold.append(make('summary','','지도 기준·출처 보기'));
+ const statusBody=make('div','tc-fold-body');
+ statusBody.append(make('p','','2026년 기록이 공개된(공개 유효) 학교를 운영 명부 '+fmt(eligible)+'곳 기준으로 본 비율입니다. '+asOfText+' 확인 · 설문 전체 응답 건수와는 다릅니다.'+participationAdditionsNote()));
+ statusBody.append(make('p','','지역 이야기의 유효 학교 수는 2026-12-07 기준으로 지도와 시점이 달라요. 지도: 국가공간정보포털(2023.7), KnellBalm/kr-admin-geojson 가공 · 작은 섬은 간략화.'));
+ statusFold.append(statusBody);status.append(statusFold);
 }
 const researchSection=document.getElementById('tc-research-section');
 const researchBody=document.getElementById('tc-research-content');

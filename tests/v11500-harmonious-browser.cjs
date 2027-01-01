@@ -169,13 +169,33 @@ const server=http.createServer((req,res)=>{
     await researchSection.locator('.tc-research-stories .tc-rs-card').first().waitFor({state:'visible'});
     strictAssert.equal(await researchSection.locator('.tc-research-stories').count(),1,'research reader mounted without scrolling');
     strictAssert.match(await page.locator('#tc-historical').innerText(),/2023~2025 다시 집계 18,983건 · 공개 학교 4,163곳/);
+    // v2.02.46 작은 글씨 접기: 기준·설명은 기본 접힌 토글(.tc-fold) 안에 원문 그대로 있다.
+    const kpiFold=page.locator('#tc-kpi-fold');
+    strictAssert.equal(await kpiFold.getAttribute('open'),null,'KPI 숫자 기준·설명 starts collapsed');
+    strictAssert.equal((await kpiFold.locator(':scope > summary').innerText()).trim(),'숫자 기준·설명 보기');
+    strictAssert.ok((await kpiFold.locator(':scope > summary').boundingBox()).height>=43.5,'KPI fold summary is a 44px touch target');
+    await kpiFold.locator(':scope > summary').focus();await page.keyboard.press('Enter');
+    strictAssert.equal(await kpiFold.getAttribute('open'),'','KPI fold opens by keyboard');
     strictAssert.match(await page.locator('#tc-historical-baseline').innerText(),/이전 공개 누계 2023~2025 누적 18,797건 · 4,177개교 \(이전 공개 기준\)/);
+    strictAssert.match(await page.locator('#tc-year-footnote').innerText(),/186건 차이/,'year footnote intact inside fold');
+    await page.keyboard.press('Space');
+    strictAssert.equal(await kpiFold.getAttribute('open'),null,'KPI fold closes by keyboard');
     strictAssert.equal(await page.locator('#tc-dashboard .tc-kpi').count(),4,'four KPI tiles');
     strictAssert.equal(await page.locator('#tc-year-rows li').count(),4,'four static year rows');
     await page.waitForFunction(()=>document.querySelectorAll('#tc-domain-grid .tc-domain-card').length===8,null,{timeout:10000});
     strictAssert.deepEqual(await page.locator('#tc-domain-grid .tc-domain-label').allTextContents(),['교직 자율성과 역할','교직원 관계와 문화','근무와 휴가','수업과 업무 부담','업무분장과 학교 운영','교외 체험학습','교사 근무환경','학생·학부모 관계와 대응'],'eight 2026 R4 domain labels');
     strictAssert.deepEqual(await page.locator('#tc-domain-grid .tc-domain-value').allTextContents(),['36.6','26.4','14.2','33.5','38.8','35.1','34.3','27.5'],'national 2026 R4 values');
     strictAssert.equal(await page.locator('#tc-domain-grid .tc-domain-count').first().innerText(),'유효 학교 1,085곳','valid-school count only, no respondents');
+    const domainFold=page.locator('#tc-domain-fold');
+    strictAssert.equal(await domainFold.getAttribute('open'),null,'domain 기준·출처 starts collapsed');
+    strictAssert.equal((await page.locator('#tc-domain-note').innerText()).trim(),'점수가 높을수록 교사 부담이 큼 · 2026년 1회 조사');
+    strictAssert.match(await page.locator('.tc-domain-criteria').innerText(),/세 가지 기준\(시간의 보장 · 존엄과 자율성 · 공정하고 투명한 운영\)의 지역별 점수는 공개 승인 후 제공합니다\./);
+    await domainFold.locator(':scope > summary').click();
+    strictAssert.equal(await domainFold.getAttribute('open'),'','domain fold opens');
+    strictAssert.match(await page.locator('#tc-domain-source').innerText(),/출처: 배구지수 2026 조사 8개 분야 지수\(2026-12-25 계산\)/);
+    strictAssert.match(await domainFold.innerText(),/다른 연도와 직접 비교하지 않아요/);
+    await domainFold.locator(':scope > summary').click();
+    strictAssert.equal(await domainFold.getAttribute('open'),null,'domain fold closes again');
     strictAssert.equal(await page.locator('#tc-axis-cards .tc-axis-card').count(),0,'no 7-axis card before approval');
     strictAssert.equal(await page.locator('#tc-axis-cards').isVisible(),false,'7-axis grid hidden before approval');
     // v2.02.44 survey 4-tier: the same public archive now opens from the 1단 「지난 3년 기록 자세히 보기」 card.
@@ -219,7 +239,9 @@ const server=http.createServer((req,res)=>{
       const noOverflow=async()=>strictAssert.ok(await reader.locator('.tc-rs-choices,.tc-rs-years,.tc-rs-card').evaluateAll(es=>es.every(e=>e.scrollWidth<=e.clientWidth+2))&&await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+2),'research reader horizontal overflow '+width+'px');
       strictAssert.ok(await reader.locator('button:visible').evaluateAll(es=>es.every(e=>e.getBoundingClientRect().height>=43.5)),'research controls at least 44px');
       // v2.02.44(2027-01-01 #69032 1안): 카드마다 반복된 「어떻게 읽었나요?」 접힘 제거 → 상단 자료 해석 기준 링크 하나로 갈음
-      strictAssert.equal(await reader.locator('details,.tc-rs-evidence').count(),0,'no per-card evidence disclosure');
+      strictAssert.equal(await reader.locator('.tc-rs-card details,.tc-rs-evidence').count(),0,'no per-card evidence disclosure');
+      strictAssert.equal(await reader.locator('details.tc-rs-fold').count(),1,'one 자료 기준·확인일 disclosure under the cards');
+      strictAssert.equal(await reader.locator('details.tc-rs-fold[open]').count(),0,'자료 기준·확인일 starts collapsed');
       strictAssert.equal(await reader.getByText('어떻게 읽었나요?').count(),0,'no 어떻게 읽었나요? label in research reader');
       const methodologyLink=researchSection.locator('a.tc-research-method-link');
       strictAssert.equal(await methodologyLink.getAttribute('href'),'methodology.html','methodology link kept as the single interpretation guide');
@@ -235,6 +257,7 @@ const server=http.createServer((req,res)=>{
        strictAssert.equal(await reader.locator('.tc-rs-years button[aria-pressed="true"]').textContent(),String(year.year)+'년','selected year announced');
        strictAssert.doesNotMatch(await reader.innerText(),/어떻게 읽었나요\?/,'no evidence disclosure label for '+year.year);
        strictAssert.equal(await reader.locator('.tc-rs-card details').count(),0,'research cards hold no disclosure for '+year.year);
+       strictAssert.equal(await reader.locator('details.tc-rs-fold').count(),1,'one 자료 기준 disclosure per '+year.year+' draw');
        strictAssert.equal(await reader.locator('.tc-rs-card').evaluateAll(cs=>cs.length),year.cards.length,'all '+year.year+' cards render without evidence block');
        await noOverflow();snapshots+=year.cards.length;
       }
@@ -246,7 +269,10 @@ const server=http.createServer((req,res)=>{
       strictAssert.equal(await reader.locator('.tc-rs-card').count(),4,'four school-pair stories');
       strictAssert.deepEqual(await reader.locator('.tc-rs-comparison dd').allTextContents(),research.longitudinal.cards.flatMap(c=>[c.comparison.from.toFixed(2)+'%',c.comparison.to.toFixed(2)+'%']),'paired school means shown to two decimals');
       strictAssert.doesNotMatch(await reader.innerText(),/어떻게 읽었나요\?/,'no evidence disclosure label in longitudinal research');
-      strictAssert.equal(await reader.locator('details,.tc-rs-evidence').count(),0,'paired-school cards hold no disclosure');
+      strictAssert.equal(await reader.locator('.tc-rs-card details,.tc-rs-evidence').count(),0,'paired-school cards hold no disclosure');
+      await reader.locator('details.tc-rs-fold > summary').click();
+      strictAssert.match(await reader.locator('details.tc-rs-fold .tc-fold-body').innerText(),/학교 단위 잠정 비교입니다/,'longitudinal 자료 기준 revealed on open');
+      await reader.locator('details.tc-rs-fold > summary').click();
       await noOverflow();await screenshot('research-change-390.png');
       const legacy=researchSection.locator('.tc-rs-legacy');await legacy.locator(':scope > summary').click();
       strictAssert.equal(await legacy.locator('.tc-rs-legacy-body > .tc-ha-card').count(),5,'all five existing 2025 research topics preserved');
@@ -277,6 +303,17 @@ const server=http.createServer((req,res)=>{
       strictAssert.deepEqual(await map.locator('.tc-map-side > .tc-map-card > .tc-map-card-title').allTextContents(),['우리 지역은 어떨까요?','올해 함께 기록한 학교'],'region card before national card');
       // v2.02.45: refreshed public map snapshot (2026-12-31 11:56 KST · 1,188/6,335 = 18.8%).
       strictAssert.match(await page.locator('#tc-region-map-basis').innerText(),/기준일 2026\. 12\. 31\. 오전 11:56 · 공개 학교 기준/,'map basis date');
+      const mapStatus=page.locator('#tc-region-map-status');
+      strictAssert.equal(await mapStatus.locator('details.tc-map-status-fold').count(),1,'map 기준·출처 collapsed disclosure');
+      strictAssert.equal(await mapStatus.locator('details.tc-map-status-fold[open]').count(),0,'map 기준·출처 starts collapsed');
+      strictAssert.equal((await mapStatus.locator('summary').innerText()).trim(),'지도 기준·출처 보기');
+      await mapStatus.locator('summary').click();
+      const mapStatusText=await mapStatus.locator('.tc-fold-body').innerText();
+      strictAssert.match(mapStatusText,/운영 명부 6,335곳 기준으로 본 비율입니다/,'map denominator kept inside fold');
+      strictAssert.match(mapStatusText,/지역 이야기의 유효 학교 수는 2026-12-07 기준으로 지도와 시점이 달라요/,'story snapshot date difference kept');
+      strictAssert.match(mapStatusText,/국가공간정보포털\(2023\.7\)/,'map source kept');
+      await mapStatus.locator('summary').click();
+      strictAssert.equal(await mapStatus.locator('details.tc-map-status-fold[open]').count(),0,'map 기준·출처 closes again');
       strictAssert.deepEqual((await map.locator('.tc-map-shape').evaluateAll(es=>es.map(e=>e.getAttribute('aria-label')))).sort(),['강원 7.3%','경기 35.0%','경남 12.2%','경북 15.0%','광주 12.7%','대구 10.1%','대전 14.2%','부산 32.5%','서울 17.5%','세종 32.7%','울산 17.7%','인천 19.5%','전남 8.8%','전북 8.1%','제주 9.1%','충남 13.4%','충북 13.0%'].sort(),'17 region aria-labels with refreshed percentages');
       strictAssert.equal((await map.locator('.tc-map-side > .tc-map-card:last-child .tc-map-number').innerText()).trim(),'18.8%','national participation rate');
       strictAssert.match(await map.locator('.tc-map-side > .tc-map-card:last-child').innerText(),/1,188 \/ 6,335개교/,'national schools / eligible');

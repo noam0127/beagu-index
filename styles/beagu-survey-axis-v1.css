@@ -31,6 +31,35 @@ html[data-beagu-theme] body .survey-panel .tc-numbers .tc-kpi-prev{color:#66758d
 .survey-panel .tc-domain-criteria{margin:10px 0 0!important;font-size:11.5px;line-height:1.7;color:#52647d;word-break:keep-all;overflow-wrap:anywhere}
 .survey-panel .tc-domain-source{margin:4px 0 0!important;font-size:10.5px;line-height:1.6;color:#7a879b;word-break:keep-all;overflow-wrap:anywhere}
 
+/* v2.02.46 작은 글씨 접기: survey.html 공통 접힘 토글(.tc-fold)
+   기본은 접힘 — summary 한 줄만 보이고, 펼치면 원래 설명 문단이 그대로 나온다.
+   summary 는 44px 터치 타깃 · 키보드(Enter/Space) · 포커스 링, 상태는 브라우저 기본 aria-expanded. */
+.survey-panel details.tc-fold{padding:0;margin:4px 0 0;min-width:0}
+.survey-panel details.tc-fold>summary{display:inline-flex;align-items:center;gap:4px;min-height:44px;max-width:100%;box-sizing:border-box;padding:4px 2px;list-style:none;cursor:pointer;color:#3458c8;font-size:12.5px;font-weight:750;line-height:1.5;word-break:keep-all;overflow-wrap:anywhere}
+.survey-panel details.tc-fold>summary::-webkit-details-marker{display:none}
+.survey-panel details.tc-fold>summary::after{content:"＋";flex:none;font-size:13px;font-weight:800;line-height:1}
+.survey-panel details.tc-fold[open]>summary::after{content:"－"}
+.survey-panel details.tc-fold>summary:hover{color:#243a68}
+.survey-panel details.tc-fold>summary:focus-visible{outline:3px solid #6987db;outline-offset:2px;border-radius:6px}
+.survey-panel details.tc-fold .tc-fold-body{padding:2px 0 6px;min-width:0;border-top:1px solid #e6ecf6}
+.survey-panel details.tc-fold .tc-fold-body p{margin:6px 0 0;font-size:12.5px;line-height:1.7;color:#52647d;word-break:keep-all;overflow-wrap:anywhere}
+/* 접힌 몸통 안에서도 원래 문단이 쓰던 상자 장식을 떼고 평문으로 읽히게 한다. */
+.survey-panel details.tc-fold .tc-fold-body p.tc-rs-scope{padding:0;border:0;background:none;border-radius:0}
+/* ① 숫자 기준·설명: 연도 막대 아래 한 줄 토글 */
+.survey-panel details.tc-kpi-fold{margin-top:2px}
+.survey-panel details.tc-kpi-fold .tc-fold-body p.tc-year-footnote{margin-top:6px!important}
+/* ② 8분야 기준·출처: 분야 격자 아래 */
+.survey-panel details.tc-domain-fold{margin-top:2px}
+/* ② 지도 기준·출처: 지도 아래 상태 자리에 들어온다 */
+#tc-region-map-status details.tc-map-status-fold{margin-top:0}
+#tc-region-map-status details.tc-map-status-fold>summary{font-size:12px}
+/* ③ 연구 독자: 카드 아래 자료 기준·확인일 */
+.survey-panel details.tc-rs-fold{margin-top:4px}
+@media (min-width:1100px){
+  .beagu-page-survey details.tc-fold>summary{font-size:13px}
+  .beagu-page-survey details.tc-fold .tc-fold-body p{font-size:13px}
+}
+
 /* ③ 7축 연구 카드 그리드 — 승인(public_approved) 카드가 있을 때만 표시된다 */
 .survey-panel .tc-axis-cards{min-width:0;margin:0 0 4px}
 .survey-panel .tc-axis-cards[hidden]{display:none!important}

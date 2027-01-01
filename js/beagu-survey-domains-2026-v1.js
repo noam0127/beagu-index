@@ -6,7 +6,7 @@
 'use strict';
 const grid=document.getElementById('tc-domain-grid'),current=document.getElementById('tc-domain-current'),source=document.getElementById('tc-domain-source');
 if(!grid||!current)return;
-const URL='data/survey-region-domains-2026-v1.json?v=20270101-survey6';
+const URL='data/survey-region-domains-2026-v1.json?v=20270101-survey7';
 const regionNames=(window.BeaguRegionalStories&&Array.isArray(window.BeaguRegionalStories.regionNames))?window.BeaguRegionalStories.regionNames:['서울','부산','대구','인천','광주','대전','울산','세종','경기','강원','충북','충남','전북','전남','경북','경남','제주'];
 const KEYS=['D26R4_01','D26R4_02','D26R4_03','D26R4_04','D26R4_05','D26R4_06','D26R4_07','D26R4_08'];
 const LABELS=['교직 자율성과 역할','교직원 관계와 문화','근무와 휴가','수업과 업무 부담','업무분장과 학교 운영','교외 체험학습','교사 근무환경','학생·학부모 관계와 대응'];

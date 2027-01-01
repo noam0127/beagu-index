@@ -146,7 +146,7 @@
     background: #f4f7fc;
   }
   .beagu-page-survey #tc-region-map .tc-map-stage::after {
-    content: "지도의 지역을 누르면 오른쪽에 그 지역의 기록이 나타납니다.";
+    content: "지역을 누르면 오른쪽에 기록이 나타납니다.";
     display: block;
     margin-top: 10px;
     text-align: center;
