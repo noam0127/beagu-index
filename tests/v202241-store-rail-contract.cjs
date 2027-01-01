@@ -60,9 +60,12 @@ const storeCode = stripComments(storeJs);
     ['storeExtras', 'storeSlots', 'storeCompareSlotGroup', 'storeTicketGroup', 'storeDecoGroup'].every((id) => html.includes('id="' + id + '"')) &&
     (html.match(/class="beagu-store-extras-group beagu-store-rail" id="store(CompareSlot|Ticket|Deco)Group" data-store-rail/g) || []).length === 3);
   check('store.html: 인벤토리 섹션·그리드 무변경(#storeInventoryCardGrid·#storeInventoryBollyGrid)', html.includes('id="storeInventoryCardGrid"') && html.includes('id="storeInventoryBollyGrid"') && html.includes('id="storeInventorySection"'));
-  check('store.html: 섹션 안내문·인벤토리 점프 링크 유지(2개 이상) · 힌트 id 유지',
-    (html.match(/class="beagu-store-section-jump" href="#inventory"/g) || []).length >= 2 && html.includes('id="storeBollyHint"') && html.includes('id="storeDesignHint"') && html.includes('id="storeExtrasHint"') &&
-    html.includes('안경은 화면 우측 하단의 비서 볼리 위젯이 쓰고 있어요') && html.includes('「모두의 피드」 — 홈 피드·지역 목록·학교 검색에서 나뿐 아니라 배구지수를 방문하는 모든 선생님에게 함께 보이는 공개 학교 카드'));
+  // v2.02.45(2027-01-01): 긴 상시 안내문은 카드 ⓘ 요약 설명 <template>으로 옮겼다.
+  check('store.html: 섹션 안내문은 카드 ⓘ 요약 설명 <template>으로 이동 · 인벤토리 점프 링크 유지(2개 이상)',
+    (html.match(/class="beagu-store-section-jump" href="#inventory"/g) || []).length >= 2 &&
+    ['storeBollyHint', 'storeDesignHint', 'storeDesignNeonHint', 'storeCompareSlotHint', 'storeTicketHint', 'storeDecoHint', 'storeInventoryHint', 'storeDecoInventoryHint'].every((id) => html.includes('<template id="' + id + '">')) &&
+    !html.includes('class="beagu-store-bolly-hint"') &&
+    html.includes('표정을 누르면 그 표정으로 미리 볼 수 있어요.') && html.includes('「모두의 피드」'));
 }
 
 // ── 3. CSS — 추천피드식 횡스크롤 ───────────────────────────────────────────────
@@ -105,11 +108,15 @@ const storeCode = stripComments(storeJs);
     storeCode.includes('function renderDesigns()') && storeCode.includes('function renderBolly()') && storeCode.includes('function renderExtras()') && storeCode.includes('function renderInventory()') &&
     storeCode.includes("const compareSlotGrid = document.getElementById('storeCompareSlotGrid');") && storeCode.includes("const ticketGrid = document.getElementById('storeTicketGrid');") && storeCode.includes("const decoGrid = document.getElementById('storeDecoGrid');") &&
     storeCode.includes("const extrasGrid = document.getElementById('storeExtras');"));
-  check('store.html: 스토어 CSS 새 키 ' + RAIL_KEY + ' · 새 레일 스크립트 로더 · 옛 CSS 키 없음',
-    html.includes('styles/beagu-store-v1.css?v=' + RAIL_KEY) && html.includes('js/beagu-store-rail-v1.js?v=' + RAIL_KEY) && !html.includes('beagu-store-v1.css?v=20261230-v202238p'));
-  check('store.html: 스토어 JS·카탈로그 키는 그대로(파일 미변경) — 레일 스크립트는 store-v1 뒤에 로드',
-    html.includes('js/beagu-store-catalog-v1.js?v=20261228-v202233b') && html.includes('js/beagu-store-v1.js?v=20261230-v202238p') &&
-    html.indexOf('js/beagu-store-v1.js?v=20261230-v202238p') < html.indexOf('js/beagu-store-rail-v1.js?v=' + RAIL_KEY));
+  // v2.02.45(2027-01-01): 스토어 CSS·JS 키를 20270101-storecopy1 로, 설명 팝오버 스크립트를 새로 넣었다(레일·카탈로그 키는 그대로).
+  const COPY_KEY = '20270101-storecopy1';
+  check('store.html: 스토어 CSS·JS 새 키 ' + COPY_KEY + ' · 레일 스크립트 키는 그대로 · 설명 팝오버 스크립트 추가',
+    html.includes('styles/beagu-store-v1.css?v=' + COPY_KEY) && html.includes('js/beagu-store-v1.js?v=' + COPY_KEY) && html.includes('js/beagu-store-info-v1.js?v=' + COPY_KEY) && html.includes('js/beagu-store-rail-v1.js?v=' + RAIL_KEY) &&
+    !html.includes('beagu-store-v1.css?v=20261231-store-rail1') && !html.includes('js/beagu-store-v1.js?v=20261230-v202238p'));
+  check('store.html: 카탈로그 키는 그대로 — 레일·설명 스크립트는 store-v1 뒤에 로드',
+    html.includes('js/beagu-store-catalog-v1.js?v=20261228-v202233b') &&
+    html.indexOf('js/beagu-store-v1.js?v=' + COPY_KEY) < html.indexOf('js/beagu-store-rail-v1.js?v=' + RAIL_KEY) &&
+    html.indexOf('js/beagu-store-v1.js?v=' + COPY_KEY) < html.indexOf('js/beagu-store-info-v1.js?v=' + COPY_KEY));
   check('store.html: 인라인 스크립트 없음(모든 script 태그에 src) · 레일 스크립트는 defer',
     (html.match(/<script\b[^>]*>/g) || []).every((t) => /\bsrc=/.test(t)) && html.includes('<script defer src="js/beagu-store-rail-v1.js?v=' + RAIL_KEY + '"></script>'));
 }

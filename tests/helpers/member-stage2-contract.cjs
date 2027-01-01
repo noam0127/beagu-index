@@ -97,8 +97,9 @@ function beforeAuthCache(path,html){
    ['js/beagu-bolly-widget-v1.js?v=20261230-v202238p"','js/beagu-bolly-widget-v1.js?v=20261230-v202238p"'],
    ['js/beagu-member-card-v1.js?v=20261230-v202238p"','js/beagu-member-card-v1.js?v=20261230-v202238p"'],
    ['js/beagu-points-widget-v1.js?v=20261230-v202238p"','js/beagu-points-widget-v1.js?v=20261228-v202233b"'],
+   ['styles/beagu-store-v1.css?v=20270101-storecopy1"','styles/beagu-store-v1.css?v=20261231-store-rail1"'], // 2027-01-01: 스토어 긴 설명문 → ⓘ 요약 설명
+   ['js/beagu-store-v1.js?v=20270101-storecopy1"','js/beagu-store-v1.js?v=20261230-v202238p"'],
    ['styles/beagu-store-v1.css?v=20261231-store-rail1"','styles/beagu-store-v1.css?v=20261230-v202238p"'],
-   ['js/beagu-store-v1.js?v=20261230-v202238p"','js/beagu-store-v1.js?v=20261230-v202238p"'],
    ['js/beagu-home-notice-public-v1.js?v=20261230-v202238p"','js/beagu-home-notice-public-v1.js?v=20261228-v202233d"'],
    ['js/beagu-member-fix-popup-v1.js?v=20261230-v202238p"','js/beagu-member-fix-popup-v1.js?v=20261228-v202233b"'],
    ['js/school-search-card-v1.js?v=20261230-v202238p"','js/school-search-card-v1.js?v=20261228-v202231f"'],

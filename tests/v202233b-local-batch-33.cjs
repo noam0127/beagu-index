@@ -89,7 +89,7 @@ check('후보 산출물 존재: 통합 테스트 · README · verify 스크립�
 
 // ── 6. 캐시 키 — 바뀐 파일은 새 키(20261228-v202233b)로 올렸고 옛 키 없음 ─────────────────────────
 // v2.02.33c(배치 34차): 스토어 JS/CSS 키는 v202233c, 카탈로그는 v202233b 유지.
-check('캐시 키: store.html — 스토어 JS v20261230-v202238p · CSS v20261231-store-rail1 · 카탈로그 v20261228-v202233b', storeHtml.includes('js/beagu-store-v1.js?v=20261230-v202238p') && storeHtml.includes('js/beagu-store-catalog-v1.js?v=20261228-v202233b') && storeHtml.includes('styles/beagu-store-v1.css?v=20261231-store-rail1'));
+check('캐시 키: store.html — 스토어 JS·CSS v20270101-storecopy1 · 카탈로그 v20261228-v202233b', storeHtml.includes('js/beagu-store-v1.js?v=20270101-storecopy1') && storeHtml.includes('js/beagu-store-catalog-v1.js?v=20261228-v202233b') && storeHtml.includes('styles/beagu-store-v1.css?v=20270101-storecopy1'));
 check('캐시 키: statistics.html — 비교 스크립트·CSS v20261228-v202233b', statisticsHtml.includes('js/statistics-compare.js?v=20261228-v202233d') && statisticsHtml.includes('js/beagu-region-compare-v1.js?v=20261228-v202233b') && statisticsHtml.includes('styles/statistics-compare.css?v=20261228-v202233b') && statisticsHtml.includes('styles/beagu-region-compare-v1.css?v=20261228-v202233b'));
 check('캐시 키: 위젯 v20261228-v202233b (home·statistics·store·search)', [read('home.html'), statisticsHtml, storeHtml, read('search.html')].every((h) => h.includes('js/beagu-bolly-widget-v1.js?v=20261230-v202238p')));
 check('캐시 키: 옛 키(20261228-v202233a · 20261228-v202231a · 20261226-v202228h) 잔존 없음', !/20261228-v202233a|20261228-v202231a|20261226-v202228h/.test(storeHtml + statisticsHtml + schoolQa + indexHtml + widget));
