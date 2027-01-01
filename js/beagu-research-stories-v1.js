@@ -57,7 +57,6 @@ function load(){
  })();
  return request;
 }
-function evidenceRow(list,label,value){list.append(make('dt','',label),make('dd','',value));}
 function renderCard(item,longitudinal){
  const card=make('article','tc-rs-card');card.dataset.researchId=item.id;
  const tag=make('p','tc-rs-kicker',item.kicker),title=make('h5','tc-rs-card-title',item.title);
@@ -73,10 +72,7 @@ function renderCard(item,longitudinal){
   card.append(comparison);
  }
  const question=make('div','tc-rs-question');question.append(make('span','tc-rs-question-label','학교를 살필 때'),make('p','',item.teacherQuestion));card.append(question);
- const details=make('details','tc-rs-evidence'),summary=make('summary','','어떻게 읽었나요?'),list=make('dl','tc-rs-evidence-list'),e=item.evidence;
- evidenceRow(list,'기록의 성격',e.kind);evidenceRow(list,'살펴본 때',e.period);evidenceRow(list,'살펴본 응답',e.sample);evidenceRow(list,'읽은 방법',e.method);evidenceRow(list,'출처',e.source+' · '+e.analysisId);
- const limitations=make('ul','tc-rs-limitations');e.limitations.forEach(s=>limitations.append(make('li','',s)));
- details.append(summary,list,limitations);card.append(details);return card;
+ return card;
 }
 function mount(parent){
  const instance=++mountNumber,host=make('section','tc-research-stories');host.setAttribute('aria-label','연구로 만나는 학교의 모습');

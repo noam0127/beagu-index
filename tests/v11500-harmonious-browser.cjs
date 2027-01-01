@@ -162,6 +162,9 @@ const server=http.createServer((req,res)=>{
    await page.goto(origin+'/'+file,{waitUntil:'domcontentloaded'});
    if(file==='survey.html'&&!robot&&require('./helpers/release-contract.cjs').compare(require('../release-info.json').version,'v1.28.02')>=0){
     const archive=page.locator('#tc-history-archive'),researchSection=page.locator('#tc-research-section');
+    // v2.02.44 survey 4-tier: the same public archive now opens from the 1단 「지난 3년 기록 자세히 보기」 card.
+    const historyToggle=page.locator('#tc-history > summary');
+    if(await historyToggle.count())await historyToggle.click();
     await archive.waitFor({state:'visible'});
     await researchSection.waitFor({state:'visible'});
     const controls=archive.locator('.tc-ha-tabs button');
@@ -197,8 +200,14 @@ const server=http.createServer((req,res)=>{
       strictAssert.deepEqual(await choices.locator('.tc-rs-choice-title').allTextContents(),['그때, 우리 학교의 모습','시간이 들려주는 변화'],'two research journeys');
       strictAssert.equal(await choices.nth(0).getAttribute('aria-pressed'),'true','historical snapshots selected initially');
       strictAssert.equal(await reader.getByRole('button',{name:'2025년 이야기',exact:true}).getAttribute('aria-pressed'),'true','2025 snapshot selected initially');
-      const noOverflow=async()=>strictAssert.ok(await reader.locator('.tc-rs-choices,.tc-rs-years,.tc-rs-card,.tc-rs-evidence').evaluateAll(es=>es.every(e=>e.scrollWidth<=e.clientWidth+2))&&await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+2),'research reader horizontal overflow '+width+'px');
+      const noOverflow=async()=>strictAssert.ok(await reader.locator('.tc-rs-choices,.tc-rs-years,.tc-rs-card').evaluateAll(es=>es.every(e=>e.scrollWidth<=e.clientWidth+2))&&await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+2),'research reader horizontal overflow '+width+'px');
       strictAssert.ok(await reader.locator('button:visible').evaluateAll(es=>es.every(e=>e.getBoundingClientRect().height>=43.5)),'research controls at least 44px');
+      // v2.02.44(2027-01-01 #69032 1안): 카드마다 반복된 「어떻게 읽었나요?」 접힘 제거 → 상단 자료 해석 기준 링크 하나로 갈음
+      strictAssert.equal(await reader.locator('details,.tc-rs-evidence').count(),0,'no per-card evidence disclosure');
+      strictAssert.equal(await reader.getByText('어떻게 읽었나요?').count(),0,'no 어떻게 읽었나요? label in research reader');
+      const methodologyLink=researchSection.locator('a.tc-research-method-link');
+      strictAssert.equal(await methodologyLink.getAttribute('href'),'methodology.html','methodology link kept as the single interpretation guide');
+      strictAssert.equal(await methodologyLink.isVisible(),true,'methodology link visible');
       const screenshots=process.env.BEAGU_RESEARCH_SCREENSHOTS;
       async function screenshot(name){if(screenshots&&width===390){fs.mkdirSync(screenshots,{recursive:true});await reader.evaluate(e=>e.scrollIntoView({block:'start'}));await page.screenshot({path:path.join(screenshots,name),animations:'disabled'});}}
       await screenshot('research-past-390.png');
@@ -208,8 +217,9 @@ const server=http.createServer((req,res)=>{
        strictAssert.deepEqual(await reader.locator('.tc-rs-card-title').allTextContents(),year.cards.map(c=>c.title),'actual '+year.year+' research titles');
        strictAssert.deepEqual(await reader.locator('.tc-rs-value').allTextContents(),year.cards.map(c=>c.stat.value+c.stat.unit),'actual '+year.year+' displayed research values');
        strictAssert.equal(await reader.locator('.tc-rs-years button[aria-pressed="true"]').textContent(),String(year.year)+'년','selected year announced');
-       const evidence=reader.locator('.tc-rs-evidence').first();await evidence.locator('summary').click();
-       strictAssert.ok(await evidence.innerText().then(t=>t.includes(year.cards[0].evidence.sample)&&t.includes(year.cards[0].evidence.source)&&year.cards[0].evidence.limitations.every(n=>t.includes(n))),'actual '+year.year+' sample, source and limitations');
+       strictAssert.doesNotMatch(await reader.innerText(),/어떻게 읽었나요\?/,'no evidence disclosure label for '+year.year);
+       strictAssert.equal(await reader.locator('.tc-rs-card details').count(),0,'research cards hold no disclosure for '+year.year);
+       strictAssert.equal(await reader.locator('.tc-rs-card').evaluateAll(cs=>cs.length),year.cards.length,'all '+year.year+' cards render without evidence block');
        await noOverflow();snapshots+=year.cards.length;
       }
       strictAssert.equal(snapshots,12,'twelve year-specific research stories');
@@ -219,8 +229,8 @@ const server=http.createServer((req,res)=>{
       strictAssert.deepEqual(await reader.locator('.tc-rs-card-title').allTextContents(),research.longitudinal.cards.map(c=>c.title),'four actual school-pair research titles');
       strictAssert.equal(await reader.locator('.tc-rs-card').count(),4,'four school-pair stories');
       strictAssert.deepEqual(await reader.locator('.tc-rs-comparison dd').allTextContents(),research.longitudinal.cards.flatMap(c=>[c.comparison.from.toFixed(2)+'%',c.comparison.to.toFixed(2)+'%']),'paired school means shown to two decimals');
-      const comparisonEvidence=reader.locator('.tc-rs-evidence').first();await comparisonEvidence.locator('summary').click();
-      strictAssert.ok((await comparisonEvidence.innerText()).includes(research.longitudinal.cards[0].evidence.sample),'school-pair sample visible');
+      strictAssert.doesNotMatch(await reader.innerText(),/어떻게 읽었나요\?/,'no evidence disclosure label in longitudinal research');
+      strictAssert.equal(await reader.locator('details,.tc-rs-evidence').count(),0,'paired-school cards hold no disclosure');
       await noOverflow();await screenshot('research-change-390.png');
       const legacy=researchSection.locator('.tc-rs-legacy');await legacy.locator(':scope > summary').click();
       strictAssert.equal(await legacy.locator('.tc-rs-legacy-body > .tc-ha-card').count(),5,'all five existing 2025 research topics preserved');
@@ -229,7 +239,7 @@ const server=http.createServer((req,res)=>{
       await reader.locator('.tc-rs-card').first().waitFor({state:'visible'});
       strictAssert.equal(await researchSection.locator('.tc-research-stories').count(),1,'single independent research reader survives history navigation');
       strictAssert.equal(researchRequests,1,'one research JSON request across years, journeys and independent history tabs');
-      console.log('PASS research stories '+width+'px: 12 snapshots, four paired-school stories, source/sample disclosures, keyboard, existing five topics, request reuse and overflow');
+      console.log('PASS research stories '+width+'px: 12 snapshots, four paired-school stories, evidence disclosure removed + methodology link kept, keyboard, existing five topics, request reuse and overflow');
      }
      const storyWidth=width===1280?1440:width,stories=JSON.parse(fs.readFileSync(path.join(root,'data/regional-culture-stories-v1.json'),'utf8'));
      strictAssert.equal(stories.schema,2,'regional profiles share the existing static request');
