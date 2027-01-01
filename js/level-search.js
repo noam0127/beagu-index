@@ -1078,7 +1078,7 @@
       // A delayed public file may fill its own fields, but cannot erase a
       // newer signed value or failure for fields absent from that file.
       if(publicOnly&&latest===null){
-        if(item.querySelector('.glory-fact-year')?.textContent!=='2026년 기준')all2026=false;
+        if((item.dataset&&item.dataset.factYear)!=='2026')all2026=false;
         continue;
       }
       const value=latest!==null?latest:previous;
@@ -1089,9 +1089,16 @@
       const publicKey=key==='junior_teacher_ratio'?'second_grade_teacher_ratio':key;
       if(year===2026&&official&&value!==null&&value===official[publicKey])window.BeaguPublicMetricCompare?.linkValue(item.querySelector('.glory-fact-value'),String(school.school_id),publicKey,2026,value);
       if(key==='junior_teacher_ratio')window.BeaguPublicSchoolBasics2026?.decorateTeacherDecile(item,item.querySelector('.glory-fact-value'),String(school.school_id),year===2026&&official&&value===official[publicKey]?value:null);
+      // v2.02.45b(석담님 2027-01-01 23:39 지시): 반복되는 「2026년 기준」 라벨 삭제.
+      // 2026 값은 제목(「2026 학교 기본정보」)이 기준연도를 말하므로 칸 아래에 다시 적지 않는다.
+      // 이전 연도 값(예: 2024년 기준)만 근거 연도를 작게 남긴다.
+      if(item.dataset)item.dataset.factYear=known?String(year):'';
       let source=item.querySelector('.glory-fact-year');
-      if(!source){source=make('span','glory-fact-year');item.append(source);}
-      source.textContent=value===null?'공식 자료 미확인':known?year+'년 기준':'기준연도 미확인';
+      if(year===2026){if(source&&typeof source.remove==='function')source.remove();}
+      else{
+        if(!source){source=make('span','glory-fact-year');item.append(source);}
+        source.textContent=value===null?'공식 자료 미확인':known?year+'년 기준':'기준연도 미확인';
+      }
     }
     let heading=card.querySelector('.official-school-basics-2026');
     if(!heading){heading=make('h3','official-school-basics-2026');facts.before(heading);}
@@ -1109,14 +1116,16 @@
     // v2.02.28o: 승진 가산점은 비회원 포함 전 레벨 공개 — 서버 응답이 없으면 공개 지정 목록으로 채운다.
     const local=window.BeaguSchoolSearchCard?.promotionDesignation2026?.(card.dataset.schoolId);
     const value=typeof designation==='string'?designation:local;
-    placeholder.hidden=false;
-    placeholder.textContent=failed&&!local?'조회 실패':(value?'':'해당 없음');
+    // v2.02.45b(석담님 2027-01-01 23:39 지시): 🔬/🎓 확정 배지가 1개라도 있으면 도서·벽지용 「해당 없음」을 표시하지 않는다.
+    // (배지도 없고 법정 지정도 없는 학교만 「해당 없음」 표시 · 조회 실패는 지정 없음과 구분)
+    const tags=card.querySelector('.beagu-promotion-meta .glory-context-tags');
+    const hasExtended=!!(tags&&tags.querySelector('[data-beagu-promotion-extended]'));
+    if(value||hasExtended){placeholder.hidden=true;placeholder.textContent='';}
+    else{placeholder.hidden=false;placeholder.textContent=failed&&!local?'조회 실패':'해당 없음';}
     if(typeof value!=='string'||!Object.hasOwn(labels,value))return;
     const facts=card.querySelector('.glory-facts');if(!facts)return;
     const line=make('p','beagu-remote-designation','승진 가산점 참고 · '+labels[value]);
     line.dataset.beaguRemoteDesignation='1';
-    line.append(make('small','','개인별 인정 기준은 교육청에 확인하세요.'));
-    const tags=card.querySelector('.beagu-promotion-meta .glory-context-tags');
     if(tags){if(placeholder)placeholder.hidden=true;line.classList.add('glory-context-tag');line.textContent=labels[value];tags.append(line);const row=tags.closest('.glory-context-row');row.hidden=false;row.closest('.glory-context').hidden=false;}
     // v2.02.31f: Lv.1 이상이면 확정 추가 자료 배지(🔬26/🔬27 · 🎓 · 추가 지역가산점)를 다시 붙인다.
     window.BeaguPromotionExtended?.decorateCard?.(card);

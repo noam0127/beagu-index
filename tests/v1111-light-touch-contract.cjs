@@ -111,7 +111,7 @@ if(require('./helpers/release-contract.cjs').compare(JSON.parse(read('release-in
  assert.match(context,/if\(level!==2\)\{/);assert.equal((context.match(/🔒 LV\.2/g)||[]).length,2);// v2.02.45: 승진 가산점·0904 참여율 둘 다 Lv.2 잠금
  assert.match(context,/if\(level<2\)\{/);
  assert.match(context,/0904 참여율/);assert.doesNotMatch(context,/산출 자료 미확인|연구학교 · 미조사|격오지·도서벽지 · 미확인/);
- assert.match(context,/promotionDesignation2026\(school\?\.school_id\)/);assert.match(context,/promotion\.append\(el\('small','glory-context-note','개인별 가산점 인정 기준은 교육청에 확인하세요\.'\)\)/);
+ assert.match(context,/promotionDesignation2026\(school\?\.school_id\)/);assert.doesNotMatch(context,/개인별 가산점 인정 기준은 교육청에 확인하세요/); // v2.02.45b: 문구 삭제
  assert.doesNotMatch(context,/promotion\.hidden=true|participation\.hidden=true|section\.hidden=true/);
  assert.doesNotMatch(context,/school\.(?:participation|research|promotion)/);
  assert.match(card,/facts\.append\(price,section\)/);assert.match(card,/glory-price-locked/);

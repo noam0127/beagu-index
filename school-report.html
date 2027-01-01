@@ -515,6 +515,9 @@ body.beagu-page-report .approved-summary .d50-row[open] .d50-meaning::after{tran
 body.beagu-page-report .approved-summary .d50 .beagu-domain-track{display:block;height:6px;margin-top:7px}
 body.beagu-page-report .approved-summary .d50-row p{font-size:13px;line-height:1.55;color:#364d6b;padding:9px 11px;background:#f5f8fd;margin:0 0 9px;border-radius:6px;word-break:keep-all}
 body.beagu-page-report .approved-summary .d50 .d50-end{padding-top:12px;border-top:1px solid #e0e7f1;font-size:12px}
+/* v2.02.45b(석담님 2027-01-01 23:39 지시): 참고정보 2열 고정 — 「행정동 공시가격」 바로 아래 줄에 「전보 급지」·「승진 가산점 참고」 */
+html body.beagu-page-report #mainContent #reportSchoolBasics #reportReferenceFacts .report-reference-grid{grid-template-columns:repeat(2,minmax(0,1fr))!important}
+html body.beagu-page-report #mainContent #reportSchoolBasics #reportReferenceFacts .report-reference-item:last-child{grid-column:auto!important}
 </style>
 <link rel="stylesheet" href="styles/beagu-first-visit-tour-v1.css?v=20270101-tour2"></head>
 <body class="beagu-ui-page beagu-page-report">
@@ -539,7 +542,9 @@ body.beagu-page-report .approved-summary .d50 .d50-end{padding-top:12px;border-t
         <section id="reportReferenceFacts" class="approved-summary report-reference-facts" aria-live="polite" aria-label="학교 참고정보" hidden></section>
       </div>
       </div><!-- /beagu-report-desktop-overview -->
-    <div class="hero-foot"><span class="bi-mbti-detail-footer"></span><a class="report-mbti-badge" id="reportMbtiBadge" hidden></a><div class="beagu-report-game-row" id="reportGameRow" hidden><span class="beagu-report-game-label"><span class="beagu-report-game-trophy" aria-hidden="true">🏆</span><span class="beagu-report-game-label-text">게임포인트</span></span><span class="beagu-report-game-value-play"><strong id="reportGamePoints" class="beagu-medal-detail-points" aria-live="polite">—</strong><a id="reportExperienceLink" href="teacher-volleyball.html" class="court-experience-link" hidden>트로피 받기</a></span></div></div></section>
+    <div class="hero-foot"><span class="bi-mbti-detail-footer"></span><a class="report-mbti-badge" id="reportMbtiBadge" hidden></a><div class="beagu-report-game-row" id="reportGameRow" hidden><span class="beagu-report-game-label"><span class="beagu-report-game-trophy" aria-hidden="true">🏆</span><span class="beagu-report-game-label-text">게임포인트</span></span><span class="beagu-report-game-value-play"><strong id="reportGamePoints" class="beagu-medal-detail-points" aria-live="polite">—</strong><a id="reportExperienceLink" href="teacher-volleyball.html" class="court-experience-link" hidden>트로피 받기</a></span></div></div>
+      <p id="reportCommonNotice" class="beagu-card-common-notice" data-beagu-card-common-notice="1" style="display:block;grid-column:1/-1;min-width:0;margin:12px 0 0;padding-top:10px;border-top:1px solid #edf1f7;font-size:11.5px;line-height:1.55;font-weight:400;color:#64748b;text-align:left;letter-spacing:-.01em;word-break:keep-all;overflow-wrap:anywhere">내용이 잘못되었을 수도 있으니 정확한 내용은 해당 교육청에서 확인하세요.</p>
+    </section>
     <nav class="beagu-detail-jumps" id="reportDetailJumps" style="display:none!important" data-detail-rail="navigation" aria-label="학교 상세정보 바로가기"><a href="#reportSchoolBasics">기본정보</a><a href="#reportHistory" data-locked="true" aria-label="역대자료 · Lv.1 잠금">🔒 역대자료</a><a href="#schoolAiTools" data-locked="true">🔒 AI 상담</a></nav>
     </div>
     <div id="reportAuthFeedback" class="tier-code-panel" hidden>
@@ -706,9 +711,9 @@ body.beagu-page-report .approved-summary .d50 .d50-end{padding-top:12px;border-t
 <script src="js/beagu-first-participation-v1.js?v=20261215-season-r1"></script>
 <script src="js/beagu-region-honor-v1.js?v=20261228-v202233d"></script>
 <script src="js/beagu-school-subscription-v1.js?v=20261227-v202228m"></script>
-<script src="js/school-search-card-v1.js?v=20270101-tiers1"></script>
-<script src="js/promotion-designation-extended-v1.js?v=20270101-tiers1"></script>
-<script src="js/transfer-tier-v1.js?v=20270101-tiers1"></script>
+<script src="js/school-search-card-v1.js?v=20270101-tiers2"></script>
+<script src="js/promotion-designation-extended-v1.js?v=20270101-tiers2"></script>
+<script src="js/transfer-tier-v1.js?v=20270101-tiers2"></script>
 <script src="js/school-view-counts-v1.js?v=20261220-owner1"></script>
 <script src="js/percentile-chart.js?v=20261031-independent5b"></script>
 <script src="js/beagu-school-stars-v1.js?v=20261231-v202243stars1"></script>
@@ -2886,35 +2891,53 @@ body.beagu-page-report .approved-summary .d50 .d50-end{padding-top:12px;border-t
     const host=$('reportReferenceFacts');if(!host)return;
     host.replaceChildren();host.hidden=false;
     const grid=document.createElement('div');grid.className='report-reference-grid';
-    const fieldOrder=['0904 참여율','행정동 공시가격','승진 가산점 참고','전보 급지'];
+    const fieldOrder=['0904 참여율','행정동 공시가격','전보 급지','승진 가산점 참고'];
     for(const item of [...rows].sort((a,b)=>fieldOrder.indexOf(a.label)-fieldOrder.indexOf(b.label))){
       const row=document.createElement('div');row.className='report-reference-item';
       const name=document.createElement('span');name.className='report-reference-label';name.textContent=item.label;
-      const value=document.createElement('strong');value.className='report-reference-value';value.textContent=item.value;
-      row.append(name,value);
+      // v2.02.45b(석담님 2027-01-01 23:39 지시): 「전보 급지」 값 상자는 <button> — 누르면 급지 정보 팝오버가 열린다.
+      if(item.trigger){
+        const button=document.createElement('button');button.type='button';
+        button.className='report-reference-value beagu-transfer-tier-trigger';
+        button.dataset.beaguTransferTierBadge=String(item.trigger.badge||'');
+        button.dataset.beaguTransferTierSchool=String(item.trigger.schoolId||'');
+        button.setAttribute('aria-haspopup','dialog');button.setAttribute('aria-expanded','false');
+        button.setAttribute('aria-label',item.value+' · 전보 급지 정보 보기');
+        button.textContent=item.value;if(item.title)button.title=item.title;
+        row.append(name,button);
+      }else{
+        const value=document.createElement('strong');value.className='report-reference-value';value.textContent=item.value;
+        if(item.title)value.title=item.title;
+        row.append(name,value);
+      }
       if(item.note){const note=document.createElement('small');note.className='report-reference-caption';note.textContent=item.note;row.append(note);}
       if(item.link&&/^https?:\/\//.test(String(item.link.href||''))){const a=document.createElement('a');a.className='report-reference-link';a.href=item.link.href;a.target='_blank';a.rel='noopener noreferrer';a.textContent=item.link.label||'규정 보기 →';a.title=item.link.title||'';a.style.cssText='display:inline-block;margin-top:2px;font-size:11px;font-weight:650;color:#0e6b52;text-decoration:underline';row.append(a);}
+      // v2.02.45b(추가 예방): 공식 원문 확정 전(status≠verified_official) 링크는 활성 「공식 원문」이 아니라 일반 참고 링크로 구분한다.
+      if(item.reference&&/^https?:\/\//.test(String(item.reference.href||''))){const a=document.createElement('a');a.className='report-reference-link report-reference-link-reference';a.href=item.reference.href;a.target='_blank';a.rel='noopener noreferrer';a.textContent='참고 링크 →';a.title=(item.reference.title?item.reference.title+' · ':'')+(item.reference.statusLabel||'공식 원문 확정 전 참고 자료');a.setAttribute('aria-label','승진 규정 참고 링크 (공식 원문 확정 전 · 새 탭)');a.style.cssText='display:inline-block;margin-top:2px;font-size:11px;font-weight:600;color:#64748b;text-decoration:underline';row.append(a);}
       grid.append(row);
     }
     host.append(grid);
   }
-  // v2.02.45: 전보 급지(시·도교육청 공식 인사관리기준 별표) — Lv.1 이상만 표시. 승진가산점과 다른 제도라 항목을 따로 둔다.
+  // v2.02.45b: 「전보 규정 →」 인라인 링크는 삭제 — 규정 원문 링크는 급지 상자(버튼)를 눌러 여는 팝오버 안에만 둔다.
   function reportTransferReference(schoolId){
     const helper=window.BeaguTransferTier;
-    if(state.tier<1)return {value:'🔒 LV.1',note:'',link:null};
-    const region=String(state.school?.sido_standard||state.school?.sido||'');
-    const linkInfo=helper?.isLoaded?.()?helper.regLink?.(region,'transfer'):null;
-    const link=linkInfo?{href:linkInfo.href,label:linkInfo.label,title:linkInfo.title}:null;
-    if(!helper||!helper.isLoaded?.())return {value:'확인 중',note:'',link:null};
+    if(state.tier<1)return {value:'🔒 LV.1',note:''};
+    if(!helper||!helper.isLoaded?.())return {value:'확인 중',note:''};
     const rec=helper.get?.(schoolId),entry=rec&&Array.isArray(rec.entries)&&rec.entries.length?(helper.latestEntry?helper.latestEntry(rec):rec.entries[0]):null;
-    if(!entry)return {value:'확인된 자료 없음',note:'',link};
-    return {value:helper.labelFor?helper.labelFor(entry):('📍 '+entry.tier+'급지 · '+entry.school_year),note:String(entry.school_year||'')+'학년도 기준 · 2027 현행 값 아님 · 승진가산점과 별개',link,title:helper.titleFor?helper.titleFor(rec,entry):''};
+    if(!entry)return {value:'확인된 자료 없음',note:''};
+    return {value:helper.labelFor?helper.labelFor(entry):('📍 '+entry.tier+'급지 · '+entry.school_year),note:String(entry.school_year||'')+'학년도 기준 · 2027 현행 값 아님 · 승진가산점과 별개',title:helper.titleFor?helper.titleFor(rec,entry):'',trigger:{schoolId:String(schoolId||''),badge:String(entry.tier||'')+'|'+String(entry.school_year||'')}};
   }
-  function reportPromotionReferenceLink(){
-    if(state.tier<2)return null;
+  // v2.02.45b(추가 예방): regulations[sido].promotion 은 status==='verified_official'(강원·경남·경북·대구·부산)만 공식 원문 링크로 활성화.
+  // posted_unverified/cited_or_past/registry_reference 는 일반 참고/미확인 안내로 구분한다.
+  function reportPromotionReference(){
+    if(state.tier<2)return {link:null,note:'',reference:null};
     const region=String(state.school?.sido_standard||state.school?.sido||'');
-    const info=window.BeaguTransferTier?.isLoaded?.()?window.BeaguTransferTier.regLink?.(region,'promotion'):null;
-    return info?{href:info.href,label:info.label,title:info.title}:null;
+    const helper=window.BeaguTransferTier;
+    if(!helper?.isLoaded?.())return {link:null,note:'',reference:null};
+    const info=helper.regReference?.(region,'promotion');
+    if(!info)return {link:null,note:'',reference:null};
+    if(info.verified&&info.href){const l=helper.regLink?.(region,'promotion');return {link:l?{href:l.href,label:l.label,title:l.title}:null,note:'',reference:null};}
+    return {link:null,note:'승진 규정: '+info.statusLabel+' — 공식 원문 확정 전 참고 자료',reference:info.href?{href:info.href,title:info.title,statusLabel:info.statusLabel}:null};
   }
   function renderReportReferenceFacts(){
     const schoolId=String(state.school?.school_id||'');
@@ -2938,27 +2961,28 @@ body.beagu-page-report .approved-summary .d50 .d50-end{padding-top:12px;border-t
       // 전보 급지는 Lv.1 이상만 — 항목이 다르므로 별도 줄로 표시한다.
       const transfer=reportTransferReference(schoolId);
       const extBadges=state.tier>=2?(extHelper?.badges?.(schoolId)||[]):[];
-      const publicKey='public-promotion:'+schoolId+':'+state.tier+':'+extBadges.join(',')+':'+transfer.value+':'+(transfer.link?transfer.link.href:'');
+      const publicKey='public-promotion:'+schoolId+':'+state.tier+':'+extBadges.join(',')+':'+transfer.value+':'+(transfer.trigger?transfer.trigger.badge:'');
       if(reportReferenceContext!==publicKey){
         clearReportReferenceFacts();
         reportReferenceContext=publicKey;
         const card=window.BeaguSchoolSearchCard;
         let promoValue='🔒 LV.2';
+        const promoRef=reportPromotionReference();
         if(state.tier>=2){
           const basePromo=typeof card?.promotionLabel2026==='function'?(card.promotionLabel2026(schoolId)||'해당 없음'):'해당 없음';
           promoValue=extBadges.length?(basePromo==='해당 없음'?extBadges.join(' · '):basePromo+' · '+extBadges.join(' · ')):basePromo;
         }
         showReportReferenceFacts([
-          {label:'전보 급지',value:transfer.value,note:transfer.note,link:transfer.link,title:transfer.title},
+          {label:'전보 급지',value:transfer.value,note:transfer.note,title:transfer.title,trigger:transfer.trigger},
           {label:labels[0],value:'🔒 LV.2',note:''},
-          {label:labels[1],value:promoValue,note:state.tier>=2?'개인별 인정 여부는 교육청 확인 필요':'',link:reportPromotionReferenceLink()},
+          {label:labels[1],value:promoValue,note:promoRef.note,link:promoRef.link,reference:promoRef.reference},
           {label:labels[2],value:'🔒 LV.2',note:''}
         ],state.tier);
       }
       return;
     }
     const transfer=reportTransferReference(schoolId);
-    const context=JSON.stringify([schoolId,state.reportSerial,state.tier,state.authToken,(window.BeaguPromotionExtended?.badges?.(schoolId)||[]).join(','),transfer.value,transfer.link?transfer.link.href:'']);
+    const context=JSON.stringify([schoolId,state.reportSerial,state.tier,state.authToken,(window.BeaguPromotionExtended?.badges?.(schoolId)||[]).join(','),transfer.value,transfer.trigger?transfer.trigger.badge:'']);
     if(reportReferenceContext===context)return; // No extra protected request on unrelated renders.
     const epoch=++reportReferenceEpoch,token=state.authToken,serial=state.reportSerial;
     reportReferenceContext=context;
@@ -2989,10 +3013,11 @@ body.beagu-page-report .approved-summary .d50 .d50-end{padding-top:12px;border-t
         const participationValid=participationOk&&typeof participationValue==='number'&&Number.isFinite(participationValue)&&participationValue>=0&&participationValue<=100;
         const participationLabel=!participationOk?'조회 실패':participationValid?participationValue.toLocaleString('ko-KR',{maximumFractionDigits:2})+'%':hasParticipation?'자료 없음':'자료 미확인';
         const transferNow=reportTransferReference(schoolId);
+        const promoRef2=reportPromotionReference();
         showReportReferenceFacts([
-          {label:'전보 급지',value:transferNow.value,note:transferNow.note,link:transferNow.link,title:transferNow.title},
+          {label:'전보 급지',value:transferNow.value,note:transferNow.note,title:transferNow.title,trigger:transferNow.trigger},
           {label:labels[0],value:housingLabel,note:'행정동 공동주택 평균 · 개별 주택 가격 아님'},
-          {label:labels[1],value:remoteLabel,note:'개인별 인정 여부는 교육청 확인 필요',link:reportPromotionReferenceLink()},
+          {label:labels[1],value:remoteLabel,note:promoRef2.note,link:promoRef2.link,reference:promoRef2.reference},
           {label:labels[2],value:participationLabel,note:'2023년 9월 4일 참여율 · 확인된 원자료 기준'}
         ],2);
         // Reuse the verified Lv.2 batch for a record-only school. This flag
@@ -3009,7 +3034,7 @@ body.beagu-page-report .approved-summary .d50 .d50-end{padding-top:12px;border-t
         if(error?.status===401||error?.status===403){lockReportAfterAuthFailure(error.status);return;}
         const transferNow=reportTransferReference(schoolId);
         showReportReferenceFacts([
-          {label:'전보 급지',value:transferNow.value,note:transferNow.note,link:transferNow.link,title:transferNow.title},
+          {label:'전보 급지',value:transferNow.value,note:transferNow.note,title:transferNow.title,trigger:transferNow.trigger},
           ...labels.map(name=>({label:name,value:'조회 실패',note:''}))
         ],2);
       });

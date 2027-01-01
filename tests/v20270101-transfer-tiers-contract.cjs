@@ -5,8 +5,10 @@
  *   ② Edge 공유 모듈 — transfer-tiers-v1.mjs 신규(Lv.1+) · promotion-extended [2,3] · remote-school-designations [2,3]
  *   ③ 클라이언트 transfer-tier-v1.js — 서버 게이트 transfer_tiers · 메모리 전용 · accessLevel>=1 가드
  *   ④ 3단계 열람 규칙 — 비회원/Lv.0 없음 · Lv.1 급지만 · Lv.2 이상 둘 다 (기본카드·상세·추천피드·교육지원청 피드)
- *   ⑤ 캐시 키 20270101-tiers1 · Edge 패치 초안·병합 스크립트·스키마 문서 존재
+ *   ⑤ 캐시 키 20270101-tiers2 · Edge 패치 초안·병합 스크립트·스키마 문서 존재
  *   ⑥ 명주초·유천초 공개 문구 0
+ *   ⑦ v2.02.45b 7가지 UI 수정 — 배치(공시가격 하단)·해당 없음 숨김·개인별 문구 삭제·전보 규정 인라인 링크 삭제·
+ *      급지 상자 버튼+팝오버·2026년 기준 라벨 삭제·최하단 공통 안내문
  * 브라우저 실측은 tests/v20270101-transfer-tiers-browser.cjs.
  */
 const assert = require('node:assert/strict');
@@ -18,7 +20,7 @@ const read = (p) => fs.readFileSync(path.join(root, p), 'utf8');
 let passed = 0;
 const check = (name, cond, extra) => { if (!cond) { console.error('FAIL ' + name + (extra === undefined ? '' : ' :: ' + JSON.stringify(extra).slice(0, 500))); assert.ok(cond, name); } passed += 1; };
 
-const KEY = '20270101-tiers1';
+const KEY = '20270101-tiers2';
 const TT = JSON.parse(read('data/transfer-tiers-v1.json'));
 const DIR = JSON.parse(read('data/public-compare-school-directory-v1.json')).rows;
 const dirById = new Map(DIR.map((r) => [r[0], r]));
@@ -82,10 +84,21 @@ function loadMjs(src, names) {
   check('client: 저장소·캐시 저장 없음(메모리 전용)', !/localStorage\.setItem|sessionStorage\.setItem|indexedDB/i.test(js) && js.includes("root.localStorage.getItem(LEVEL_KEY)") && !js.includes('sessionStorage'));
   check('client: 로그아웃·등급 하락·pagehide·저장소·숨김 때 초기화', ['beagu:level-state-change', 'beagu:participation-logged-out', 'beagu:challenge-access-revoked'].every((e) => js.includes("'" + e + "'")) && js.includes("root.addEventListener('pagehide',clear)") && js.includes("root.addEventListener('storage'") && js.includes("visibilitychange"));
   check('client: accessLevel>=1 카드만 장식 · Lv.0 가드', js.includes('if(level<1||!id)return false;') && js.includes("card.dataset?.accessLevel") && js.includes("card.dataset?.schoolId"));
-  check('client: 별도 「전보 급지」 행 · 칩 📍 급지 · 연도 · 규정 링크는 실제 http(s) url 일 때만', js.includes("label.textContent='전보 급지'") && js.includes("'📍 '+String(entry.tier||'')+'급지 · '+String(entry.school_year||'')") && js.includes('function validUrl(u){return typeof u===\'string\'&&/^https?:\\/\\/\\S+$/.test(u);}') && js.includes("if(!reg||!validUrl(reg.url))return null;"));
+  check('client: 별도 「전보 급지」 행 · 칩 📍 급지 · 연도 · 규정 링크는 실제 http(s) url 일 때만', js.includes("label.textContent='전보 급지'") && js.includes("'📍 '+tierTextFor(entry)+' · '+String(entry.school_year||'')") && js.includes('function validUrl(u){return typeof u===\'string\'&&/^https?:\\/\\/\\S+$/.test(u);}') && js.includes('function regHref(reg)') && js.includes("if(!reg||!href||!regVerified(reg))return null;"));
   check('client: 툴팁에 학년도 기준·2027 현행 값 아님·별개 제도', js.includes("'학년도 기준이며 2027학년도 현행 값이 아님'") && js.includes("'도서·벽지·승진가산점과 별개의 전보 제도'"));
   check('client: 승진가산점 행(promotion)에는 섞지 않음 — 별도 행을 promotion 앞에 삽입', js.includes("promoRow.parentNode.insertBefore(row,promoRow)") && js.includes("beagu-transfer-tier-meta"));
   check('client: BeaguTransferTier 노출 · transfer-tiers 이벤트', js.includes('root.BeaguTransferTier=Object.freeze(') && js.includes("new CustomEvent('beagu:transfer-tiers'"));
+  // v2.02.45b 7가지 수정 — ① 배치 ④ 인라인 링크 삭제 ⑤ 급지 상자 버튼·팝오버
+  check('client ①: 전보 급지 행은 행정동 공시가격 바로 아래(order:6) — 승진 가산점(order:7) 앞', js.includes('.beagu-transfer-tier-meta{order:6!important}') && js.includes('promoRow.parentNode.insertBefore(row,promoRow)'));
+  check('client ④: 카드·피드에 「전보 규정 →」 인라인 링크 없음(규정 링크는 팝오버 안에만)', !js.includes('beagu-transfer-tier-regulation') && !js.includes("makeLink(doc,rec.region,'transfer'") && js.includes("'전보 규정 원문 보기 →'"));
+  check('client ⑤: 급지 상자는 <button> — data-beagu-transfer-tier-badge·school·aria-haspopup=dialog', js.includes("const b=doc.createElement('button');b.type='button';") && js.includes('b.dataset.beaguTransferTierBadge=') && js.includes('b.dataset.beaguTransferTierSchool=') && js.includes("b.setAttribute('aria-haspopup','dialog')"));
+  check('client ⑤: 팝오버 내용 — 시도·기준학년도·등급명·2027 현행 값 아님·별개 제도·근거·규정 title·max_years_by_tier·URL', ['[\'시도\',region', '[\'기준학년도\'', '[\'급지\'', '2027학년도 현행 값이 아닙니다.', '도서·벽지·승진가산점과 별개의 전보 제도입니다.', '근거: ', 'reg.max_years_by_tier', '급지별 최대 근무연한: ', 'validUrl(reg.url)?reg.url:(validUrl(reg.source_url)?reg.source_url:\'\')', "setAttribute('role','dialog')"].every((s) => js.includes(s)));
+  check('client ⑤: Esc·바깥 클릭·닫기 버튼으로 닫힘 · 권한 하락 시 닫고 제거', js.includes("e.key==='Escape'") && js.includes('if(e.target===backdrop)closePopover(true)') && js.includes("close.addEventListener('click'") && js.includes('function clear(){\n closePopover(false);') && js.includes("backdrop.dataset.beaguTransferTier='popover'"));
+  check('client ⑤: 급지 상자 클릭 위임(Lv.1+ 로드 상태에서만) · 같은 버튼 다시 누르면 닫힘', js.includes("addEventListener('click',onTriggerClick,true)") && js.includes('if(!isLoaded())return;') && js.includes('if(popover&&popover.anchor===a){closePopover(true);return;}'));
+  // v2.02.45b(추가 예방): tier_text · scope_label 다중 entry · 규정 status 필터
+  check('client(추가 예방 1): tier_text 우선 · 없을 때만 tier+급지 폴백', js.includes('function tierTextFor(entry)') && js.includes("const raw=typeof entry.tier_text==='string'?entry.tier_text.trim():'';") && js.includes("return tier?tier+'급지':'';") && js.includes("entry?'📍 '+tierTextFor(entry)+' · '"));
+  check('client(추가 예방 1): latestEntries — 최신 학년도 전체 entry · local 우선 대표 · province 폴백', js.includes('function latestEntries(rec)') && js.includes("function latestEntry(rec){const list=latestEntries(rec);return list.find(e=>e&&e.scope==='local')||list[0]||null;}") && js.includes("same.sort((a,b)=>(a.scope==='local'?0:1)-(b.scope==='local'?0:1))") && js.includes('function scopeName(rec,entry)') && js.includes('entry.scope_label') && js.includes('scope_legend') && js.includes('beagu-transfer-popover-scope'));
+  check('client(추가 예방 2): 규정 status — verified_official 만 공식 원문 링크 활성 · 비확정은 참고 링크/상태 안내', js.includes('function regVerified(reg)') && js.includes("if(s)return s==='verified_official';return true;") && js.includes('REG_STATUS_LABEL') && js.includes('posted_unverified') && js.includes('cited_or_past') && js.includes('registry_reference') && js.includes("verified?'전보 규정 원문 보기 →':'참고 링크(공식 원문 확정 전) →'") && js.includes('regReference'));
 
   const TOKEN = 'b'.repeat(64);
   const win = { document: { hidden: false, addEventListener() {}, querySelectorAll() { return []; } }, localStorage: { getItem(k) { return k === 'beagu-level-session-v1' ? TOKEN : ''; } }, addEventListener() {}, dispatchEvent() {} };
@@ -105,6 +118,47 @@ function loadMjs(src, names) {
   check('client VM: 없는 학교 → 빈 배지·get null', H.get('NOPE000') === null && H.badges('NOPE000').length === 0);
   H.clear();
   check('client VM: clear() → 미로딩', H.isLoaded() === false && H.count === 0);
+  // v2.02.45b(추가 예방): 대량 후보 데이터 모양(tier_text·scope_label·status) VM 실측
+  const CAND = {
+    schools: {
+      CAND001: { name: '춘천초', region: '강원', office: '춘천교육지원청', entries: [
+        { tier: '일반지', tier_text: '일반지', school_year: 2027, scope: 'province', scope_label: '도교육청 관외전보 근무지경력점 급지', source_title: '강원 규정', source_section: '별표2', source_region: '강원' },
+        { tier: '1지구', tier_text: '1지구', school_year: 2027, scope: 'local', scope_label: '춘천교육지원청 관내전보 학교 인사지구', source_title: '춘천 지침', source_section: '별표1', source_region: '강원' },
+        { tier: '예전', tier_text: '예전급지', school_year: 2025, scope: 'local', scope_label: '옛 기준', source_title: '옛 규정', source_region: '강원' }
+      ] },
+      CAND002: { name: '인천초', region: '인천', office: '북부교육지원청', entries: [
+        { tier: 'Ⅰ구역', tier_text: 'Ⅰ구역', school_year: 2027, scope: 'province', scope_label: '시도 인사구역(관내 학교급지 아님)', source_region: '인천' }
+      ] },
+      CAND003: { name: '광주초', region: '광주', office: '서부교육지원청', entries: [
+        { tier: '동-1', tier_text: '동-1 학교군', school_year: 2027, scope: 'school_group', scope_label: '전보 희망학교 선택용 학교군(급지 아님)', source_region: '광주' }
+      ] },
+      CAND004: { name: '가평초', region: '경기', office: '가평교육지원청', entries: [
+        { tier: '나', school_year: 2027, scope: 'local', scope_label: '관내 급지', source_region: '경기' }
+      ] }
+    },
+    regulations: {
+      강원: { transfer: { status: 'verified_official', title: '강원 전보 규정', url: 'https://example.go.kr/gw-transfer.pdf', source_url: 'https://example.go.kr/gw-transfer.pdf' }, promotion: { status: 'verified_official', title: '강원 승진 규정 원문(공식)', url: 'https://example.go.kr/gw-promo.pdf' } },
+      경기: { transfer: { status: 'verified_official', title: '경기 전보', url: 'https://example.go.kr/gg-transfer.pdf' }, promotion: { status: 'cited_or_past', url: 'https://example.go.kr/gg-old.pdf' } },
+      인천: { promotion: { status: 'posted_unverified', url: 'https://example.go.kr/ic-post' } },
+      광주: { promotion: { status: 'registry_reference', title: '2025.8.25 개정 가산점 평정기준', url: 'https://example.go.kr/gj-registry' } },
+      충북: { transfer: { status: 'candidate_unverified', title: '충북 후보', url: 'https://example.go.kr/cb-candidate.pdf' } }
+    },
+    scope_legend: { province: '관외(시·도 단위) 전보용', local: '관내(교육지원청별) 전보용', school_group: '학교군(광주)' },
+    count: 4, years: [2025, 2027]
+  };
+  const win2 = { document: { hidden: false, addEventListener() {}, querySelectorAll() { return []; } }, localStorage: { getItem(k) { return k === 'beagu-level-session-v1' ? TOKEN : ''; } }, addEventListener() {}, dispatchEvent() {} };
+  const sandbox2 = { window: win2, document: win2.document, CustomEvent: function CustomEvent(n, i) { this.name = n; this.detail = i && i.detail; }, fetch: async (url, opts) => ({ ok: true, json: async () => CAND }), console };
+  vm.runInNewContext(js, sandbox2);
+  const H2 = win2.BeaguTransferTier;
+  await H2.load(TOKEN);
+  const rec1 = H2.get('CAND001');
+  check('VM(추가 예방 1): 최신 학년도 2 entry(관외 먼저·관내 나중) → 대표는 local, labelFor 는 tier_text 그대로', H2.latestEntries(rec1).length === 2 && H2.latestEntry(rec1).scope === 'local' && H2.labelFor(H2.latestEntry(rec1)) === '📍 1지구 · 2027' && H2.badges('CAND001')[0] === '📍 1지구 · 2027', { entry: H2.latestEntry(rec1), badge: H2.badges('CAND001') });
+  check('VM(추가 예방 1): scope_label 모두 local·province · 2025 옛 entry 는 제외', H2.latestEntries(rec1).length === 2 && H2.latestEntries(rec1)[0].scope_label === '춘천교육지원청 관내전보 학교 인사지구' && H2.latestEntries(rec1)[1].scope_label === '도교육청 관외전보 근무지경력점 급지' && H2.latestEntries(rec1).every(e => e.school_year === 2027), H2.latestEntries(rec1).map(e => [e.school_year, e.scope, e.scope_label]));
+  check('VM(추가 예방 1): Ⅰ구역·동-1 학교군·tier_text 없는 경우 — 급지급지/구역급지 없음', H2.labelFor(H2.latestEntry(H2.get('CAND002'))) === '📍 Ⅰ구역 · 2027' && H2.labelFor(H2.latestEntry(H2.get('CAND003'))) === '📍 동-1 학교군 · 2027' && H2.labelFor(H2.latestEntry(H2.get('CAND004'))) === '📍 나급지 · 2027', [H2.badges('CAND002'), H2.badges('CAND003'), H2.badges('CAND004')]);
+  check('VM(추가 예방 1): titleFor — tier_text·scope_label 포함', /2027학년도 강원 초등교사 전보 급지 — 1지구/.test(H2.titleFor(rec1, H2.latestEntry(rec1))) && /춘천교육지원청 관내전보 학교 인사지구/.test(H2.titleFor(rec1, H2.latestEntry(rec1))));
+  check('VM(추가 예방 2): promotion verified_official 만 활성 링크 · 나머지 status 는 null + 참고 상태 라벨', H2.regLink('강원', 'promotion')?.label === '승진 규정 →' && H2.regLink('강원', 'promotion')?.verified === true && H2.regLink('경기', 'promotion') === null && H2.regLink('인천', 'promotion') === null && H2.regLink('광주', 'promotion') === null && H2.regReference('경기', 'promotion')?.verified === false && H2.regReference('경기', 'promotion')?.statusLabel === '타 문서 인용 · 과거 자료' && H2.regReference('인천', 'promotion')?.statusLabel === '게시 확인 · 본문 미확인' && H2.regReference('광주', 'promotion')?.statusLabel === '규정 목록 참고 링크');
+  check('VM(추가 예방 2): transfer verified_official 활성 · candidate_unverified 는 참고(미확인)로 구분', H2.regLink('강원', 'transfer')?.label === '전보 규정 →' && H2.regLink('충북', 'transfer') === null && H2.regReference('충북', 'transfer')?.verified === false && H2.regReference('충북', 'transfer')?.statusLabel === '후보 자료 · 원문 미확인');
+  H2.clear();
 })();
 
 // ── 4. 3단계 열람 규칙 (정적) ────────────────────────────────────────────────────
@@ -114,9 +168,15 @@ function loadMjs(src, names) {
   check('기본카드: 승진 가산점 정렬·주요값은 Lv.2 미만에서 반환', card.includes("if(level<2&&key==='promotion_designation')return;"));
   check('기본카드: createCard 가 승진 확장·전보 급지 장식 호출', card.includes('window.BeaguPromotionExtended?.decorateCard?.(card)') && card.includes('window.BeaguTransferTier?.decorateCard?.(card)'));
   check('기본카드: 승진 지정 지정태그는 level<2 블록 밖(level>=2 분기 안)에서만', card.indexOf("if(level<2){") < card.indexOf('const designation=promotionDesignation2026(school?.school_id)'));
+  // v2.02.45b 7가지 수정 — ②해당 없음 ③문구 삭제 ⑥2026년 기준 ⑦최하단 안내문
+  check('기본카드 ③: 「개인별 가산점 인정 기준은 교육청에 확인하세요.」 문구 삭제', !card.includes('개인별 가산점 인정 기준은 교육청에 확인하세요.') && !card.includes("el('small','glory-context-note'"));
+  check('기본카드 ⑥: 학생 수 정렬 라벨에 기준연도(2026년 기준) 없음 · 2026년 기준 문자열 0', !card.includes("student_reference_year+'년 기준") && !card.includes('2026년 기준') && card.includes("label='학생 수';value=numeric(school.student_count,'')"));
+  check('기본카드 ⑦: 가장 하단 공통 안내문 — survey-limit 뒤에 append', card.includes("const COMMON_NOTICE_TEXT='내용이 잘못되었을 수도 있으니 정확한 내용은 해당 교육청에서 확인하세요.'") && card.includes("el('p','beagu-card-common-notice',COMMON_NOTICE_TEXT)") && card.indexOf("el('p','beagu-survey-limit'") < card.indexOf("card.append(commonNotice)"));
 
   const ext = read('js/promotion-designation-extended-v1.js');
   check('승진 확장 클라이언트: accessLevel>=2 만 · Lv.2 이상 주석', ext.includes('if(level<2||!id)return false;') && /Lv\.2 이상 회원 전용/.test(ext) && !ext.includes('if(level<1||!id)return false;'));
+  // v2.02.45b ②: 확정 배지가 있으면 placeholder(「해당 없음」) 숨김
+  check('기본카드 ②: 승진 확장 배지가 있으면 placeholder 숨김(ext 모듈)', ext.includes('if(ph)ph.hidden=true;') && ext.includes("ph.textContent==='확인 중'") && ext.includes("ph.textContent='해당 없음'"));
 
   const rows = read('js/beagu-home-topic-rows-v1.js');
   check('주제 행: school-promotion-points 는 level>=2 만', rows.includes('if(level>=2&&promotionEntries.length){'));
@@ -135,11 +195,20 @@ function loadMjs(src, names) {
   check('검색(Lv.1): 승진 가산점 정렬 min 2 (그룹·전국·지역)', ls.includes('["promotion_designation","승진 가산점",2]') && ls.includes('promotion_designation:2') && !ls.includes('promotion_designation:0') && !ls.includes('promotion_designation:1'));
   check('검색(Lv.1): paintRemoteSchoolDesignation viewerTier!==2 차단', ls.includes("if(viewerTier!==2)return;") && ls.indexOf('if(viewerTier!==2)return;') < ls.indexOf("const local=window.BeaguSchoolSearchCard?.promotionDesignation2026"));
   check('검색(Lv.1): loadPromotionExtended viewerTier<2 차단 · loadTransferTiers viewerTier<1 차단', ls.includes('if(!helper||viewerTier<2||!session)return;') && ls.includes('function loadTransferTiers()') && ls.includes('if(!helper||viewerTier<1||!session)return;') && ls.includes("window.addEventListener('beagu:transfer-tiers',()=>window.BeaguTransferTier?.decorateCards?.(document));"));
+  // v2.02.45b ②해당 없음 숨김 ⑥2026년 기준 라벨 삭제 ③개인별 문구 삭제
+  check('검색(Lv.1) ②: 확정 배지(🔬/🎓)가 있으면 「해당 없음」 숨김 — 없을 때만 표시', ls.includes("const hasExtended=!!(tags&&tags.querySelector('[data-beagu-promotion-extended]'));") && ls.includes("if(value||hasExtended){placeholder.hidden=true;placeholder.textContent='';}") && ls.includes("else{placeholder.hidden=false;placeholder.textContent=failed&&!local?'조회 실패':'해당 없음';}"));
+  check('검색(Lv.1) ⑥: 2026년 기준 라벨 삭제(2026 값은 제거, 이전 연도만 year+년 기준)', ls.includes("if(year===2026){if(source&&typeof source.remove==='function')source.remove();}") && !ls.includes("'2026년 기준'") && ls.includes("known?year+'년 기준':'기준연도 미확인'") && ls.includes('if(item.dataset)item.dataset.factYear=') && !ls.includes('개인별 인정 기준은 교육청에 확인하세요.'));
 
   const report = read('school-report.html');
   check('상세: 「전보 급지」 항목 (Lv.1+) · 승진 가산점 참고는 Lv.2 만', report.includes("label:'전보 급지'") && report.includes("if(state.tier<1)return {value:'🔒 LV.1'") && report.includes("let promoValue='🔒 LV.2';") && report.includes('if(state.tier>=2){'));
   check('상세: 승진 확장 적재 tier>=2 · 전보 적재 tier>=1 · 이벤트', report.includes('if(state.tier>=2&&state.authToken&&extHelper&&!extHelper.isLoaded?.()){') && report.includes('if(state.tier>=1&&state.authToken&&ttHelper&&!ttHelper.isLoaded?.()){') && report.includes("window.addEventListener('beagu:transfer-tiers',()=>{if(state.school&&state.tier>=1)renderReportReferenceFacts();});") && report.includes("window.addEventListener('beagu:promotion-extended',()=>{if(state.school&&state.tier>=2)renderReportReferenceFacts();});"));
-  check('상세: 규정 링크는 reportPromotionReferenceLink(tier>=2)·transfer link 실제 url 일 때만', report.includes('function reportPromotionReferenceLink(){') && report.includes("if(state.tier<2)return null;") && report.includes("if(item.link&&/^https?:\\/\\//.test(String(item.link.href||'')))"));
+  check('상세: 규정 링크는 reportPromotionReference(tier>=2) · verified_official 만 공식 링크 · 비확정은 참고 안내', report.includes('function reportPromotionReference(){') && report.includes("if(state.tier<2)return {link:null,note:'',reference:null};") && report.includes("helper.regReference?.(region,'promotion')") && report.includes('if(info.verified&&info.href)') && report.includes('reference:info.href?{href:info.href,title:info.title,statusLabel:info.statusLabel}:null') && report.includes("a.className='report-reference-link report-reference-link-reference'") && report.includes('공식 원문 확정 전 참고 자료'));
+  // v2.02.45b 7가지 수정(상세조회)
+  check('상세 ①: 참고정보 순서 — 0904 참여율→행정동 공시가격→전보 급지→승진 가산점 참고 · 2열 고정', report.includes("const fieldOrder=['0904 참여율','행정동 공시가격','전보 급지','승진 가산점 참고'];") && report.includes('#reportReferenceFacts .report-reference-grid{grid-template-columns:repeat(2,minmax(0,1fr))!important}') && report.includes('#reportReferenceFacts .report-reference-item:last-child{grid-column:auto!important}'));
+  check('상세 ③④: 개인별 인정 여부 문구 삭제 · 인라인 「전보 규정 →」 링크 삭제', !report.includes('개인별 인정 여부는 교육청 확인 필요') && !report.includes('transfer.link') && !report.includes("regLink?.(region,'transfer')"));
+  check('상세 ⑤: 전보 급지 값은 <button>(report-reference-value beagu-transfer-tier-trigger) + trigger 데이터', report.includes("button.className='report-reference-value beagu-transfer-tier-trigger'") && report.includes('button.dataset.beaguTransferTierBadge=String(item.trigger.badge') && report.includes('button.dataset.beaguTransferTierSchool=String(item.trigger.schoolId') && report.includes("button.setAttribute('aria-haspopup','dialog')") && report.includes("trigger:{schoolId:String(schoolId||''),badge:"));
+  check('상세 ⑥: 2026년 기준 라벨 없음', !report.includes('2026년 기준'));
+  check('상세 ⑦: #reportSchoolBasics 최하단(hero-foot 뒤) 공통 안내문', report.includes('id="reportCommonNotice"') && report.includes('내용이 잘못되었을 수도 있으니 정확한 내용은 해당 교육청에서 확인하세요.') && report.indexOf('class="hero-foot"') > 0 && report.indexOf('id="reportCommonNotice"') > report.indexOf('class="hero-foot"'));
 
   const rp = read('js/region-personal-feed-v1.js');
   check('지역(교육지원청) 피드: 승진 가산점 정렬 Lv.2 (전국·지역 범위)', rp.includes("['promotion_designation','승진 가산점',2,'',1]") && !rp.includes("['promotion_designation','승진 가산점',0,'',1]") && !rp.includes("['promotion_designation','승진 가산점',1,'',1]"));
@@ -165,7 +234,7 @@ function loadMjs(src, names) {
     const h = read(file);
     check('캐시 키 ' + KEY + ' — ' + file + ' (' + tags.length + ')', tags.every((t) => h.includes(t) && h.split(t).length === 2), tags.filter((t) => !h.includes(t)));
   }
-  const olds = ['js/school-search-card-v1.js?v=20261230-v202238p', 'js/promotion-designation-extended-v1.js?v=20261230-v202238p', 'js/personal-discovery-ui-v1.js?v=20261230-v202238p', 'js/beagu-home-topic-rows-v1.js?v=20261230-v202238p', 'js/level-search.js?v=20270101-rename38', 'js/region-personal-feed-v1.js?v=0f740b320c84'];
+  const olds = ['js/school-search-card-v1.js?v=20261230-v202238p', 'js/promotion-designation-extended-v1.js?v=20261230-v202238p', 'js/personal-discovery-ui-v1.js?v=20261230-v202238p', 'js/beagu-home-topic-rows-v1.js?v=20261230-v202238p', 'js/level-search.js?v=20270101-rename38', 'js/region-personal-feed-v1.js?v=0f740b320c84', 'js/school-search-card-v1.js?v=20270101-tiers1', 'js/promotion-designation-extended-v1.js?v=20270101-tiers1', 'js/personal-discovery-ui-v1.js?v=20270101-tiers1', 'js/beagu-home-topic-rows-v1.js?v=20270101-tiers1', 'js/level-search.js?v=20270101-tiers1', 'js/region-personal-feed-v1.js?v=20270101-tiers1', 'js/transfer-tier-v1.js?v=20270101-tiers1'];
   const htmlFiles = fs.readdirSync(root).filter((f) => f.endsWith('.html'));
   check('옛 캐시 키 잔존 0', !htmlFiles.some((f) => olds.some((o) => read(f).includes(o))), htmlFiles.filter((f) => olds.some((o) => read(f).includes(o))));
 

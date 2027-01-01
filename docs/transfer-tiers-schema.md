@@ -133,12 +133,13 @@ python3 scripts/merge-transfer-tiers.py --rows new_rows.json --regulations regs.
 
 | 자리 | 파일 | 표시 |
 |---|---|---|
-| 기본카드 | `js/school-search-card-v1.js` → `BeaguTransferTier.decorateCard` | `.glory-context` 안에 **「전보 급지」** 행(칩 `📍 가급지 · 2025`, `전보 규정 →` 링크는 url 있을 때만) |
-| 압축 피드 카드 | `js/beagu-home-feed-card-v1.js` + `BeaguTransferTier.decorateCard` | 소속 줄에 `📍 가급지 · 2025` 칩 |
+| 기본카드 | `js/school-search-card-v1.js` → `BeaguTransferTier.decorateCard` | `.glory-context` 안에 **「전보 급지」** 행(버튼 칩 `📍 가급지 · 2025`) — 「행정동 공시가격」 바로 아래(하단)에 「승진 가산점」과 나란히(`order:6`). 인라인 「전보 규정 →」 링크 없음 |
+| 압축 피드 카드 | `js/beagu-home-feed-card-v1.js` + `BeaguTransferTier.decorateCard` | 소속 줄에 `📍 가급지 · 2025` 버튼 칩 |
 | 추천·주제 행 | `js/beagu-home-topic-rows-v1.js` | `school-transfer-tier` 「전보급지별 학교」 + `school-transfer-tier-<급지>` 행 (Lv.1+) |
 | 모바일 추천 목록 | `js/personal-discovery-ui-v1.js` (`mixTransferRows`) | Lv.1+ 일반 추천 목록에 조용히 섞음 |
-| 상세조회 | `school-report.html` (`#reportReferenceFacts`) | **「전보 급지」** 항목 + 규정 링크(Lv.1+) |
+| 상세조회 | `school-report.html` (`#reportReferenceFacts`) | **「전보 급지」** 항목(버튼 값) — 「행정동 공시가격」 아래 줄에 「승진 가산점 참고」와 나란히(2열 고정). 인라인 규정 링크 없음 |
 | 지역(교육지원청) 피드·상세 | `js/region-personal-feed-v1.js` (카드는 공용 `createCard`) | 기본카드와 동일하게 배지 표시(카드 생성 시 자동) |
+| 급지 정보 팝오버 | `js/transfer-tier-v1.js` (`openPopover`) | 급지 버튼 클릭/탭 → 시도·기준학년도·등급·`2027학년도 현행 값 아님`·도서·벽지/승진가산점과 별개 제도·근거·`regulations[sido].transfer` 의 `title`·`max_years_by_tier`·공식 URL 링크(실제 URL 있을 때만). Esc·바깥 클릭·닫기 버튼으로 닫힘, 로그아웃·권한 하락 시 닫고 DOM 제거 |
 
 승진가산점 표시는 같은 자리에서 모두 **Lv.2 이상만**으로 잠갔다(`school-promotion-*` 주제 행, `mixPromotion`, 기본카드 승진 가산점 행/태그, 상세조회 승진 가산점 참고, 승진 가산점 정렬).
 
@@ -147,3 +148,4 @@ python3 scripts/merge-transfer-tiers.py --rows new_rows.json --regulations regs.
 - 배지 툴팁: `2025학년도 부산 초등교사 전보 급지 — 가급지 · 2025학년도 유·초등교원 인사관리세부기준 제7조·별표3 · PDF 43쪽 · 2025학년도 기준이며 2027학년도 현행 값이 아님 · 도서·벽지·승진가산점과 별개의 전보 제도`
 - 주제 행 설명·상세 항목에도 `2025학년도 기준 · 2027 현행 값 아님` 을 넣는다.
 - 전보 급지는 학교의 좋고 나쁨이나 전보 선호를 뜻하지 않는다.
+- v2.02.45b: 🔬/🎓 확정 배지가 1개라도 있으면 승진 가산점 행의 도서·벽지용 「해당 없음」을 표시하지 않는다(배지도 법정 지정도 없는 학교만 「해당 없음」). 승진 가산점 아래 개인별 인정 문구는 삭제했고, 기본카드·상세카드 가장 하단에 「내용이 잘못되었을 수도 있으니 정확한 내용은 해당 교육청에서 확인하세요.」 공통 안내문을 작게 둔다.
