@@ -195,7 +195,11 @@ test("안내 문구 정정: 2026은 분야별 지수 8종만 개인 참여코드
   assert.match(INTERPRETATION_NOTICES.index_not_provided, /지역별 지수 비교나 순위는 만들지 않습니다/);
   assert.match(INTERPRETATION_NOTICES.index_not_provided, /순위·등급이 아니며 높을수록/);
   assert.match(INTERPRETATION_NOTICES.level_policy, /2026년 분야별 지수 8종은 개인 참여코드 Lv\.1 이상에서만/);
-  assert.equal(SERVICE_FAQ.length, 16);
+  // 필드 FAQ 추가(2026-12-23): 줄 세우기 우려·배구 안 하는 학교·소표본·자료 오류·지역 분석 안내
+  assert.ok(SERVICE_FAQ.length >= 16);
+  for (const id of ["not-a-ranking", "volleyball-name", "small-sample", "wrong-data", "region-analysis"]) {
+    assert.ok(SERVICE_FAQ.some((f) => f.id === id), id);
+  }
   const locked = SERVICE_FAQ.find((f) => f.id === "locked-data");
   assert.match(locked.answer, /2026년은 분야별 지수 8종/);
   assert.match(locked.answer, /2026년 문항별 결과는 아직 공개 전/);

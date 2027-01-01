@@ -72,7 +72,7 @@ test("interpretation에 level_policy 주제가 있고 고정 안내 문구가 �
   const ok = v({ intent: "interpretation", topic: "level_policy", questionKey: null });
   assert.equal(ok.ok, true);
   assert.equal(ok.plan.topic, "level_policy");
-  assert.match(INTERPRETATION_NOTICES.level_policy, /회원 등급과 참여코드 세션으로만 정해지며/);
+  assert.match(INTERPRETATION_NOTICES.level_policy, /회원 등급과 회원번호 세션으로만 정해지며/);
   assert.match(INTERPRETATION_NOTICES.level_policy, /Lv\.0은 시도 단위 공개 집계만/);
 });
 
@@ -93,6 +93,9 @@ test("서비스 FAQ는 데이터 요구를 가로채지 않는다: 참여율·�
   const qr = matchServiceFaq("조사 QR코드는 어떻게 쓰나요?");
   assert.equal(qr.ok, true);
   assert.equal(qr.item.id, "survey-qr");
+  const join = matchServiceFaq("조사참여하기");
+  assert.equal(join.ok, true);
+  assert.equal(join.item.id, "survey-join");
   const ratio = matchServiceFaq("2급 정교사 비율이 뭐야");
   assert.equal(ratio.ok, true);
   assert.equal(ratio.item.id, "junior-teacher-ratio");

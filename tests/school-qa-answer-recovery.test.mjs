@@ -196,13 +196,28 @@ test("다른 시도의 이름이 앞에 붙은 학교는 여전히 되묻는다"
   assert.equal(factCalls().length, 0);
 });
 
-test("제공자 장애를 빈 JSON과 구분하고 차감분을 돌려준다", async t => {
+test("제공자 장애여도 학교명+공식 수치가 분명한 질문은 규칙으로 복구하고, 아니면 장애로 닫고 환불한다", async t => {
   const mock = globalThis.fetch;
   t.mock.method(globalThis, "fetch", async (url, init) =>
     String(url).includes("generativelanguage.googleapis.com")
       ? Response.json({}, {status:503}) : mock(url,init));
-  const d = await ask("해강초 학생 수 알려줘");
+  // 「해강초 학생 수 알려줘」는 학교명과 공시 항목이 한 문장으로 분명해 AI 없이 답한다(2026-12-23).
+  const rescued = await ask("해강초 학생 수 알려줘");
+  assert.equal(rescued.status, "answered");
+  assert.equal(rescued.intent, "official_fact");
+  assert.equal(rescued.fact_key, "students");
+  assert.equal(rescued.value, 612);
+  assert.equal(getUsage().used, 0); // 해석 차감분은 돌려준다(규칙 경로)
+  assert.equal(factCalls().length, 1);
+  // 복구 규칙에 맞지 않는 질문은 그대로 제공자 장애로 닫고 차감분을 돌려준다.
+  resetEdgeHarness();
+  const d = await ask("해강초 배구지수 순위는?");
   assert.equal(d.status, "provider_unavailable");
   assert.equal(getUsage().used, 0);
-  assert.equal(factCalls().length, 0);
+  // 150회차 #1559 — 원인·복구 시간·한도 차감·저장 여부를 단정하지 않는 실패 문구, 재시도 칩 1개, 한도 안내로 바꾸지 않음.
+  assert.equal(d.message, "지금 AI 답변을 불러오지 못했어요. 잠시 후 다시 시도해 주세요. 확인하지 못한 내용을 대신 지어내지는 않을게요.");
+  assert.equal(/질문 횟수는 줄지|한도|공급자|점검|초$/.test(d.message), false);
+  assert.equal(Array.isArray(d.follow_ups) && d.follow_ups.length, 1);
+  assert.equal(d.follow_ups[0].label, "같은 질문 다시 보내기");
+  assert.equal(d.follow_ups[0].question, "해강초 배구지수 순위는?");
 });

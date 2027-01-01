@@ -77,7 +77,7 @@ globalThis.fetch = async (input, opts = {}) => {
 
 // Expose the existing context loader for a direct assertion. Neither source file is modified.
 const source = readFileSync(join(dir, 'index.ts'), 'utf8');
-const js = stripTypeScriptTypes(source).replace(/(["'])\.\/core\.mjs\1/, JSON.stringify(pathToFileURL(join(dir, 'core.mjs')).href));
+const js = stripTypeScriptTypes(source).replace(/(["'])\.\/(core\.mjs|promotion-designation-extended-v1\.mjs|promotion-designation-base-2026-v1\.mjs)\1/g, (_m, _q, name) => JSON.stringify(pathToFileURL(join(dir, name)).href));
 const { loadThreadContext } = await import('data:text/javascript;base64,' +
   Buffer.from(js + '\nexport { loadThreadContext };').toString('base64'));
 assert.equal(typeof handler, 'function');
