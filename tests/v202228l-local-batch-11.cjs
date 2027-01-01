@@ -72,7 +72,7 @@ check('self-survey module (type=module) updated to participate.html wording', re
     !s.includes('beagu-self-survey-v1.js') && !s.includes('beagu-school-survey-prefill-v1.js') && !s.includes('beagu-referral-form-v1.js') && !s.includes('beagu-levelup-celebration-v1.js'));
   check('survey.html keeps statistics content (dashboard · region map · deadline · history · research · protection)',
     s.includes('id="tc-dashboard"') && s.includes('id="tc-region-map-data"') && s.includes('id="tc-region-map-title"') &&
-    s.includes('id="tc-dday"') && s.includes('id="tc-historical"') && s.includes('id="tc-history-archive"') && s.includes('id="tc-research-section"') &&
+    s.includes('id="tc-dday"') && s.includes('id="tc-school-rate"') && s.includes('id="tc-history-archive"') && s.includes('id="tc-research-section"') &&
     s.includes('설문 응답 및 자료 보호') && s.includes('beagu-history-participation-v12802.js?v='));
   check('survey.html hero links to participate.html instead of a survey box',
     s.includes('<p class="tc-kicker">2026 배구지수 교직문화 조사 · 참여 통계</p>') &&

@@ -65,7 +65,7 @@ check('map basis label element next to map title',survey.includes('<h2 id="tc-re
 check('map basis computed from asOf in JS',partJs.includes("basisText='기준일 '+asOfText+' · 공개 학교 기준'")&&partJs.includes("headingBasis.textContent=basisText")&&partJs.includes("make('div','tc-map-basis',basisText)"));
 check('map svg aria label linked to basis',partJs.includes("'aria-label':'대한민국 17개 시도 참여 지도 · '+basisText"));
 // v2.02.45: 4년 통계로 문구를 갱신하고 이전 공개 누계 기준은 각주로 보존한다.
-check('historical heading shows 2023~2025 re-aggregate with previous baseline footnote (static + JS)',survey.includes('id="tc-historical" class="tc-note">2023~2025 다시 집계 18,983건 · 공개 학교 4,163곳</p>')&&survey.includes('2023~2025 누적 18,797건 · 4,177개교 (이전 공개 기준)')&&survey.includes("el('tc-historical').textContent='2023~2025 다시 집계 18,983건 · 공개 학교 4,163곳';"));
+check('4th KPI tile derives 1,188 / 6,335 from the map snapshot; previous baseline footnote kept; old tile gone',survey.includes('id="tc-school-rate"')&&survey.includes('id="tc-region-map-data"')&&survey.includes('2023~2025 누적 18,797건 · 4,177개교 (이전 공개 기준)')&&!survey.includes('id="tc-historical"'));
 check('participation script cache key bumped',survey.includes('js/beagu-history-participation-v12802.js?v=20270101-survey7"'));
 // v2.02.45: 공개 테이블 실측(2026-12-31 11:56 KST) 스냅샷 — 17개 시도, 1,188/6,335, 2026-12-31T02:56:48.355Z.
 const m=survey.match(/<script type="application\/json" id="tc-region-map-data">([\s\S]*?)<\/script>/);

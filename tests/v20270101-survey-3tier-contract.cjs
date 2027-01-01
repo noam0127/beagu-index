@@ -1,7 +1,7 @@
 'use strict';
 /*
  * v2.02.45 (2027-01-01) survey.html 3-tier overhaul contract — static, no network/browser.
- *  - 4단 → 3단: 히어로 → ① 4년 통계·누적(KPI·연도별 행·게이지·지난 기록) → ② 17시도 지도·지역·2026 8분야 →
+ *  - 4단 → 3단: 히어로 → ① 4년 통계·누적(KPI 4칸: 올해 목소리·4년 학교·종료까지·올해 참여 학교 비율 · 연도별 행·게이지·지난 기록) → ② 17시도 지도·지역·2026 8분야 →
  *    ③ 7축 연구 구조 + 기공개 연구 리더 → 하단 안내.
  *  - 기공개 최신 검산값만 반영(4년 누적 20,637건/4,277개교, 2023~2025 18,983건·4,163곳, 지도 1,188/6,335 18.8%,
  *    2026 R4 8분야 새 표시명). 비공개 검토판·B안 staging·schoolIds·n_respondents 수치는 0건.
@@ -53,12 +53,15 @@ check('② lives inside dashboard, ③ research sits after dashboard close', sur
 check('desktop has no map+gauge side column any more', !/\.tc-live-grid\s*>\s*\.tc-promise-section/.test(desktopCss) && !/\.tc-live-grid\s*>\s*\.tc-promise-section/.test(researchCss) && !/minmax\(0,\s*1fr\)\s*300px/.test(desktopCss) && !/minmax\(0,1fr\)\s*300px/.test(researchCss));
 
 // ── 2. ① 4년 통계·누적 ──────────────────────────────────────────────────────
-for (const label of ['올해 모인 목소리', '4년 동안 함께한 학교', '조사 종료까지', '지난 기록']) check('KPI tile label ' + label, survey.includes('<span class="tc-kpi-label">' + label + '</span>'));
+for (const label of ['올해 모인 목소리', '4년 동안 함께한 학교', '조사 종료까지', '올해 참여한 학교 비율']) check('KPI tile label ' + label, survey.includes('<span class="tc-kpi-label">' + label + '</span>'));
 check('four KPI tiles', (survey.match(/<div class="tc-kpi[ \"]/g) || []).length === 4, (survey.match(/<div class="tc-kpi[ \"]/g) || []).length);
-for (const id of ['tc-responses', 'tc-schools', 'tc-dday', 'tc-date', 'tc-historical', 'tc-data-status']) check('KPI binding id ' + id, survey.includes('id="' + id + '"'));
-check('historical cumulative text updated (18,983 · 4,163)', survey.includes('id="tc-historical" class="tc-note">2023~2025 다시 집계 18,983건 · 공개 학교 4,163곳</p>'));
+for (const id of ['tc-responses', 'tc-schools', 'tc-dday', 'tc-date', 'tc-school-rate', 'tc-school-rate-sub', 'tc-school-rate-sr', 'tc-data-status']) check('KPI binding id ' + id, survey.includes('id="' + id + '"'));
+check('4th KPI tile is 올해 참여한 학교 비율 (value · sub · sr-only sentence)', survey.includes('<div class="tc-kpi"><dt><span class="tc-kpi-label">올해 참여한 학교 비율</span></dt><dd id="tc-school-rate" class="tc-kpi-value" aria-hidden="true">—</dd><dd id="tc-school-rate-sub" class="tc-kpi-sub" aria-hidden="true">—</dd><dd id="tc-school-rate-sr" class="tc-sr-only">'));
+check('old 지난 기록 tile removed (markup · JS · CSS in survey.html and desktop css)', !survey.includes('id="tc-historical"') && !survey.includes('tc-kpi-past') && !survey.includes('tc-kpi-hist') && !survey.includes("el('tc-historical')") && !survey.includes('#tc-historical') && !desktopCss.includes('#tc-historical'));
 check('previous baseline kept as footnote with 186 gap', survey.includes('id="tc-historical-baseline"') && survey.includes('2023~2025 누적 18,797건 · 4,177개교 (이전 공개 기준)') && survey.includes('186건'));
-check('renderCounts writes the new historical text (base constants kept for math)', survey.includes("const baseResponses=18797,baseSchools=4177;") && survey.includes("el('tc-historical').textContent='2023~2025 다시 집계 18,983건 · 공개 학교 4,163곳';"));
+check('school-rate tile computes 1,188 / 6,335 from the embedded map snapshot, not a hardcoded 18.8%', survey.includes('function schoolRateSnapshot()') && survey.includes("el('tc-region-map-data')") && survey.includes("data.scope!=='public_valid_school_participation_v1'") && survey.includes("const rate=(snap.schools/snap.eligible*100).toFixed(1)+'%';") && survey.includes("if(sub)sub.textContent='전체 '+fmt(snap.eligible)+'곳 중 '+fmt(snap.schools)+'곳';") && survey.includes("if(sr)sr.textContent='전체 초등학교 '+fmt(snap.eligible)+'곳 중 2026년 조사에 참여한 학교 '+fmt(snap.schools)+'곳, '+rate;") && survey.includes('renderSchoolRate();') && !survey.includes('>18.8%<') && !survey.includes('>18.8%</dd>'));
+check('zero-denominator guard shows em dash', survey.includes("if(!snap||snap.eligible<=0){value.textContent='—';"));
+check('base constants kept for counts math; renderCounts still paints counts only', survey.includes("const baseResponses=18797,baseSchools=4177;") && survey.includes("el('tc-responses').textContent=fmt(n)+'건';el('tc-schools').textContent=fmt(schools)+'개교';"));
 check('deadline date text kept once', (survey.match(/2027\.02\.15\. 종료 예정/g) || []).length === 1);
 check('old wording 2026년 11월 1일 removed', !survey.includes('2026년 11월 1일') && !visibleText.includes('2026년 11월 1일'));
 check('scope note explains 1,835 official + 5 self-survey and 1,188/6,335', survey.includes('올해 모인 목소리는 2026년 조사에서 공개 확인된 응답 1,835건과 웹 자체설문 완주 5건입니다.') && survey.includes('2026년 공개 유효 참여 학교는 1,188곳(운영 명부 6,335곳의 18.8%)입니다.'));
@@ -75,7 +78,7 @@ check('dashboard tier/ready hooks kept', survey.includes('<div id="tc-dashboard"
 check('Lv.2-only hooks kept', (survey.match(/tc-lv2-only/g) || []).length >= 6 && survey.includes('#tc-dashboard .tc-lv2-only{display:none}'));
 check('tier 2 dashboard styles kept', survey.includes('#tc-dashboard[data-tier="2"]') && survey.includes('#tc-dashboard[data-tier="2"][data-ready="true"] .tc-journey-count'));
 check('promise bindings kept', ['tc-promise', 'tc-milestone', 'tc-progress', 'tc-progress-note', 'tc-percent', 'tc-range-start', 'tc-range-end', 'tc-journey-current', 'tc-journey-goal'].every(id => survey.includes('id="' + id + '"')));
-check('JS still paints all KPI/promise ids', ["el('tc-responses')", "el('tc-schools')", "el('tc-dday')", "el('tc-historical')", "el('tc-milestone')", "el('tc-progress')", "el('tc-progress-note')"].every(s => survey.includes(s)));
+check('JS still paints all KPI/promise ids', ["el('tc-responses')", "el('tc-schools')", "el('tc-dday')", "el('tc-school-rate')", "el('tc-milestone')", "el('tc-progress')", "el('tc-progress-note')"].every(s => survey.includes(s)));
 check('one public cumulative read only, no writes', (survey.match(/supabaseClient\.from\(/g) || []).length === 1 &&
   !/submit_survey|supabaseClient\.rpc|\.insert\(|\.upsert\(|\.update\(|\.delete\(/.test(survey));
 check('deferred detail stays disabled (survey_detail_v1 never used)', !/survey_detail_v1|detailEnabled|detailSnapshot|beagu-survey-participation-v12308\.js/.test(survey));
@@ -134,7 +137,7 @@ check('back link + common footer kept', survey.includes('<div class="survey-acti
 
 // ── 7. 캐시 키 · 45bc1c38 흡수 ─────────────────────────────────────────────
 check('research stories css key survey6 · reader js key survey7', survey.includes('styles/beagu-research-stories-v1.css?v=20270101-survey6') && survey.includes('js/beagu-research-stories-v1.js?v=20270101-survey7'));
-check('desktop · axis css keys survey7 · workspace css stays survey6', survey.includes('styles/beagu-survey-desktop-v1.css?v=20270101-survey7') && survey.includes('styles/beagu-survey-research-workspace-v1.css?v=20270101-survey6') && survey.includes('styles/beagu-survey-axis-v1.css?v=20270101-survey7'));
+check('desktop css key survey8 · axis css survey7 · workspace css stays survey6', survey.includes('styles/beagu-survey-desktop-v1.css?v=20270101-survey8') && survey.includes('styles/beagu-survey-research-workspace-v1.css?v=20270101-survey6') && survey.includes('styles/beagu-survey-axis-v1.css?v=20270101-survey7'));
 check('history · domains js keys survey7 · axis-cards js stays survey6', survey.includes('js/beagu-history-participation-v12802.js?v=20270101-survey7') && survey.includes('js/beagu-survey-domains-2026-v1.js?v=20270101-survey7') && survey.includes('js/beagu-survey-axis-cards-v1.js?v=20270101-survey6'));
 check('copy-polish 45bc1c38 absorbed: meta description + bolly widget copy1 key', survey.includes('<meta name="description" content="2026 배구지수 교직문화 조사 참여 현황과 핵심 연구를 한눈에 볼 수 있어요.">') && survey.includes('js/beagu-bolly-widget-v1.js?v=20270101-copy1'));
 
@@ -152,7 +155,7 @@ const foldBlock = id => { const at = survey.indexOf('id="' + id + '"'); if (at <
 const kpiFold = foldBlock('tc-kpi-fold'), domainFold = foldBlock('tc-domain-fold');
 check('KPI fold is a collapsed details with one-line summary', kpiFold.startsWith('<details class="tc-fold tc-kpi-fold" id="tc-kpi-fold">') && kpiFold.includes('<summary>숫자 기준·설명 보기</summary>') && !/^<details[^>]*\bopen\b/.test(kpiFold));
 check('KPI fold body keeps warm sentence, previous baseline and year footnote (nothing deleted)', kpiFold.includes('<p>한 분 한 분의 응답이 모여 오늘의 기록이 됩니다. (응답 건수 기준)</p>') && kpiFold.includes('<p id="tc-historical-baseline" class="tc-kpi-prev">이전 공개 누계 2023~2025 누적 18,797건 · 4,177개교 (이전 공개 기준) · 연도별 재집계 합과 186건 차이</p>') && kpiFold.includes('<p class="tc-note tc-year-footnote" id="tc-year-footnote">2023~2025년은 연도별 재집계 합(기존 공개 누계 18,797건과는 집계 기준이 달라 186건 차이)이고, 2026년은 공개 확인 공식 응답 1,835건과 웹 자체설문 완주 5건입니다.'));
-check('KPI tile keeps only its big numbers; baseline footnote left the tile', survey.includes('<dd class="tc-kpi-value tc-kpi-hist"><p id="tc-historical" class="tc-note">2023~2025 다시 집계 18,983건 · 공개 학교 4,163곳</p></dd>'));
+check('KPI tile 4 keeps only its big number + short sub; baseline footnote stays in the fold', survey.includes('<dd id="tc-school-rate-sub" class="tc-kpi-sub" aria-hidden="true">—</dd>') && kpiFold.includes('id="tc-historical-baseline"') && !kpiFold.includes('지난 기록'));
 check('data-status is a short live status (warm sentence folded)', survey.includes('<p id="tc-data-status" class="tc-note" role="status">기록을 불러오고 있습니다.</p>') && survey.includes("el('tc-data-status').textContent='응답 건수 기준 · 매시간 반영';") && !survey.includes("el('tc-data-status').textContent='한 분 한 분의 응답이 모여"));
 check('promise note shortened (hourly + confirmed-time facts kept)', survey.includes('<p class="tc-note tc-promise-note">매시간 확인 후 반영 · 공개 집계는 확인된 시점 기준</p>') && !survey.includes('보내주신 목소리는 확인을 거쳐 차근차근 기록에 더해지며'));
 check('map intro shortened', survey.includes('<p class="tc-map-intro">지도 색은 올해 기록을 함께한 학교 비율이에요. 지역을 누르면 그 지역의 이야기가 열립니다.</p>'));

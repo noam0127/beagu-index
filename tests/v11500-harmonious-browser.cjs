@@ -168,7 +168,9 @@ const server=http.createServer((req,res)=>{
     strictAssert.doesNotMatch(preScroll.text,/검증된 연구 기록|확인 중입니다/,'no research placeholder before scroll');
     await researchSection.locator('.tc-research-stories .tc-rs-card').first().waitFor({state:'visible'});
     strictAssert.equal(await researchSection.locator('.tc-research-stories').count(),1,'research reader mounted without scrolling');
-    strictAssert.match(await page.locator('#tc-historical').innerText(),/2023~2025 다시 집계 18,983건 · 공개 학교 4,163곳/);
+    strictAssert.equal((await page.locator('#tc-school-rate').innerText()).trim(),'18.8%','4th KPI tile computes 1,188/6,335 from the map snapshot');
+    strictAssert.equal((await page.locator('#tc-school-rate-sub').innerText()).trim(),'전체 6,335곳 중 1,188곳','4th KPI tile sub line');
+    strictAssert.equal((await page.locator('#tc-school-rate-sr').innerText()).trim(),'전체 초등학교 6,335곳 중 2026년 조사에 참여한 학교 1,188곳, 18.8%','4th KPI tile screen-reader sentence');
     // v2.02.46 작은 글씨 접기: 기준·설명은 기본 접힌 토글(.tc-fold) 안에 원문 그대로 있다.
     const kpiFold=page.locator('#tc-kpi-fold');
     strictAssert.equal(await kpiFold.getAttribute('open'),null,'KPI 숫자 기준·설명 starts collapsed');

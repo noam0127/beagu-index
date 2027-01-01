@@ -109,7 +109,6 @@
   }
   .beagu-page-survey #tc-dashboard .tc-numbers .tc-kpi { min-height: 104px; padding: 18px 12px; }
   .beagu-page-survey #tc-dashboard .tc-numbers dd.tc-kpi-value { font-size: clamp(26px, 2.3vw, 34px); }
-  .beagu-page-survey #tc-dashboard .tc-numbers #tc-historical { font-size: 14.5px; }
   .beagu-page-survey .tc-past-details { margin-top: 18px; }
 
   /* ② 지도·지역·8개 분야: one full-width card. 「다음 천 개의 목소리」 게이지는 ① 안으로 들어갔다. */
