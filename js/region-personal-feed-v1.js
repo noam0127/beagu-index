@@ -217,12 +217,13 @@ const AGGREGATE_SORTS=[
  ['junior_teacher_ratio','2급 정교사 비율',1,'%',100],
  ['male_teacher_ratio','남교사 비율',1,'%',100]
 ];
+// v2.02.45(석담님 2027-01-01 22:50 지시): 승진가산점(도서·벽지·접적 포함)은 Lv.2 이상만 — 승진 가산점 정렬은 Lv.2부터.
 const NATIONAL_REMOTE_SORTS=[
  ['address','주소',0,'',null],['like_count','좋아요 수',0,'개',Number.MAX_SAFE_INTEGER],
  ['beagu_percentile_2026','2026 배구지수',2,'%',100],
  ['view_count','조회수',1,'회',Number.MAX_SAFE_INTEGER],['game_points','게임포인트',1,'점',Number.MAX_SAFE_INTEGER],
  ['housing_price_won','공동주택 평균 공시가격',2,'원',1e15],
- ['september_participation_rate','0904 참여율',2,'%',100],['promotion_designation','승진 가산점',0,'',1]
+ ['september_participation_rate','0904 참여율',2,'%',100],['promotion_designation','승진 가산점',2,'',1]
 ];
 // v2.02.33d(석담님 지시 #130): 시도·교육지원청(지역교육청) 소속학교 목록도 전국과 같은 13가지 기준으로 정렬한다.
 // 지역 범위 ranked_schools 가 검증 세션(Lv.1 이상)을 요구하므로 공개 기준은 Lv.1부터 연다.
@@ -231,7 +232,7 @@ const SCOPED_REMOTE_SORTS=[
  ['beagu_percentile_2026','2026 배구지수',2,'%',100],
  ['view_count','조회수',1,'회',Number.MAX_SAFE_INTEGER],['game_points','게임포인트',1,'점',Number.MAX_SAFE_INTEGER],
  ['housing_price_won','공동주택 평균 공시가격',2,'원',1e15],
- ['september_participation_rate','0904 참여율',2,'%',100],['promotion_designation','승진 가산점',1,'',1]
+ ['september_participation_rate','0904 참여율',2,'%',100],['promotion_designation','승진 가산점',2,'',1]
 ];
 function aggregateSortRows(directory,basics,historyIndex,lv,requested,direction){
  const def=AGGREGATE_SORTS.find(d=>d[0]===requested&&d[2]<=lv)||AGGREGATE_SORTS[0],key=def[0];

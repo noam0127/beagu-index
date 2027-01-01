@@ -235,7 +235,8 @@ body.beagu-page-search .beagu-search-hero .beagu-hero-lead{margin:10px 0 0;text-
 <script src="js/beagu-game-rank-ui-v12304.js?v=12312-r6"></script>
 <script src="js/beagu-first-participation-v1.js?v=20261215-season-r1"></script>
 <script src="js/beagu-school-subscription-v1.js?v=20261227-v202228m"></script>
-<script src="js/school-search-card-v1.js?v=20261230-v202238p"></script>
+<script src="js/school-search-card-v1.js?v=20270101-tiers1"></script>
+<script src="js/transfer-tier-v1.js?v=20270101-tiers1"></script>
   <link rel="stylesheet" href="styles/public-metric-compare-v1.css?v=20261216-together-r1">
 <script src="js/public-metric-drilldown-v1.js?v=596-address-only-20261211"></script>
 <script src="js/public-metric-compare-v1.js?v=20261216-together-r1"></script>
@@ -276,7 +277,7 @@ body.beagu-page-search .beagu-search-hero .beagu-hero-lead{margin:10px 0 0;text-
   // 레벨 전용 정렬은 search-lv1 과 같은 beagu-level-api(ranked_schools) 또는 공개 기본정보로 계산한다.
   const LEVEL_SESSION_KEYS=['beagu-level-session-v1','beagu-member-login-session-v2'];
   const LEVEL_API_URL='https://snvzwrexuqavnfvzgxqj.supabase.co/functions/v1/beagu-level-api';
-  const SORT_MIN_LEVEL={address:0,school_name:0,promotion_designation:0,like_count:0,beagu_percentile_2026:1,beagu_percentile_mean:1,student_count:1,junior_teacher_ratio:1,male_teacher_ratio:1,game_points:1,view_count:1,september_participation_rate:2,housing_price_won:2};
+  const SORT_MIN_LEVEL={address:0,school_name:0,promotion_designation:2,like_count:0,beagu_percentile_2026:1,beagu_percentile_mean:1,student_count:1,junior_teacher_ratio:1,male_teacher_ratio:1,game_points:1,view_count:1,september_participation_rate:2,housing_price_won:2};
   const LOCAL_LEVEL_SORTS=new Set(['student_count','junior_teacher_ratio','male_teacher_ratio','game_points']);
   const SORT_LABELS={school_name:'학교명',promotion_designation:'승진 가산점',like_count:'좋아요 수',beagu_percentile_2026:'2026 배구지수',beagu_percentile_mean:'2023~2025 평균 배구지수',student_count:'학생수',junior_teacher_ratio:'2정교사비',male_teacher_ratio:'남교사비',september_participation_rate:'0904 참여율',game_points:'게임포인트',view_count:'조회수',housing_price_won:'공동주택 평균 공시가격'};
   let viewerTier=0;
@@ -550,7 +551,7 @@ body.beagu-page-search .beagu-search-hero .beagu-hero-lead{margin:10px 0 0;text-
     const historyReady=retryPublicHistory?loadPublicParticipation():participationReady;
     try {
       // 학교명 검색은 기본 가나다순, 지역 검색은 선택한 정렬을 서버에 적용합니다.
-      // v2.02.28o: 승진 가산점(도서·벽지·접적 지정)은 비회원 포함 전 레벨 공개 정렬.
+      // v2.02.45(석담님 2027-01-01 22:50 지시): 승진 가산점(도서·벽지·접적 포함) 정렬은 Lv.2부터.
       if(mode==='region'&&!sortAllowedForViewer(publicSort.value)){publicSort.value='address';sortDirection='asc';syncSortDirection();}
       const sortKey=mode==='region'?`${publicSort.value}_${sortDirection}`:'school_name_asc';
       const sortColumn=sortKey.startsWith('address')?'address':'school_name';

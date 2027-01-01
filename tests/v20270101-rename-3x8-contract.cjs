@@ -135,7 +135,7 @@ check('region feed: 구명칭 동의어 검색 유지', R.analysis2026DomainLabe
   R.analysis2026DomainLabel('현장체험학습 관행') === '교외 체험학습' && R.analysis2026DomainLabel('교사 근무환경') === '교사 근무환경' &&
   R.analysis2026DomainAliases('교사 근무환경').includes('학교환경') && R.analysis2026DomainAliases('상관없음').length === 0);
 check('region feed: 방향 문구 보존(0~100·높을수록 부담)', read('js/region-personal-feed-v1.js').includes('0~100점 참고값으로 높을수록 해당 항목의 교사 부담이 크고'));
-check('region feed: 캐시 키 sha12(홈·검색 2쪽)', ['home.html', 'search.html', 'search-lv1.html'].every(p => read(p).includes('js/region-personal-feed-v1.js?v=' + sha12('js/region-personal-feed-v1.js'))));
+check('region feed: 캐시 키 20270101-tiers1(홈·검색 2쪽 — v2.02.45 전보 급지 3단계)', ['home.html', 'search.html', 'search-lv1.html'].every(p => read(p).includes('js/region-personal-feed-v1.js?v=20270101-tiers1')));
 
 // ── 4. 검색·비교·상세 화면 모듈 ────────────────────────────────────────────────
 const level = read('js/level-search.js');
@@ -144,7 +144,7 @@ check('level-search: 새 8분야 표시 목록 + 구명칭 동의어', NEW_DOMAI
 check('level-search: 2025 영역 요약 라벨을 새 표시명으로 변환해 표시', level.includes("metric.group==='2025년 조사 영역별 점수 · 응답 표본 참고'?domain2025DisplayLabel(metric.label):metric.label"));
 check('level-search: 방향 문구 유지(점수가 높을수록 교사 부담이 증가합니다)', level.includes('점수가 높을수록 교사 부담이 증가합니다.'));
 check('level-search: 구문 유효', (() => { new vm.Script(level); return true; })());
-check('search-lv1: level-search 새 캐시 키', read('search-lv1.html').includes('js/level-search.js?v=20270101-rename38'));
+check('search-lv1: level-search 새 캐시 키', read('search-lv1.html').includes('js/level-search.js?v=20270101-tiers1'));
 
 const stats = read('js/statistics-compare.js');
 check('statistics-compare: 새 8분야 + 구명칭 동의어', NEW_DOMAINS.every(l => stats.includes("'" + l + "'")) && stats.includes("['교직관행','교직 관행']") && stats.includes("domainSummaryDisplayLabel(String(metric.label))"));

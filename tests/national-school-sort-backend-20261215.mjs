@@ -111,8 +111,8 @@ for(const tier of [1,2]){
   }
  }
 }
-// v2.02.28o: 승진 가산점 지정은 비회원(0) 포함 전 레벨 공개 — tier 0/1/2 모두 전체 지정 목록, 그 밖의 tier 는 빈 목록.
-assert.deepEqual(approvedRemoteSchoolIds2026(0),approvedRemoteSchoolIds2026(2));assert.deepEqual(approvedRemoteSchoolIds2026(1),approvedRemoteSchoolIds2026(2));assert.deepEqual(approvedRemoteSchoolIds2026(3),[]);assert.deepEqual(approvedRemoteSchoolIds2026(null),[]);
+// v2.02.45(석담님 2027-01-01 22:50 지시): 승진 가산점 지정은 Lv.2 이상(2·3)만 — 비회원(0)·Lv.1 은 빈 목록.
+assert.deepEqual(approvedRemoteSchoolIds2026(0),[]);assert.deepEqual(approvedRemoteSchoolIds2026(1),[]);assert.deepEqual(approvedRemoteSchoolIds2026(2),approvedRemoteSchoolIds2026(3));assert.deepEqual(approvedRemoteSchoolIds2026(null),[]);
 
 // Revocation, expiry, lost earned status and changed tiers never return a ranked page.
 reset(2);state.afterRead=()=>{state.tier=null;};await call({sort:'beagu_percentile_2026'},403,{authenticated:true});

@@ -324,24 +324,29 @@
   const section=addSchoolContext(level,school);
   facts.append(price,section);
  }
- // v2.02.28o: 승진 가산점은 비회원 포함 전 레벨 공개 — 공개 지정 목록(323교)을 바로 표시한다.
+ // v2.02.45(석담님 2027-01-01 22:50 지시): 승진 가산점은 Lv.2 이상만 — Lv.0·비회원·Lv.1 에는 지정 여부 자체를 보여 주지 않고 잠금(🔒 LV.2)만 둔다.
+ // 전보 급지는 승진 가산점과 다른 제도이므로 이 행에는 섞지 않는다(js/transfer-tier-v1.js 가 별도 「전보 급지」 행을 Lv.1 이상에게 붙인다).
  function addSchoolContext(level,school){
-  const section=el('section','glory-context');section.setAttribute('role','group');section.setAttribute('aria-label','승진 가산점 및 2023년 조사 참고');
+  const section=el('section','glory-context');section.setAttribute('role','group');section.setAttribute('aria-label','전보 급지·승진 가산점 및 2023년 조사 참고');
   const promotion=el('div','glory-fact glory-context-row beagu-promotion-meta');
   promotion.dataset.beaguPromotionDesignation='1';
   promotion.append(el('span','glory-fact-label glory-context-label','승진 가산점'));
   const participation=el('div','glory-fact glory-context-row');participation.dataset.beaguSeptemberParticipation='1';
   participation.append(el('span','glory-fact-label glory-context-label','0904 참여율'));
   const tags=el('div','glory-context-tags');promotion.append(tags);
-  const placeholder=el('strong','glory-fact-value glory-context-value','확인 중');
-  const designation=promotionDesignation2026(school?.school_id);
-  if(designation){
-   const tag=el('span','beagu-remote-designation-tag',PROMOTION_LABELS[designation]||designation);
-   tag.dataset.beaguRemoteDesignation='1';
-   tag.title='2026년 3월 1일 시행 법정 승진가산점 지정 학교';
-   tags.append(tag);placeholder.hidden=true;
-  }else placeholder.textContent='해당 없음';
-  promotion.append(placeholder);
+  if(level<2){
+   promotion.append(lockedValue('glory-fact-value glory-context-value','🔒 LV.2','승진 가산점 · 레벨 2 인증 후 열람'));
+  }else{
+   const placeholder=el('strong','glory-fact-value glory-context-value','확인 중');
+   const designation=promotionDesignation2026(school?.school_id);
+   if(designation){
+    const tag=el('span','beagu-remote-designation-tag glory-context-tag',PROMOTION_LABELS[designation]||designation);
+    tag.dataset.beaguRemoteDesignation='1';
+    tag.title='2026년 3월 1일 시행 법정 승진가산점 지정 학교';
+    tags.append(tag);placeholder.hidden=true;
+   }else placeholder.textContent='해당 없음';
+   promotion.append(placeholder);
+  }
   if(level!==2){
    participation.append(lockedValue('glory-fact-value glory-context-value','🔒 LV.2','0904 참여율 · 레벨 2 인증 후 열람'));
   }else{
@@ -357,6 +362,8 @@
  function addSortPrimary(card,school,sortBy,level){
   const key=String(sortBy||'school_name').replace(/_(?:asc|desc)$/,'');
   if(level<1&&key==='beagu_percentile_2026')return;
+  // v2.02.45: 승진 가산점 정렬·표시는 Lv.2 이상만.
+  if(level<2&&key==='promotion_designation')return;
   if(key==='school_name'||(level>=1&&key==='beagu_percentile_2025')||['student_count','male_teacher_ratio','junior_teacher_ratio'].includes(key)||(level===0&&!['address','like_count','promotion_designation'].includes(key))||
      (['housing_price_won','game_points'].includes(key)))return;
   const numeric=(value,suffix,options={})=>{
@@ -409,8 +416,10 @@
   if(!percentile||!percentile.classList?.contains('percentile-panel'))throw Error('INVALID_PERCENTILE_PANEL');
   card.append(percentile,el('div','glory-record-years'));
   addFacts(card,school,level);
-  // v2.02.31f: Lv.1 이상에게만 승진가산점 확정 추가 자료(연구학교 🔬26/🔬27 · 교육실습 🎓 · 추가 지역가산점)를 붙인다.
+  // v2.02.45: 승진가산점 확정 추가 자료(연구학교·교육실습·추가 지역가산점)는 Lv.2 이상만(모듈 내부에서도 accessLevel>=2 를 확인한다).
   window.BeaguPromotionExtended?.decorateCard?.(card);
+  // v2.02.45: 전보 급지는 Lv.1 이상에게 별도 「전보 급지」 배지로 붙인다(승진 가산점과 분리).
+  window.BeaguTransferTier?.decorateCard?.(card);
   const actions=el('div','school-actions glory-actions');
   const mbti=el('div',compactFacts?'glory-fact glory-mbti-slot':'glory-mbti-slot');
   const badge=el('div','beagu-mbti-badge');

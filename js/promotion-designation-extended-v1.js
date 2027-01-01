@@ -1,7 +1,8 @@
 /* v2.02.37c — 2026·2027학년도 승진가산점 확정 추가 자료(연구학교·교육실습학교·추가 지역가산점).
  * v2.02.37c: 표시 배지 「🔬26 연구 / 🔬27 연구 / 🎓26 교육실습 / 🎓27 교육실습」 · 연도는 모두 표시.
- * Lv.1 이상 회원 전용. 서버 게이트: beagu-level-api action 'promotion_extended'
- * (검증된 세션 access_level>=1 에게만 전체 지도를 돌려준다. 비회원·Lv.0은 401/403).
+ * v2.02.45(석담님 2027-01-01 22:50 지시): 승진가산점(법정 도서·벽지·접적 + 연구학교·교육실습·추가 지역)은 Lv.2 이상 회원 전용.
+ * 서버 게이트: beagu-level-api action 'promotion_extended'
+ * (검증된 세션 access_level>=2 에게만 전체 지도를 돌려준다. 비회원·Lv.0·Lv.1은 401/403).
  * 데이터는 메모리에만 둔다(저장소·캐시 저장 없음). 로그아웃·등급 하락·pagehide·숨김 때 비운다.
  * 기존 323교 법정 지정(도서·벽지·접적)의 공개 목록과는 다른, 정보공개청구·교육청 확정 추가분. */
 (function(root){
@@ -107,7 +108,7 @@ function load(token){
 function decorateCard(card){
  if(!card||!card.querySelector)return false;
  const level=Number(card.dataset?.accessLevel||0),id=String(card.dataset?.schoolId||'');
- if(level<1||!id)return false;
+ if(level<2||!id)return false;
  const tags=card.querySelector('.beagu-promotion-meta .glory-context-tags');
  if(!tags)return false;
  for(const old of tags.querySelectorAll('[data-beagu-promotion-extended]'))old.remove();
