@@ -97,7 +97,7 @@ const stripComments = (s) => s.replace(/\/\*[\s\S]*?\*\//g, '').replace(/^\s*\/\
   check('self-survey: 6단계 라벨(제출 버튼·주관식 표시)', survey.includes('6단계 제출하기') && survey.includes('6스테이지 주관식 · ') && !survey.includes('5단계 제출하기') && !survey.includes('5스테이지 주관식 · '));
   check('self-survey: 카탈로그 import 키 20261230-v202238p', survey.includes('./beagu-survey-catalog-v1.js?v=20261230-v202238p'));
   check('catalog: Q51 설명 6단계', read('js/beagu-survey-catalog-v1.js').includes('"description": "6단계 현장의 목소리 주관식입니다.'));
-  check('participate.html: 자체설문 JS 키 20261230-v202238p · 보상 배지 6단계까지', read('participate.html').includes('js/beagu-self-survey-v1.js?v=20261230-v202238p') && read('participate.html').includes('🏐 6단계까지 최대 +320'));
+  check('participate.html: 자체설문 JS 키 20261230-v202238p · 보상 배지 6단계까지', read('participate.html').includes('js/beagu-self-survey-v1.js?v=20270101-lvfix1') && read('participate.html').includes('🏐 6단계까지 최대 +320'));
   check('설문 6단계 문구: 1~6·2~6 스테이지(웹 전반 · 옛 1~5단계/2~5스테이지/5스테이지 주관식 없음)', ['levels.html', 'guide-levels.html', 'about.html', 'faq.html', 'member-card.html', 'challenge.html'].every((p) => { const t = read(p).replace('2~5스테이지 +30/+35/+15/+20', ''); return !/1~5단계|1~5스테이지|2~5스테이지|5스테이지 주관식/.test(t); }));
   check('REASON_LABELS: SURVEY_STAGE6 라벨 2곳', read('js/beagu-member-card-v1.js').includes("SURVEY_STAGE6: '6스테이지 주관식 서술 보상'") && read('js/beagu-points-widget-v1.js').includes("SURVEY_STAGE6: '6스테이지 주관식 서술 보상'"));
   check('회원증 현장의 목소리 honors: 6단계 + 기존 5단계(30점 이상) 호환', read('js/beagu-member-card-v1.js').includes("reasons.has('SURVEY_STAGE6') || ledger.some((item) => (item.reason_code || item.reason) === 'SURVEY_STAGE5' && Number(item.points ?? 0) >= 30)"));

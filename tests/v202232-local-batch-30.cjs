@@ -139,7 +139,7 @@ const check = (name, ok, detail) => { if (ok) { pass++; console.log('  PASS ' + 
   check('설문: 카드 맨 위 안내 배너(role=alert · 첫 누락 행으로 이동 버튼)', sv.includes('class="bss-attention-banner" id="bssAttentionBanner" role="alert"') && sv.includes('id="bssAttentionJump"') && sv.includes('답하지 않은 행이 ${attention.rows.length}개 있어요. ${attention.rows[0] + 1}번째 행부터 답을 골라 주세요.'));
   check('설문: 강조 행 집합이 attention.rows·rowIndex·누락 행을 모두 포함(배타 열 충돌 행까지)', sv.includes('...(Array.isArray(attention.rows) ? attention.rows : []),') && sv.includes('...(attention.rowIndex != null ? [attention.rowIndex] : []),'));
   check('설문 CSS: .bss-attention-banner·.bss-attention-jump + 누락 행 번호 강조', svCss.includes('.bss-attention-banner {') && svCss.includes('.bss-attention-jump {') && svCss.includes('.bss-grid-row.is-missing .bss-row-num {'));
-  check('participate.html: 자체설문 JS·CSS 키 20261228-v202232', part.includes('js/beagu-self-survey-v1.js?v=20261230-v202238p') && part.includes('styles/beagu-self-survey-v1.css?v=20261228-v202232'));
+  check('participate.html: 자체설문 JS·CSS 키 20261228-v202232', part.includes('js/beagu-self-survey-v1.js?v=20270101-lvfix1') && part.includes('styles/beagu-self-survey-v1.css?v=20261228-v202232'));
 }
 
 console.log('PASS v202232 local batch 30 — 모바일 위젯 HUD 숨김 · 볼리 토스 명예의 전당/트로피 · 카드 트로피 축소 · 플레이 안내 · 회원번호 찾기 (' + pass + ' checks, fail ' + fail + ')');
