@@ -472,12 +472,12 @@ const pointEnd=volley.indexOf("function step() {",pointStart);
 assert.ok(pointStart>0&&pointEnd>pointStart);
 const pointSrc=volley.slice(pointStart,pointEnd);
 function pointCase(player,cpu,leftWins){
- const state={phase:"playing",leftScore:player,rightScore:cpu,serveLeft:true,winStreak:0,bestStreak:0,flash:0};
+ const state={phase:"playing",leftScore:player,rightScore:cpu,serveLeft:true,winStreak:0,bestStreak:0,flash:0,maxDeficit:0};
  return new Function("state","side","special",[
   'const MATCH_TARGET=25,POINT_GAIN=100,POINT_LOSS=50;let rallyHistory="";const matchEnded=(p,c)=>Math.max(p,c)>=25;const matchTarget=()=>25;',
   'const cheerMilestones={5:"첫 고비",10:"10점",15:"15점",20:"20점",23:"23점",24:"24점"};',
   'const pointEncouragement=()=>"+100 또는 -50";',
-  'let finished=0;const setStatus=()=>{},tone=()=>{},syncUI=()=>{};',
+  'let finished=0;const setStatus=()=>{},tone=()=>{},syncUI=()=>{},playSfx=()=>{},setBanner=()=>{};',
   'const cancelSpecialRally=()=>special.cancelRally();',
   'const finishMatch=()=>{finished++;state.phase="finished";};',
   pointSrc,
@@ -630,13 +630,13 @@ const contact=new Function("ball","state","p","tier","special",[
  'const currentDifficulty=tier,R=48,NET_X=450,NET_TOP=342,AUTO_SPIKE_SPEED=8;',
  'const battle={allyReach:1,enemyReach:1,allyAttack:1,enemyAttack:1,enemySmashChance:0};',
  'const ballSpeedFactor=()=>1,clamp=(v,a,b)=>Math.max(a,Math.min(b,v));',
- 'const setStatus=()=>{},tone=()=>{},spikeSound=()=>{},isMysteryBuff=()=>false;',
+ 'const setStatus=()=>{},tone=()=>{},spikeSound=()=>{},isMysteryBuff=()=>false,playSfx=()=>{},spawnSparks=()=>{},setBanner=()=>{};',
  'const chargeSpecial=(p,b,vx,vy)=>special.charge({vx,vy,ballY:b.y,playerVy:p.vy});',
  hitSrc,'playerHit(p,ball);return {ball,state,p};'
 ].join("\n"));
 function contactCase(tier="hard",spike=false){
  const ball={x:248,y:376,vx:-8,vy:3,cooldown:0,spin:0,trail:[],shadowFrames:0};
- const state={bossWarnFrames:0,playFrames:100,spikes:0,hitStopFrames:0,impactFrames:0};
+ const state={bossWarnFrames:0,playFrames:100,spikes:0,hitStopFrames:0,impactFrames:0,rallyHits:0,sparks:[],bannerFrames:0,scorePopFrames:0};
  const p={x:210,y:420,vx:0,vy:0,impactSpeed:spike?12:0,side:"left",contactFrames:0};
  return contact(ball,state,p,tier,specialWindow.BeaguVolleySpecial.create());
 }
@@ -688,7 +688,7 @@ const helperEnd=volley.indexOf("function moveAI()",helperStart);
 assert.ok(helperStart>0&&helperEnd>helperStart);
 const cloneHitSrc=volley.slice(helperStart,helperEnd);
 const testCloneHit=new Function("hitBall","ally",[
- "const R=48,FLOOR=451,NET_X=450,NET_W=14,clamp=(x,a,b)=>Math.max(a,Math.min(b,x)),left={x:80},state={rescueUsed:false},ballSpeedFactor=()=>1,tone=()=>{},setStatus=()=>{};",
+ "const R=48,FLOOR=451,NET_X=450,NET_W=14,clamp=(x,a,b)=>Math.max(a,Math.min(b,x)),left={x:80},state={rescueUsed:false,rallyHits:0,sparks:[],bannerFrames:0,scorePopFrames:0},ballSpeedFactor=()=>1,tone=()=>{},setStatus=()=>{},playSfx=()=>{},spawnSparks=()=>{};",
  cloneHitSrc,"return cloneHit(ally,hitBall);"
 ].join("\n"));
 const testHelper={x:210,y:420,contactFrames:0};
@@ -923,8 +923,9 @@ assert.match(volley,/<div class="volley-ready-overlay"[\s\S]*?<div class="volley
 assert.match(volley,/readyOverlay\.hidden=!isReady/,"ready overlay only appears before a match");
 assert.match(volley,/schoolChooseButton\.hidden=!isReady/,"button visibility follows the ready state");
 assert.match(volley,/readyTitle\.textContent=chosen\?\.eligible/,"ready panel reflects chosen school");
-assert.match(volley,/entry\.applyButton\(schoolChooseButton,chosen\)/ && volley.includes('js/arcade-game-entry-v1.js?v=20270101-gameentry1'),
+assert.match(volley,/entry\.applyButton\(schoolChooseButton,chosen\)/,
  "selected eligible school gets an in-panel start button");
+assert.ok(volley.includes('js/arcade-game-entry-v1.js?v=20270101-gameentry1'),"game-entry script loaded");
 assert.doesNotMatch(volley,/schoolPicker\.mount\.appendChild\(schoolChooseButton\)/,
  "school CTA must not remain in the search bar");
 assert.match(volley,/schoolChooseButton\.addEventListener\("click",/);
