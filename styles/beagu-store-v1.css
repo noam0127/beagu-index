@@ -120,14 +120,30 @@ body.beagu-page-store main#main-content { max-width: 880px; margin-inline: auto;
 .beagu-store-bolly-tagline{margin:0;font-size:12.5px;color:#52647d;line-height:1.5;word-break:keep-all}
 .beagu-store-bolly-price{margin:2px 0 4px;font-size:14px;font-weight:800;color:#1d3a66}
 
-/* v2.02.28n: 볼리 캐릭터 섹션 안내 — 홈 볼리 더블 클릭·더블 터치로 보유 디자인 바꾸기 */
-.beagu-store-bolly-hint{margin:6px 0 0;font-size:12.5px;line-height:1.55;color:#52647d;word-break:keep-all}
+/* v2.02.45(2027-01-01): 섹션 상시 안내문(.beagu-store-bolly-hint)은 카드 ⓘ 요약 설명으로 옮겼다.
+ *  ⓘ 버튼(.beagu-store-info-btn)과 팝오버(.beagu-store-info-pop ─ body 끝 fixed) 스타일. */
+.beagu-store-name-wrap { display: inline-flex; align-items: center; gap: 6px; min-width: 0; }
+.beagu-store-bolly-name-row { display: flex; align-items: center; gap: 6px; margin: 2px 0 0; min-width: 0; }
+.beagu-store-bolly-name-row .beagu-store-bolly-name { margin: 0; }
+.beagu-store-info-btn { display: inline-flex; align-items: center; justify-content: center; flex: 0 0 auto; width: 24px; height: 24px; padding: 0; border: 1px solid #c5d6f3; border-radius: 50%; background: #f2f7ff; color: #1d4ed8; font: 700 14px/1 system-ui, -apple-system, sans-serif; cursor: pointer; }
+.beagu-store-info-btn:hover { background: #e0ecff; border-color: #9db8ea; }
+.beagu-store-info-btn:focus-visible { outline: 3px solid #1d4ed8; outline-offset: 2px; }
+.beagu-store-info-btn[aria-expanded="true"] { background: #1d4ed8; border-color: #1d4ed8; color: #fff; }
+.beagu-store-title-row { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; min-width: 0; }
+.beagu-store-title-row .beagu-store-inventory-group-title { margin: 0; }
+#storeInventoryDecoGroup > .beagu-store-title-row { margin: 0 0 8px; }
+.beagu-store-info-pop { position: fixed; z-index: 1100; box-sizing: border-box; width: min(320px, calc(100vw - 20px)); max-width: calc(100vw - 20px); padding: 12px 14px; border: 1px solid #324c70; border-radius: 12px; background: #f4f8ff; color: #183153; box-shadow: 0 8px 28px rgba(16, 33, 58, .19); font: 400 13px/1.6 system-ui, -apple-system, sans-serif; white-space: normal; overflow-wrap: anywhere; word-break: keep-all; text-align: start; }
+.beagu-store-info-pop[hidden] { display: none !important; }
+.beagu-store-info-title { display: block; margin: 0 0 4px; font-size: 13.5px; font-weight: 850; letter-spacing: -.02em; color: #16325a; }
+.beagu-store-info-list { margin: 0; padding: 0 0 0 16px; display: grid; gap: 3px; font-size: 12.5px; line-height: 1.55; color: #263e5c; }
+.beagu-store-info-list li { margin: 0; }
+@media (forced-colors: active) { .beagu-store-info-pop { background: Canvas; color: CanvasText; border: 1px solid CanvasText; } }
 
 /* v2.02.28q 스토어 인벤토리(상단·카드 영역 앵커 · #storeInventorySection · 앵커 #inventory · 단축키 I) */
 .beagu-store-hero-row{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}
 .beagu-store-inv-jump{display:inline-flex;align-items:center;gap:6px;min-height:38px;padding:6px 12px;border:1px solid #c5d6f3;border-radius:999px;background:#fff;color:#1d4ed8;font-size:13px;font-weight:800;text-decoration:none;white-space:nowrap}
 .beagu-store-inv-jump:hover{background:#eef4ff;border-color:#9db8ea}
-.beagu-store-inv-jump kbd,.beagu-store-inventory-hint kbd{display:inline-block;padding:0 5px;border:1px solid #c5d6f3;border-radius:5px;background:#f5f9ff;font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-size:11px;font-weight:800;color:#1d4ed8}
+.beagu-store-inv-jump kbd,.beagu-store-inventory-hint kbd,.beagu-store-info-pop kbd{display:inline-block;padding:0 5px;border:1px solid #c5d6f3;border-radius:5px;background:#f5f9ff;font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-size:11px;font-weight:800;color:#1d4ed8}
 .beagu-store-section-jump{font-size:12.5px;font-weight:800;color:#1d4ed8;text-decoration:none;white-space:nowrap}
 .beagu-store-section-jump:hover{text-decoration:underline}
 .beagu-store-inv-jump:focus-visible,.beagu-store-section-jump:focus-visible,.beagu-store-inventory-item .beagu-store-btn:focus-visible{outline:3px solid #1d4ed8;outline-offset:2px}
@@ -196,7 +212,6 @@ body.beagu-page-store main#main-content { max-width: 880px; margin-inline: auto;
 .beagu-store-rail-count { display: inline-flex; align-items: center; padding: 2px 9px; border: 1px solid #d5e2fb; border-radius: 999px; background: #eef4ff; color: #1d4ed8; font-size: 11.5px; font-weight: 800; line-height: 1.4; white-space: nowrap; font-variant-numeric: tabular-nums; }
 .beagu-store-rail-count[hidden] { display: none; }
 .beagu-store-rail-tools { display: flex; align-items: center; justify-content: flex-end; gap: 10px; flex-wrap: wrap; margin-left: auto; }
-.beagu-store-rail-head > .beagu-store-bolly-hint { flex: 1 1 100%; margin: 2px 0 0; }
 .beagu-store-rail-nav { display: flex; align-items: center; gap: 6px; flex: 0 0 auto; }
 .beagu-store-rail-arrow { display: inline-flex; align-items: center; justify-content: center; width: 40px; height: 40px; padding: 0; border: 1px solid #cbd5e1; border-radius: 50%; background: #fff; color: #24354b; font: 700 26px/1 system-ui, -apple-system, sans-serif; cursor: pointer; transition: background-color .16s ease, border-color .16s ease, color .16s ease, box-shadow .16s ease, transform .16s ease; }
 @media (hover: hover) and (pointer: fine) { .beagu-store-rail-arrow:not(:disabled):hover { border-color: #6798df; background: #eff6ff; color: #1d4ed8; box-shadow: 0 4px 12px rgba(37, 99, 235, .14); transform: translateY(-1px); } }

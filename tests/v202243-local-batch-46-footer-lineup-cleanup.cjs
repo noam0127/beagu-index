@@ -61,7 +61,7 @@ const LINEUP = /줄 ?세우/;
   for (const file of ['index.html', 'school-qa.html']) {
     const html = read(file);
     check(file + ': 인라인 폴백에 줄 세우 예시문항 0건', !LINEUP.test(html));
-    check(file + ': 볼리 인사말 정리', html.includes('"안녕하세요, 선생님. 볼리예요. 선생님이 고를 기준을 세우도록 돕는 친구예요. 오늘은 어떤 학교가 궁금하세요?"'));
+    check(file + ': 볼리 인사말 정리', html.includes('"안녕하세요, 선생님. 볼리예요. 어떤 학교를 고를지, 기준을 하나씩 세워 드릴게요. 오늘은 어떤 학교가 궁금하세요?"'));
     const start = html.indexOf('const HOME_EXAMPLE_FALLBACK_ITEMS = [');
     const end = html.indexOf('\n];', start);
     const block = html.slice(start, end);

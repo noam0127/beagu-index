@@ -1,5 +1,5 @@
 /* DEV-0656 · 이야기를 넓게 펼치는 코트.
-   v2.02.44 survey 4-tier: desktop participation dashboard + independent historical research reader.
+   v2.02.45 survey 3-tier: desktop participation dashboard (① 4년 통계 → ② 지도·8분야) + independent research section (③).
    All aggregate data, authentication, links and disclosure states are unchanged. */
 
 .beagu-page-survey #tc-research-section[hidden] { display:none!important; }
@@ -176,10 +176,6 @@ body.beagu-page-survey .survey-panel .tc-rs-legacy-body {
     padding:28px 30px 30px;
     border-radius:20px;
   }
-  body.beagu-page-survey .tc-live-grid > .tc-promise-section {
-    padding:24px 28px;
-    border-radius:20px;
-  }
   body.beagu-page-survey #tc-region-map .tc-map-layout {
     grid-template-columns:minmax(0,.92fr) minmax(0,1.08fr);
     gap:20px;
@@ -308,17 +304,6 @@ body.beagu-page-survey .survey-panel .tc-rs-legacy-body {
 }
 
 @media (min-width:1360px) {
-  /* 지도 옆에 「다음 천 개의 목소리」 게이지가 나란히 선다. */
-  body.beagu-page-survey .tc-live-grid {
-    grid-template-columns:minmax(0,1fr) 300px;
-    align-items:start;
-    gap:18px;
-  }
-  body.beagu-page-survey .tc-live-grid > .tc-promise-section {
-    position:sticky;
-    top:82px;
-    padding:24px 22px;
-  }
   body.beagu-page-survey .tc-live-grid #tc-region-map .tc-map-layout {
     grid-template-columns:minmax(0,.86fr) minmax(0,1.14fr);
     gap:16px;

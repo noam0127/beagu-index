@@ -62,6 +62,7 @@ async function fixture(width=390,height=844,options={}){
   });
   await context.addInitScript(({guest,manual,storageFailure})=>{
     if(!guest)localStorage.setItem("beagu-level-session-v1","fixture-verified");
+    try{localStorage.setItem("beagu_first_visit_tour_v1",JSON.stringify({done:true,reason:"fixture"}));}catch(e){}
     localStorage.setItem("teacherRun4PreviewBestV1","12345");
     if(storageFailure){
       const set=Storage.prototype.setItem;
@@ -156,9 +157,10 @@ async function routes(){
   await p.waitForFunction(()=>!document.fullscreenElement&&!document.querySelector(".arcade-fullscreen-fallback"));
   await ctl(p,"pause").click();await ctl(p,"back").click();
   assert.equal(await p.locator("#semester").count(),0);
-  const original=p.getByRole("button",{name:"▶ 이 학교로 시작",exact:true});
-  assert.equal(await original.getAttribute("id"),"classic-entry");
-  assert.equal(await original.locator("small").innerText(),"기존 티쳐런");
+  const primary=p.locator("#semester-entry");
+  assert.ok((await primary.innerText()).includes("▶ 이 학교로 시작") && (await primary.innerText()).includes("별빛교직"));
+  const original=p.locator("#classic-entry");
+  assert.equal((await original.innerText()).trim(),"기존 티쳐런으로 놀기");
   await original.click();
   assert.equal(await p.title(),"험난한 교직생활 — 정년까지 살아남아라 | 배구지수");
   await p.locator("#pause").click();
@@ -412,9 +414,9 @@ async function schools(){
    await p.locator("#semester-entry").waitFor();
    const first=p.locator("#choices button").first();
    assert.equal(await first.getAttribute("id"),"semester-entry");
-   const classic=p.getByRole("button",{name:"▶ 이 학교로 시작",exact:true});
+   const classic=p.locator("#classic-entry");
    assert.equal(await classic.count(),1);
-   assert.ok(await classic.locator("#classic-mode").isVisible());
+   assert.equal((await classic.innerText()).trim(),"기존 티쳐런으로 놀기");
    assert.ok(await classic.evaluate(n=>n.scrollHeight<=n.clientHeight+1&&n.scrollWidth<=n.clientWidth+1));
    await p.evaluate(key=>localStorage.setItem(key,"123456"),"beagu.teacher.semester.v2."+tier);
    await first.tap();

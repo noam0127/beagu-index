@@ -63,6 +63,24 @@
     if (text !== undefined && text !== null) n.textContent = text;
     return n;
   };
+  /* v2.02.45(2027-01-01 · 석담님 지시): 섹션에 길게 늘어놓던 상시 안내문을 카드의 ⓘ 요약 설명으로 옮겼다.
+   *  · 버튼([data-store-info])에 호버·키보드 포커스·탭/클릭하면 store.html 의 <template id="..."> 내용이
+   *    store.html 끝에 붙는 팝오버(#storeInfoPop)로 뜬다(동작은 js/beagu-store-info-v1.js).
+   *  · 카드가 다시 그려져도 이벤트 위임이라 따로 연결할 것이 없다. */
+  const infoButton = (label, templateId) => {
+    const btn = el('button', 'beagu-store-info-btn', 'ⓘ');
+    btn.type = 'button';
+    btn.dataset.storeInfo = templateId;
+    btn.setAttribute('aria-label', label);
+    btn.setAttribute('aria-expanded', 'false');
+    btn.setAttribute('aria-controls', 'storeInfoPop');
+    return btn;
+  };
+  const titleWithInfo = (titleEl, label, templateId) => {
+    const wrap = el('div', 'beagu-store-name-wrap');
+    wrap.append(titleEl, infoButton(label, templateId));
+    return wrap;
+  };
   function setFeedback(text, isError) {
     if (feedback) {
       feedback.textContent = text || '';
@@ -123,7 +141,7 @@
     const nameRow = el('div', 'beagu-store-design-name-row');
     const priceEl = el('span', 'beagu-store-price');
     priceEl.append(document.createTextNode('🏐 ' + fmt(price)), el('small', null, '배구공'));
-    nameRow.append(el('h3', 'beagu-store-design-name', design.name), priceEl);
+    nameRow.append(titleWithInfo(el('h3', 'beagu-store-design-name', design.name), design.name + ' 설명 보기', design.id === NEON_ITEM_ID ? 'storeDesignNeonHint' : 'storeDesignHint'), priceEl);
     meta.append(nameRow, el('p', 'beagu-store-design-tagline', design.tagline));
     const badges = el('div', 'beagu-store-badges');
     if (owned) badges.append(el('span', 'beagu-store-badge owned', '보유 중'));
@@ -493,6 +511,8 @@
         chips.append(chip);
       }
       const name = el('h3', 'beagu-store-bolly-name', skin.name);
+      const nameRow = el('div', 'beagu-store-bolly-name-row');
+      nameRow.append(name, infoButton(skin.name + ' 설명 보기', 'storeBollyHint'));
       const tagline = el('p', 'beagu-store-bolly-tagline', skin.tagline);
       const price = el('p', 'beagu-store-bolly-price', skin.price_points > 0 ? '🏐 배구공 ' + fmt(skin.price_points) + '개' : '무료 기본');
       const owned = bollyOwned(skin.id);
@@ -502,7 +522,7 @@
       btn.dataset.storeBollyAction = isOn ? 'equipped' : owned ? 'equip-bolly' : 'purchase-bolly';
       btn.dataset.itemId = skin.id;
       btn.disabled = !!state.busy || isOn;
-      card.append(preview, chips, name, tagline, price, btn);
+      card.append(preview, chips, nameRow, tagline, price, btn);
       return card;
     }));
   }
@@ -806,7 +826,7 @@
       preview.append(el('span', 'beagu-store-slot-caption', state.summary ? '지금 ' + slots + ' / 5칸' : '기본 2칸 · 최대 5칸'));
       const meta = el('div', 'beagu-store-design-meta');
       const nameRow = el('div', 'beagu-store-design-name-row');
-      nameRow.append(el('h3', 'beagu-store-design-name', slot.name), extraPriceEl(slot.price_points));
+      nameRow.append(titleWithInfo(el('h3', 'beagu-store-design-name', slot.name), slot.name + ' 설명 보기', 'storeCompareSlotHint'), extraPriceEl(slot.price_points));
       meta.append(nameRow, el('p', 'beagu-store-design-tagline', slot.tagline));
       const badges = el('div', 'beagu-store-badges');
       badges.append(el('span', 'beagu-store-badge' + (unlocks ? ' owned' : ''), '학교·지역 공용 +1칸'));
@@ -834,7 +854,7 @@
       preview.append(el('strong', 'beagu-store-ticket-count', '🎫 ×' + count), el('span', 'beagu-store-ticket-note', '보관형 · 사용 시 오늘 +5회'));
       const meta = el('div', 'beagu-store-design-meta');
       const nameRow = el('div', 'beagu-store-design-name-row');
-      nameRow.append(el('h3', 'beagu-store-design-name', ticket.name), extraPriceEl(ticket.price_points));
+      nameRow.append(titleWithInfo(el('h3', 'beagu-store-design-name', ticket.name), ticket.name + ' 설명 보기', 'storeTicketHint'), extraPriceEl(ticket.price_points));
       meta.append(nameRow, el('p', 'beagu-store-design-tagline', ticket.tagline));
       const badges = el('div', 'beagu-store-badges');
       if (count > 0) badges.append(el('span', 'beagu-store-badge owned', '보관 중 ' + fmt(count) + '장'));
@@ -868,7 +888,7 @@
         preview.append(buildDecoDemo(deco, '2026 종합 84.2점'));
         const meta = el('div', 'beagu-store-design-meta');
         const nameRow = el('div', 'beagu-store-design-name-row');
-        nameRow.append(el('h3', 'beagu-store-design-name', deco.name), extraPriceEl(deco.price_points));
+        nameRow.append(titleWithInfo(el('h3', 'beagu-store-design-name', deco.name), deco.name + ' 설명 보기', 'storeDecoHint'), extraPriceEl(deco.price_points));
         meta.append(nameRow, el('p', 'beagu-store-design-tagline', deco.tagline));
         const badges = el('div', 'beagu-store-badges');
         badges.append(el('span', 'beagu-store-badge', '모두의 피드 7일'));

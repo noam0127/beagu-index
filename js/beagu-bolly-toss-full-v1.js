@@ -16,7 +16,9 @@
     difficulty: "beagu-bolly-toss-difficulty-v1",
     scores: "beagu-bolly-toss-scores-v1",
     trophies: "beagu-bolly-toss-trophies-v1",
-    hint: "beagu-bolly-toss-hint-v1"
+    hint: "beagu-bolly-toss-hint-v1",
+    sound: "beagu-bolly-toss-sound-v1",
+    last: "beagu-bolly-toss-last-v1"
   };
   const DIFFS = [
     { key: "easy", label: "쉬움", note: "느린 공 · 넓은 세이브 판정 · 바람 없음" },
@@ -176,6 +178,8 @@
     const trophyBtn = $("btfTrophyBtn"), restartTop = $("btfRestart");
     const schoolDlg = $("btfSchoolDlg"), diffDlg = $("btfDiffDlg"), hallDlg = $("btfHallDlg"), endDlg = $("btfEndDlg");
     const diffNote = $("btfDiffNote"), toastEl = $("btfToast");
+    // 2027-01-01 입장 통일: 게임 전 화면(학교 선택 → 「▶ 이 학교로 시작」)과 게임 화면을 나눈다.
+    const startScreen = $("btfStart"), gameWrap = $("btfGame"), startBtn = $("btfStartBtn"), practiceBtn = $("btfStartPractice"), startDetail = $("btfStartDetail"), pickerHome = $("btfStartPickerHome"), schoolMount = $("btfSchoolMount");
 
     let ctrl = null;
     let roundMs = 0;
@@ -186,7 +190,10 @@
     let difficulty = readDifficulty();
     let school = null;
     let hintEl = null;
-    let hintDone = readFlag(KEYS.hint);
+    let hintDone = false;
+    let soundOn = true;
+    try { if (localStorage.getItem(KEYS.sound) === "0") soundOn = false; } catch (_) {}
+    let lastHits = -1;
     let rankFilter = "";
     let hallTab = "trophy";
     let pendingToast = []; // 종료 화면을 닫고 다음 판을 시작할 때 새 트로피를 토스트로도 알려 준다(시트와 겹치지 않게).
@@ -252,12 +259,57 @@
     /* ── HUD ────────────────────────────────────────────────────── */
     function paintHud(state) {
       if (timeEl) timeEl.textContent = (Math.max(0, roundMs) / 1000).toFixed(1);
-      if (hitsEl && state) hitsEl.textContent = String(state.hits | 0);
+      if (hitsEl && state) {
+        const next = String(state.hits | 0);
+        if (hitsEl.textContent !== next) {
+          hitsEl.textContent = next;
+          if (state.state === "live") {
+            hitsEl.classList.remove("is-pop");
+            void hitsEl.offsetWidth;
+            hitsEl.classList.add("is-pop");
+          }
+        }
+      }
       if (bestEl && state) bestEl.textContent = String(Math.max(0, state.best | 0));
+    }
+    function paintSound() {
+      const b = $("btfSound");
+      if (!b) return;
+      b.textContent = soundOn ? "🔊" : "🔇";
+      b.setAttribute("aria-pressed", String(soundOn));
+      b.setAttribute("aria-label", soundOn ? "효과음 끄기" : "효과음 켜기");
+    }
+    function toggleSound() {
+      soundOn = !soundOn;
+      try { localStorage.setItem(KEYS.sound, soundOn ? "1" : "0"); } catch (_) {}
+      if (ctrl && typeof ctrl.setSound === "function") { try { ctrl.setSound(soundOn); } catch (_) {} }
+      paintSound();
+    }
+    // 경기장 바닥·코트 라인 장식(페이지 전용, 입력을 가로막지 않는 aria-hidden 레이어)
+    function decorate(stageEl) {
+      if (!stageEl || stageEl.querySelector(".btf-court")) return;
+      const deco = document.createElement("div");
+      deco.className = "btf-court";
+      deco.setAttribute("aria-hidden", "true");
+      deco.innerHTML = '<svg viewBox="0 0 360 520" preserveAspectRatio="xMidYMid slice" focusable="false">' +
+        '<defs><radialGradient id="btfCourtGlow" cx="50%" cy="8%" r="85%"><stop offset="0%" stop-color="#ffffff" stop-opacity=".75"/><stop offset="70%" stop-color="#ffffff" stop-opacity=".08"/></radialGradient></defs>' +
+        '<rect width="360" height="520" fill="url(#btfCourtGlow)"/>' +
+        '<g fill="none" stroke="#5b8be0" stroke-opacity=".22" stroke-width="1.4">' +
+        '<path d="M-20 520 L120 236 L240 236 L380 520 Z"/>' +
+        '<path d="M40 330 L320 330"/>' +
+        '<path d="M62 520 L132 236"/><path d="M298 520 L228 236"/>' +
+        '<ellipse cx="180" cy="418" rx="92" ry="30"/>' +
+        '<ellipse cx="180" cy="418" rx="44" ry="14"/>' +
+        '</g>' +
+        '<g fill="#7fa7ea" fill-opacity=".24">' +
+        '<circle cx="44" cy="96" r="2.4"/><circle cx="312" cy="132" r="2"/><circle cx="88" cy="188" r="2.2"/><circle cx="292" cy="208" r="1.8"/><circle cx="130" cy="64" r="1.8"/><circle cx="238" cy="82" r="2.2"/><circle cx="196" cy="150" r="1.6"/>' +
+        '</g>' +
+        '</svg>';
+      stageEl.insertBefore(deco, stageEl.firstChild);
     }
     function hideHint() {
       if (hintEl) hintEl.hidden = true;
-      if (!hintDone) { hintDone = true; writeFlag(KEYS.hint); }
+      hintDone = true;
     }
     function paintHint(state) {
       if (!hintEl || hintDone) return;
@@ -304,14 +356,17 @@
           difficulty,
           autoRestart: false,
           waiting: false,
+          sound: soundOn,
           onLose: () => { window.setTimeout(handleLose, 0); }
         });
       } catch (_) { ctrl = null; return; }
       // 힌트는 무대(.toss-stage) 안에 붙여 볼리 좌표 그대로 쓴다(무대가 다시 만들어지면 다시 붙인다).
       const stageEl = host.querySelector(".toss-stage");
       if (hintEl && stageEl && hintEl.parentNode !== stageEl) stageEl.append(hintEl);
+      decorate(stageEl);
       roundMs = 0;
       lastTick = 0;
+      lastHits = -1;
       roundOpen = true;
       try { roundStartBest = ctrl.getState().best | 0; } catch (_) { roundStartBest = 0; }
       const state = (() => { try { return ctrl.getState(); } catch (_) { return null; } })();
@@ -332,10 +387,15 @@
       try { state = ctrl.getState(); } catch (_) { state = null; }
       const hits = state ? state.hits | 0 : 0;
       const saves = state ? state.saves | 0 : 0;
+      const bestCombo = state ? state.bestCombo | 0 : 0;
+      const perfects = state ? state.perfects | 0 : 0;
       const seconds = Math.round(Math.max(0, roundMs) / 100) / 10;
       const at = new Date().toISOString();
       const isRecord = roundStartBest >= 1 && hits > roundStartBest;
       const isFirst = roundStartBest === 0 && hits >= 1;
+      const prevRound = readJSON(KEYS.last, null);
+      const prevHits = prevRound && Number.isFinite(prevRound.hits) ? prevRound.hits | 0 : null;
+      writeJSON(KEYS.last, { hits, at });
       let schoolRank = 0;
       if (school && school.school_id && hits >= 1) {
         recordScore({ school_id: school.school_id, school_name: school.school_name, difficulty, hits, seconds, saves, at });
@@ -346,7 +406,7 @@
       }
       const fresh = awardTrophies({ hits, seconds, saves, difficulty, schoolRank });
       pendingToast = fresh || [];
-      showEnd({ hits, isRecord, isFirst, fresh });
+      showEnd({ hits, isRecord, isFirst, fresh, bestCombo, perfects, prevHits });
     }
     function toastTrophies(fresh) {
       if (!toastEl || !fresh || !fresh.length) return;
@@ -374,7 +434,22 @@
       if (meta) {
         const parts = [DIFF_LABEL[difficulty]];
         if (school && school.school_name) parts.push(school.school_name);
+        if (info.bestCombo >= 2) parts.push("최고 콤보 " + info.bestCombo);
+        if (info.perfects >= 1) parts.push("PERFECT " + info.perfects);
         meta.textContent = parts.join(" · ");
+      }
+      const tipEl = $("btfEndTip");
+      if (tipEl) {
+        const steps = [{ at: 20, icon: "🥉", name: "동메달" }, { at: 40, icon: "🥈", name: "은메달" }, { at: 70, icon: "🥇", name: "금메달" }, { at: 100, icon: "🏆", name: "전설" }];
+        const next = steps.find((x) => info.hits < x.at);
+        const bits = [];
+        if (info.prevHits !== null && info.prevHits !== info.hits) {
+          const d = info.hits - info.prevHits;
+          bits.push(d > 0 ? "지난 판보다 +" + d + "토스!" : "지난 판보다 " + (-d) + "토스 아쉬워요");
+        }
+        if (next) bits.push("다음 목표: " + next.icon + " " + next.name + "까지 " + (next.at - info.hits) + "토스");
+        else bits.push("전설 달성! 한 번 더 도전해 보세요");
+        tipEl.textContent = bits.join(" · ");
       }
       openDialog(endDlg);
     }
@@ -480,9 +555,20 @@
     for (const b of document.querySelectorAll("[data-btf-diff]")) {
       b.addEventListener("click", () => { setDifficulty(b.getAttribute("data-btf-diff")); closeDialog(diffDlg); });
     }
-    if (schoolBtn) schoolBtn.addEventListener("click", () => { ensurePicker(); openDialog(schoolDlg); });
+    if (schoolBtn) schoolBtn.addEventListener("click", () => { ensurePicker(); movePickerTo(schoolMount); openDialog(schoolDlg); });
     window.addEventListener("load", () => { ensurePicker(); syncTop(); });
+    window.addEventListener("load", paintStart);
+    if (startBtn) startBtn.addEventListener("click", () => {
+      const chosen = picker && typeof picker.get === "function" ? picker.get() : null;
+      if (chosen && chosen.eligible === true) { beginFromStart(true); return; }
+      if (chosen && picker && typeof picker.resetForChange === "function") picker.resetForChange();
+      else if (picker && typeof picker.focus === "function") picker.focus();
+    });
+    if (practiceBtn) practiceBtn.addEventListener("click", () => beginFromStart(false));
     if (trophyBtn) trophyBtn.addEventListener("click", () => showHall("trophy"));
+    const soundBtn = $("btfSound");
+    if (soundBtn) soundBtn.addEventListener("click", () => { toggleSound(); });
+    paintSound();
     if (restartTop) restartTop.addEventListener("click", () => { closeDialog(endDlg); restartGame(); });
     for (const b of document.querySelectorAll("[data-btf-tab]")) {
       b.addEventListener("click", () => {
@@ -501,8 +587,9 @@
       if (!dlg) continue;
       dlg.addEventListener("click", (event) => { if (event.target === dlg) closeDialog(dlg); });
     }
-    // 학교를 고르지 않고 첫 팝업을 닫으면 — 학교 없이 바로 플레이할 수 있고, 한 번만 안내한다.
+    // 학교 시트를 닫으면 선택기를 제자리(게임 전 화면)로 돌려놓는다. 학교를 고르지 않고 닫으면 한 번만 안내한다.
     if (schoolDlg) schoolDlg.addEventListener("close", () => {
+      movePickerTo(pickerHome);
       const chosen = picker && typeof picker.get === "function" ? picker.get() : school;
       if (chosen && chosen.school_id) return;
       if (schoolDismissToastShown) return;
@@ -526,13 +613,13 @@
         syncTop();
         window.setTimeout(syncTop, 400);
         window.setTimeout(syncTop, 1400);
-        start();
-        window.setTimeout(() => openSchoolFirst(0), 260);
+        showStart();
       } else {
         stop();
         if (endDlg && endDlg.open) closeDialog(endDlg);
         document.body.classList.remove("btf-open");
         main.hidden = true;
+        showStartScreenOnly();
       }
     });
     window.addEventListener("resize", syncTop);
@@ -548,7 +635,6 @@
     /* ── 공용 학교 선택기(다른 게임과 같은 부품) ────────────────── */
     // 이 모듈은 곧바로 돌고 arcade-school-picker 는 defer 로 늦게 오므로, 처음 필요한 때(또는 load 뒤) 만든다.
     let picker = null;
-    let schoolFirstShown = false;
     let schoolDismissToastShown = false;
     function ensurePicker() {
       if (picker) return picker;
@@ -557,24 +643,12 @@
         picker = new window.ArcadeSchoolPicker("#btfSchoolPicker");
         picker.onChange = (next) => {
           onSchoolChange(next);
+          paintStart();
           if (next && next.school_id && schoolDlg && schoolDlg.open) window.setTimeout(() => closeDialog(schoolDlg), 350);
         };
         if (picker.get && picker.get()) onSchoolChange(picker.get());
       } catch (_) { picker = null; }
       return picker;
-    }
-
-    /* ── 첫 팝업: 학교명 선택 ─────────────────────────────────────── */
-    // 페이지에 들어오면(로딩·Lv.2 게이트 통과 뒤) 학교 선택 시트를 먼저 띄운다.
-    // ?school_id= 나 이 탭 세션에 이미 고른 학교가 있으면 그 학교를 그대로 쓰고 팝업은 띄우지 않는다.
-    // 고르지 않고 닫아도 바로 플레이할 수 있고, 「학교를 고르면 기록이 순위표에 쌓여요」를 한 번 알려 준다.
-    function hasSavedSchool() {
-      try {
-        const fromUrl = new URLSearchParams(window.location.search).get("school_id");
-        if (fromUrl && /^[A-Z0-9]{7}$/.test(fromUrl)) return true;
-        const stored = window.sessionStorage && window.sessionStorage.getItem("beagu-arcade-school-id");
-        return /^[A-Z0-9]{7}$/.test(stored || "");
-      } catch (_) { return false; }
     }
     function notify(text) {
       if (!toastEl || !text) return;
@@ -582,22 +656,59 @@
       toastEl.classList.add("is-show");
       window.setTimeout(() => toastEl.classList.remove("is-show"), 2200);
     }
-    function openSchoolFirst(attempt) {
-      if (schoolFirstShown) return;
-      if (main.hidden) return;
+    // 선택기 노드를 게임 전 화면과 학교 시트 사이에서 옮긴다(같은 선택기 하나만 쓴다).
+    function movePickerTo(target) {
+      const node = $("btfSchoolPicker");
+      if (!node || !target || node.parentNode === target) return;
+      target.append(node);
+    }
+
+    /* ── 게임 전 화면(입장 통일): 학교 선택 → 「▶ 이 학교로 시작」 ─────── */
+    // 게이트를 통과하면 바로 게임을 시작하지 않고, 게임 전 화면에서 학교를 고른 뒤 시작한다.
+    // ?school_id= 나 이 탭 세션에 이미 고른 학교가 있으면 선택기가 복원해 시작 버튼을 바로 켠다.
+    // 「🏫 학교 없이 연습하기」로 학교 없이도 바로 시작할 수 있다. 시작 전에는 타이머도 공도 없다.
+    function paintStart() {
       const p = ensurePicker();
-      if (!p) {
-        if ((attempt || 0) < 10) window.setTimeout(() => openSchoolFirst((attempt || 0) + 1), 200);
+      const chosen = p && typeof p.get === "function" ? p.get() : null;
+      const entry = window.ArcadeGameEntry;
+      if (entry) {
+        entry.applyButton(startBtn, chosen);
+        if (startDetail) { startDetail.textContent = entry.detail(chosen); startDetail.hidden = !startDetail.textContent; }
+      } else if (startBtn) {
+        startBtn.textContent = chosen && chosen.eligible === true ? "▶ 이 학교로 시작" : chosen ? "🏫 다른 학교 검색" : "🏫 학교 선택하기";
+        if (startDetail) { startDetail.textContent = chosen ? (chosen.eligible === true ? "" : "2026년 조사 참여 후 시작 가능") : "게임 난이도는 고른 학교가 정합니다."; startDetail.hidden = !startDetail.textContent; }
+      }
+      if (startBtn) startBtn.disabled = false;
+    }
+    function showStartScreenOnly() {
+      if (startScreen) startScreen.hidden = false;
+      if (gameWrap) gameWrap.hidden = true;
+      movePickerTo(pickerHome);
+    }
+    function showStart() {
+      stop();
+      showStartScreenOnly();
+      paintStart();
+      syncTop();
+      // 선택기의 ?school_id=·세션 복원은 비동기라 복원이 끝난 뒤 한 번 더 그린다(onChange→paintStart).
+      window.setTimeout(paintStart, 400);
+    }
+    function beginFromStart(withSchool) {
+      if (!startScreen || startScreen.hidden) return;
+      const p = ensurePicker();
+      const chosen = p && typeof p.get === "function" ? p.get() : null;
+      if (withSchool && (!chosen || chosen.eligible !== true)) {
+        if (chosen && p && typeof p.resetForChange === "function") p.resetForChange();
+        else if (p && typeof p.focus === "function") p.focus();
         return;
       }
-      schoolFirstShown = true;
-      const saved = hasSavedSchool();
-      if (saved) {
-        // 저장된 학교 복원은 선택기가 스스로 한다(복원되면 onChange → onSchoolChange).
-        if (p.get && p.get() && p.get().school_id) onSchoolChange(p.get());
-        return;
-      }
-      openDialog(schoolDlg);
+      if (withSchool) onSchoolChange(chosen);
+      else { school = null; paintSchool(); }
+      if (startScreen) startScreen.hidden = true;
+      if (gameWrap) gameWrap.hidden = false;
+      syncTop();
+      start();
+      window.setTimeout(syncTop, 120);
     }
 
     // 첫 한 번만 보이는 탭 힌트 — 볼리 옆에 반투명 손가락
@@ -612,8 +723,8 @@
     paintDifficulty();
     paintSchool();
     paintRankFilter();
-    // 게이트가 이미 열어 둔 뒤에 이 스크립트가 돌았을 때(재방문·뒤로가기)도 그대로 시작한다.
-    if (!main.hidden) { document.body.classList.add("btf-open"); syncTop(); start(); window.setTimeout(() => openSchoolFirst(0), 260); }
+    // 게이트가 이미 열어 둔 뒤에 이 스크립트가 돌았을 때(재방문·뒤로가기)도 게임 전 화면을 보여 준다.
+    if (!main.hidden) { document.body.classList.add("btf-open"); syncTop(); showStart(); }
   }
 
   if (document.getElementById("teacher-bolly-toss-mount")) init();

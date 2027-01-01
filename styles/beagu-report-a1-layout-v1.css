@@ -1,0 +1,1010 @@
+/* school-report.html A안 1단계 (2027-01-01 #69961·#69998) — HTML/CSS 레이아웃 레이어
+   + A안 후속 reporta2 (#70128·#70143·#70154·#70185): 막대 위 전국 평균 세로선(|) · 주황/초록 막대 · 하단 메뉴 ‘3기준·8분야’
+   · 데스크탑(≥1100px) 3열: 기본카드 | 3기준·8분야 부담 지수 | 역대 설문결과
+   · 모바일(<1100px) 3탭: 기본카드 / 3기준·8분야 / 역대 설문
+   · 이 파일의 모든 규칙은 html[data-report-a1="on"] 아래에서만 동작한다.
+     js/beagu-report-a1-layout-v1.js 가 없으면(계약 테스트의 allow-list 등) 기존 화면 그대로다. */
+html[data-report-a1="on"] body.beagu-page-report #mainContent:not([hidden]) {
+  display: block !important;
+  min-width: 0;
+  max-width: 100%;
+}
+html[data-report-a1="on"] body.beagu-page-report #mainContent > #reportA1Grid {
+  display: grid;
+  grid-template-columns: minmax(0, 0.96fr) minmax(0, 1fr) minmax(0, 1.06fr);
+  gap: 14px 16px;
+  align-items: start;
+  min-width: 0;
+  margin: 0 0 14px;
+}
+html[data-report-a1="on"] body.beagu-page-report #reportA1Grid > [data-a1-col] {
+  display: block;
+  min-width: 0;
+  max-width: 100%;
+}
+html[data-report-a1="on"] body.beagu-page-report #mainContent #reportA1Tabs {
+  display: none;
+}
+
+/* ── 왼쪽: 학교 기본카드 · 공시 · 승진가산점 · 배구지수 요약 · 역대 백분위 ── */
+html[data-report-a1="on"] body.beagu-page-report #reportA1ColLeft #reportSchoolBasics {
+  margin-bottom: 0 !important;
+  min-height: 0 !important;
+}
+html[data-report-a1="on"] body.beagu-page-report #reportA1ColLeft #reportSchoolBasics .beagu-report-desktop-overview {
+  grid-template-columns: minmax(0, 1fr) !important;
+  gap: 12px !important;
+}
+html[data-report-a1="on"] body.beagu-page-report #reportA1ColLeft #reportSchoolBasics #reportSchoolFacts {
+  border-inline-start: 0 !important;
+  padding-inline-start: 0 !important;
+  border-top: 1px solid #e2e8f0 !important;
+  padding-top: 12px !important;
+}
+html[data-report-a1="on"] body.beagu-page-report #reportA1ColLeft #reportBasicCard {
+  min-height: 0 !important;
+  padding: 0 !important;
+  border-radius: 0 !important;
+  background: transparent !important;
+}
+html[data-report-a1="on"] body.beagu-page-report #reportA1ColLeft #reportBasicCard [data-domain26-locked] {
+  display: none !important;
+}
+html[data-report-a1="on"] body.beagu-page-report #reportA1ColLeft #reportFacilities {
+  display: block;
+  margin: 12px 0 0 !important;
+  min-width: 0;
+}
+html[data-report-a1="on"] body.beagu-page-report #reportA1ColLeft #reportFacilities[hidden] {
+  display: none !important;
+}
+html[data-report-a1="on"] body.beagu-page-report #reportA1ColLeft #schoolRecordInvite.latest-year-status {
+  display: none !important;
+}
+html[data-report-a1="on"] body.beagu-page-report #reportA1ColLeft #reportPublicBasics2026 .glory-facts,
+html[data-report-a1="on"] body.beagu-page-report #reportA1ColLeft #reportPublicBasics2026 .glory-facts:not(:has(.beagu-historical-mean)) {
+  grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+  gap: 10px 14px !important;
+}
+html[data-report-a1="on"] body.beagu-page-report #reportA1ColLeft #reportReferenceFacts .report-reference-grid {
+  grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+}
+html[data-report-a1="on"] body.beagu-page-report #reportA1ColLeft #reportPublicBasics2026 .glory-fact-value,
+html[data-report-a1="on"] body.beagu-page-report #reportA1ColLeft #reportReferenceFacts .report-reference-value {
+  font-size: 16px !important;
+}
+html[data-report-a1="on"] body.beagu-page-report #reportA1ColLeft #reportPublicBasics2026 {
+  padding: 0 !important;
+  border: 0 !important;
+  background: transparent !important;
+  box-shadow: none !important;
+}
+html[data-report-a1="on"] body.beagu-page-report #reportA1ColLeft #reportReferenceFacts {
+  padding: 0 !important;
+  border: 0 !important;
+  background: transparent !important;
+  box-shadow: none !important;
+  margin: 0 !important;
+}
+
+/* ── 가운데: 3기준·8분야 부담 지수 ── */
+html[data-report-a1="on"] body.beagu-page-report #reportA1ColCenter {
+  display: block;
+  min-width: 0;
+  background: #fff;
+  border: 1px solid #d9e2ef;
+  border-radius: 14px;
+  padding: 14px;
+  box-sizing: border-box;
+}
+html[data-report-a1="on"] #reportA1CenterHead {
+  margin: 0 0 10px;
+}
+html[data-report-a1="on"] #reportA1CenterHead h2 {
+  margin: 0 0 4px;
+  font-size: 18px;
+  line-height: 1.4;
+  font-weight: 800;
+  letter-spacing: -.03em;
+  color: #183153;
+}
+html[data-report-a1="on"] #reportA1CenterHead p {
+  margin: 0;
+  font-size: 12px;
+  line-height: 1.6;
+  color: #516782;
+  word-break: keep-all;
+  overflow-wrap: anywhere;
+}
+html[data-report-a1="on"] .a1-chip-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 5px;
+  margin: 8px 0 0;
+}
+html[data-report-a1="on"] .a1-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 2px 7px;
+  border-radius: 999px;
+  font-size: 11px;
+  font-weight: 800;
+  line-height: 1.5;
+  white-space: nowrap;
+  border: 1px solid transparent;
+}
+html[data-report-a1="on"] .a1-chip-school {
+  color: #fff;
+  background: #1f4fb3;
+  border-color: #1f4fb3;
+}
+html[data-report-a1="on"] .a1-chip-ref {
+  color: #334e6f;
+  background: #eef3fb;
+  border-color: #c7d5ea;
+}
+html[data-report-a1="on"] .a1-chip-year {
+  color: #14416f;
+  background: #e7f1ff;
+  border-color: #b9d2f4;
+}
+html[data-report-a1="on"] #reportA1CenterCharts > .a1-chart-card {
+  margin: 0 0 12px;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  box-shadow: none;
+  min-width: 0;
+}
+html[data-report-a1="on"] #reportA1CenterCharts > .a1-chart-card:last-child {
+  margin-bottom: 0;
+}
+html[data-report-a1="on"] #reportA1CenterCharts .a1-chart-tags {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 5px;
+  margin: 0 0 4px;
+}
+html[data-report-a1="on"] #reportA1CenterCharts .a1-badge-legend {
+  margin: 6px 0 0;
+  padding: 7px 9px;
+  border: 1px dashed #c7d5ea;
+  border-radius: 9px;
+  background: #f7faff;
+  font-size: 11.5px;
+  line-height: 1.55;
+  color: #3d5574;
+  word-break: keep-all;
+  overflow-wrap: anywhere;
+}
+/* 기존 kr3x8 막대(.beagu-domain-bar)는 JS가 <button>으로 바꿔 클릭·키보드 접근을 준다. */
+html[data-report-a1="on"] #reportA1CenterCharts button.beagu-domain-bar {
+  display: block;
+  width: 100%;
+  box-sizing: border-box;
+  margin: 0;
+  padding: 8px 9px;
+  border: 1px solid transparent;
+  border-radius: 10px;
+  background: #fbfdff;
+  font: inherit;
+  color: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+html[data-report-a1="on"] #reportA1CenterCharts button.beagu-domain-bar > div {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 8px;
+  min-width: 0;
+}
+html[data-report-a1="on"] #reportA1CenterCharts button.beagu-domain-bar > div > b {
+  display: inline-flex;
+  align-items: center;
+  min-width: 0;
+  flex: 1 1 auto;
+  font-size: 13.5px;
+  line-height: 1.4;
+  font-weight: 750;
+  color: #1c375f;
+  word-break: keep-all;
+  overflow-wrap: anywhere;
+}
+html[data-report-a1="on"] #reportA1CenterCharts button.beagu-domain-bar strong {
+  flex: 0 0 auto;
+  white-space: nowrap;
+  font-size: 14px;
+  font-variant-numeric: tabular-nums;
+  color: #214ec0;
+}
+html[data-report-a1="on"] #reportA1CenterCharts button.beagu-domain-bar::after {
+  content: "연결 문항 보기 ›";
+  display: block;
+  margin-top: 5px;
+  font-size: 11px;
+  font-weight: 700;
+  color: #2f63d1;
+}
+html[data-report-a1="on"] #reportA1CenterCharts button.beagu-domain-bar:hover,
+html[data-report-a1="on"] #reportA1CenterCharts button.beagu-domain-bar:focus-visible {
+  background: #eef4ff;
+  border-color: #a9c4f5;
+  outline: none;
+}
+html[data-report-a1="on"] #reportA1CenterCharts button.beagu-domain-bar[aria-pressed="true"] {
+  background: #e4eeff;
+  border-color: #2f63d1;
+}
+html[data-report-a1="on"] #reportA1CenterCharts .kr-scores {
+  padding: 4px 0 6px;
+}
+
+/* ── 전국 평균 비교(#70128·#70143): 범례 · 주황/초록 막대 · 세로선(|) · 행 라벨 ──
+   주황(#e5692d·숫자 #b74714) = 전국 평균보다 부담 큼, 초록(#00786c) = 평균 이하,
+   세로선(#0c2245) = 전국 평균. 비교 평균이 없는 항목은 기존 파랑 막대 그대로 둔다. */
+html[data-report-a1="on"] #reportA1CenterCharts .a1-avg-legend {
+  display: block;
+  margin: 0 0 8px;
+  padding: 6px 9px;
+  border: 1px solid #dbe5f2;
+  border-radius: 9px;
+  background: #f7faff;
+  font-size: 11px;
+  line-height: 1.5;
+  color: #3d5574;
+  word-break: keep-all;
+  overflow-wrap: anywhere;
+}
+html[data-report-a1="on"] #reportA1CenterCharts .a1-avg-legend-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 2px 8px;
+}
+html[data-report-a1="on"] #reportA1CenterCharts .a1-avg-legend-title {
+  font-weight: 800;
+  color: #183153;
+}
+html[data-report-a1="on"] #reportA1CenterCharts .a1-avg-legend-keys {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 2px 10px;
+  margin-top: 1px;
+}
+html[data-report-a1="on"] #reportA1CenterCharts .a1-avg-legend .a1-lg {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  white-space: nowrap;
+}
+html[data-report-a1="on"] #reportA1CenterCharts .a1-sw {
+  display: inline-block;
+  flex: 0 0 auto;
+  width: 10px;
+  height: 10px;
+  border-radius: 2px;
+}
+html[data-report-a1="on"] #reportA1CenterCharts .a1-sw-above { background: #e5692d; }
+html[data-report-a1="on"] #reportA1CenterCharts .a1-sw-below { background: #00786c; }
+html[data-report-a1="on"] #reportA1CenterCharts .a1-sw-line {
+  width: 2px;
+  height: 13px;
+  border-radius: 1px;
+  background: #0c2245;
+}
+html[data-report-a1="on"] #reportA1CenterCharts .a1-avg-source {
+  font-size: 10.5px;
+  color: #5b6f8a;
+  white-space: nowrap;
+}
+/* 세로선이 막대 트랙 위아래로 살짝 튀어나오도록 넘침을 허용한다. */
+html[data-report-a1="on"] #reportA1CenterCharts .a1-bar-above .beagu-domain-track,
+html[data-report-a1="on"] #reportA1CenterCharts .a1-bar-below .beagu-domain-track {
+  position: relative;
+  overflow: visible;
+}
+html[data-report-a1="on"] #reportA1CenterCharts .a1-avg-line {
+  position: absolute;
+  top: -3px;
+  bottom: -3px;
+  width: 2px;
+  height: auto;
+  margin: 0;
+  background: #0c2245;
+  border-radius: 1px;
+  transform: translateX(-1px);
+  z-index: 2;
+  pointer-events: none;
+}
+html[data-report-a1="on"] #reportA1CenterCharts .a1-avg-label {
+  display: block;
+  flex: 0 0 100%;
+  margin: 3px 0 0;
+  text-align: right;
+  white-space: nowrap;
+  font-size: 10.5px;
+  line-height: 1.35;
+  font-weight: 700;
+  color: #516782;
+  font-variant-numeric: tabular-nums;
+}
+html[data-report-a1="on"] #reportA1CenterCharts .a1-avg-label::before {
+  content: "│ ";
+  font-weight: 800;
+  color: #0c2245;
+}
+html[data-report-a1="on"] #reportA1CenterCharts .a1-bar-above .beagu-domain-track > span:not(.a1-avg-line) { background: #e5692d; }
+html[data-report-a1="on"] #reportA1CenterCharts .a1-bar-below .beagu-domain-track > span:not(.a1-avg-line) { background: #00786c; }
+html[data-report-a1="on"] #reportA1CenterCharts button.beagu-domain-bar.a1-bar-above strong,
+html[data-report-a1="on"] #reportA1CenterCharts .db-topic.a1-bar-above .db-number > b,
+html[data-report-a1="on"] #reportA1CenterCharts .db-topic.a1-bar-above .db-number > b small { color: #b74714; }
+html[data-report-a1="on"] #reportA1CenterCharts button.beagu-domain-bar.a1-bar-below strong,
+html[data-report-a1="on"] #reportA1CenterCharts .db-topic.a1-bar-below .db-number > b,
+html[data-report-a1="on"] #reportA1CenterCharts .db-topic.a1-bar-below .db-number > b small { color: #00786c; }
+
+/* ── 하단 빠른 메뉴(#reportActionDock)에 ‘3기준·8분야’ 추가 (#70185) ── */
+html[data-report-a1="on"] #reportActionDock .report-dock-inner {
+  grid-template-columns: repeat(9, minmax(0, 1fr));
+}
+html[data-report-a1="on"] #reportActionDock #reportDockMeasures .report-dock-label {
+  font-size: 11px;
+  letter-spacing: -.03em;
+}
+html[data-report-a1="on"] #reportActionDock #reportDockMeasures .report-dock-glyph {
+  display: block;
+  height: 20px;
+  font-size: 18px;
+  line-height: 20px;
+}
+html[data-report-a1="on"] #reportActionDock #reportDockMeasures[data-locked="true"]::after {
+  content: "🔒";
+  position: absolute;
+  right: 2px;
+  top: 2px;
+  font-size: 11px;
+  line-height: 1;
+}
+@media (max-width: 768px), (pointer: coarse) and (orientation: landscape) and (max-width: 1024px) and (max-height: 540px) {
+  html[data-report-a1="on"] #reportActionDock .report-dock-inner {
+    grid-template-columns: repeat(5, minmax(0, 1fr));
+  }
+}
+/* 데스크탑에서 ‘3기준·8분야’로 이동할 때 가운데 열을 잠시 강조한다. */
+html[data-report-a1="on"] #reportA1ColCenter {
+  scroll-margin-top: 12px;
+}
+html[data-report-a1="on"] #reportA1ColCenter.a1-jump-flash {
+  border-color: #2f63d1;
+  box-shadow: 0 0 0 3px #2f63d1, 0 10px 22px rgba(24, 49, 90, .18);
+}
+html[data-report-a1="on"] #reportA1CenterCharts .db-layout .db-header {
+  display: none;
+}
+html[data-report-a1="on"] #reportA1CenterCharts div.db-topic {
+  padding: 10px 8px;
+  border-radius: 10px;
+  cursor: pointer;
+}
+html[data-report-a1="on"] #reportA1CenterCharts div.db-topic:hover {
+  background: #f3f8ff;
+}
+html[data-report-a1="on"] #reportA1CenterCharts div.db-topic.a1-selected {
+  background: #e4eeff;
+  box-shadow: inset 3px 0 0 #2f63d1;
+}
+html[data-report-a1="on"] #reportA1CenterCharts .db-layout .db-refs {
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+}
+html[data-report-a1="on"] #reportA1CenterCharts .a1-topic-jump {
+  display: inline-flex;
+  align-items: center;
+  min-height: 32px;
+  margin: 6px 0 0;
+  padding: 4px 8px;
+  border: 1px solid #bdd0ef;
+  border-radius: 8px;
+  background: #fff;
+  color: #2451b8;
+  font: inherit;
+  font-size: 11.5px;
+  font-weight: 800;
+  cursor: pointer;
+}
+html[data-report-a1="on"] #reportA1CenterCharts .a1-topic-jump:hover,
+html[data-report-a1="on"] #reportA1CenterCharts .a1-topic-jump:focus-visible {
+  background: #eef4ff;
+  outline: none;
+}
+html[data-report-a1="on"] #reportA1CenterLock,
+html[data-report-a1="on"] #reportA1CenterEmpty {
+  padding: 4px 2px 2px;
+}
+/* 공개 승인된 3기준·8분야 지수가 없는 학교(Lv.1): 빈 화면 대신 잠금 카드와 같은 결의 안내 상자로 보여 준다.
+   항목이 없을 때는 ‘항목을 누르면…’ 머리 설명을 감춘다. */
+html[data-report-a1="on"] #reportA1CenterEmpty {
+  margin: 0;
+  padding: 13px 14px;
+  border: 1px solid #d9e2ef;
+  border-radius: 12px;
+  background: #f7faff;
+  color: #475c7a;
+  font-size: 13px;
+  font-weight: 600;
+  line-height: 1.7;
+  word-break: keep-all;
+  overflow-wrap: anywhere;
+}
+html[data-report-a1="on"] #reportA1ColCenter:has(#reportA1CenterEmpty:not([hidden])) #reportA1CenterHead p {
+  display: none;
+}
+html[data-report-a1="on"] .a1-lock-box {
+  border: 1px solid #d9e2ef;
+  border-radius: 12px;
+  background: #f7faff;
+  padding: 13px 14px;
+}
+html[data-report-a1="on"] .a1-lock-box .a1-lock-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 2px 8px;
+  border-radius: 999px;
+  background: #e8eef8;
+  color: #32496b;
+  font-size: 12px;
+  font-weight: 800;
+}
+html[data-report-a1="on"] .a1-lock-box strong {
+  display: block;
+  margin: 8px 0 4px;
+  font-size: 15px;
+  line-height: 1.45;
+  color: #183153;
+}
+html[data-report-a1="on"] .a1-lock-box p {
+  margin: 0;
+  font-size: 12.5px;
+  line-height: 1.65;
+  color: #475c7a;
+  word-break: keep-all;
+  overflow-wrap: anywhere;
+}
+html[data-report-a1="on"] .a1-lock-box button.a1-unlock {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 44px;
+  margin-top: 10px;
+  padding: 6px 14px;
+  border: 1px solid #2b59c3;
+  border-radius: 10px;
+  background: #2b59c3;
+  color: #fff;
+  font: inherit;
+  font-size: 13px;
+  font-weight: 800;
+  cursor: pointer;
+}
+html[data-report-a1="on"] .a1-name-list {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 5px;
+  margin: 9px 0 0;
+  padding: 0;
+  list-style: none;
+}
+html[data-report-a1="on"] .a1-name-list li {
+  padding: 3px 8px;
+  border-radius: 8px;
+  background: #eff4fb;
+  border: 1px solid #d5e0f0;
+  font-size: 11.5px;
+  font-weight: 700;
+  color: #35517a;
+}
+html[data-report-a1="on"] .a1-name-list li.a1-name-crit {
+  background: #e8f0ff;
+  border-color: #b9d0f2;
+  color: #1d4694;
+}
+
+/* ── 오른쪽: 역대 설문결과 패널 ── */
+html[data-report-a1="on"] body.beagu-page-report #reportA1ColRight {
+  display: block;
+  min-width: 0;
+}
+html[data-report-a1="on"] #reportA1RightHead {
+  background: #fff;
+  border: 1px solid #d9e2ef;
+  border-radius: 14px;
+  padding: 13px 14px 12px;
+  margin: 0 0 10px;
+  min-width: 0;
+}
+html[data-report-a1="on"] #reportA1RightHead .a1-right-top {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 8px;
+}
+html[data-report-a1="on"] #reportA1RightHead h2 {
+  margin: 0;
+  font-size: 18px;
+  line-height: 1.4;
+  font-weight: 800;
+  letter-spacing: -.03em;
+  color: #183153;
+}
+html[data-report-a1="on"] #reportA1RightHead .a1-right-sub {
+  margin: 3px 0 0;
+  font-size: 12px;
+  line-height: 1.55;
+  color: #516782;
+  word-break: keep-all;
+}
+html[data-report-a1="on"] #reportA1RightHead #comparisonHelp {
+  flex: 0 0 auto;
+  min-height: 34px;
+  white-space: nowrap;
+}
+html[data-report-a1="on"] #reportA1YearTabs {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin: 10px 0 0;
+}
+html[data-report-a1="on"] #reportA1YearTabs button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 52px;
+  min-height: 40px;
+  padding: 4px 10px;
+  border: 1px solid #cfdcec;
+  border-radius: 9px;
+  background: #f5f8fd;
+  color: #2a476e;
+  font: inherit;
+  font-size: 13px;
+  font-weight: 800;
+  cursor: pointer;
+}
+html[data-report-a1="on"] #reportA1YearTabs button[aria-selected="true"] {
+  background: #2b59c3;
+  border-color: #2b59c3;
+  color: #fff;
+}
+html[data-report-a1="on"] #reportA1SearchWrap {
+  display: flex;
+  gap: 6px;
+  margin: 9px 0 0;
+}
+html[data-report-a1="on"] #reportA1Search {
+  flex: 1 1 auto;
+  min-width: 0;
+  min-height: 42px;
+  box-sizing: border-box;
+  padding: 8px 11px;
+  border: 1px solid #c3d3e8;
+  border-radius: 10px;
+  background: #fff;
+  color: #172b4d;
+  font: inherit;
+  font-size: 14px;
+}
+html[data-report-a1="on"] #reportA1SearchClear {
+  flex: 0 0 auto;
+  min-height: 42px;
+  padding: 6px 11px;
+  border: 1px solid #cfdcec;
+  border-radius: 10px;
+  background: #f2f6fc;
+  color: #35517a;
+  font: inherit;
+  font-size: 12px;
+  font-weight: 800;
+  cursor: pointer;
+}
+html[data-report-a1="on"] #reportA1SearchStatus {
+  margin: 6px 1px 0;
+  font-size: 11.5px;
+  line-height: 1.5;
+  color: #516782;
+}
+html[data-report-a1="on"] #reportA1FilterBar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px 8px;
+  margin: 9px 0 0;
+  padding: 8px 10px;
+  border: 1px solid #9dbcf0;
+  border-radius: 10px;
+  background: #eaf2ff;
+}
+html[data-report-a1="on"] #reportA1FilterBar[hidden] {
+  display: none !important;
+}
+html[data-report-a1="on"] #reportA1FilterBar .a1-filter-text {
+  flex: 1 1 150px;
+  min-width: 0;
+  font-size: 12.5px;
+  font-weight: 800;
+  line-height: 1.5;
+  color: #163d85;
+  overflow-wrap: anywhere;
+}
+html[data-report-a1="on"] #reportA1FilterBar button {
+  flex: 0 0 auto;
+  min-height: 36px;
+  padding: 5px 10px;
+  border: 1px solid #2f63d1;
+  border-radius: 8px;
+  background: #fff;
+  color: #1d4694;
+  font: inherit;
+  font-size: 12px;
+  font-weight: 800;
+  cursor: pointer;
+}
+
+html[data-report-a1="on"] body.beagu-page-report #reportA1ColRight #reportHistory {
+  display: block !important;
+  background: transparent !important;
+  border: 0 !important;
+  border-radius: 0 !important;
+  box-shadow: none !important;
+  padding: 0 !important;
+  margin: 0 !important;
+  min-width: 0;
+}
+html[data-report-a1="on"] body.beagu-page-report #reportA1ColRight #reportHistory[hidden] {
+  display: none !important;
+}
+html[data-report-a1="on"] body.beagu-page-report #reportA1ColRight #reportHistory .beagu-report-history-controls {
+  padding: 0;
+  margin: 0;
+}
+html[data-report-a1="on"] body.beagu-page-report #reportA1ColRight #reportHistory .section-top {
+  display: none !important;
+}
+html[data-report-a1="on"] body.beagu-page-report #reportA1ColRight #reportHistorySummary {
+  margin: 0 2px 6px;
+}
+html[data-report-a1="on"] body.beagu-page-report #reportA1ColRight #beaguYearGraph {
+  margin: 0 0 8px;
+  border-radius: 12px;
+  overflow: hidden;
+  min-width: 0;
+}
+html[data-report-a1="on"] body.beagu-page-report #reportA1ColRight #reportSurvey {
+  display: none !important;
+}
+html[data-report-a1="on"] body.beagu-page-report #reportA1ColRight #reportHistory #historyYears {
+  display: block;
+  margin: 0;
+}
+html[data-report-a1="on"] body.beagu-page-report #reportA1ColRight #historyYears > details {
+  display: block;
+  margin: 0 0 10px;
+  border: 1px solid #d3dfef;
+  border-radius: 12px;
+  background: #fff;
+  overflow: clip;
+  min-width: 0;
+}
+html[data-report-a1="on"] body.beagu-page-report #reportA1ColRight #historyYears > details:not([open]) {
+  display: none !important;
+}
+html[data-report-a1="on"] body.beagu-page-report #reportA1ColRight #historyYears > details > summary {
+  display: flex;
+  align-items: center;
+  min-height: 44px;
+  box-sizing: border-box;
+  padding: 8px 12px;
+  margin: 0;
+  background: #f1f6ff;
+  border-bottom: 1px solid #dbe6f5;
+  color: #1c3f77;
+  font-size: 13px;
+  font-weight: 800;
+  line-height: 1.5;
+  cursor: pointer;
+  list-style: none;
+}
+html[data-report-a1="on"] body.beagu-page-report #reportA1ColRight #historyYears > details > summary::-webkit-details-marker {
+  display: none;
+}
+html[data-report-a1="on"] body.beagu-page-report #reportA1ColRight #historyYears > details > .report-body {
+  display: block;
+  width: 100%;
+  min-width: 0;
+  box-sizing: border-box;
+  padding: 12px !important;
+  margin: 0 !important;
+  border: 0 !important;
+  border-radius: 0 !important;
+  background: #fff !important;
+  box-shadow: none !important;
+}
+html[data-report-a1="on"] body.beagu-page-report #reportA1ColRight #historyYears .report-body > .report-title {
+  margin: 0 0 8px;
+}
+html[data-report-a1="on"] body.beagu-page-report #reportA1ColRight #historyYears .report-title h3 {
+  font-size: 17px;
+}
+html[data-report-a1="on"] body.beagu-page-report #reportA1ColRight #historyYears .controls-bar {
+  display: none !important;
+}
+html[data-report-a1="on"] body.beagu-page-report #reportA1ColRight #historyYears .school-survey-snapshot {
+  padding: 10px 11px;
+  border-radius: 12px;
+}
+html[data-report-a1="on"] body.beagu-page-report #reportA1ColRight #historyYears .metric-row {
+  gap: 6px;
+}
+html[data-report-a1="on"] body.beagu-page-report #reportA1ColRight #historyYears .category-nav {
+  gap: 5px;
+}
+html[data-report-a1="on"] body.beagu-page-report #reportA1ColRight #historyYears .question-row {
+  padding: 12px 10px;
+}
+html[data-report-a1="on"] body.beagu-page-report #reportA1ColRight #historyYears .a1-row-hidden {
+  display: none !important;
+}
+html[data-report-a1="on"] body.beagu-page-report #reportA1ColRight #historyYears .question-row.a1-linked {
+  background: #f2f7ff;
+  box-shadow: inset 3px 0 0 #2f63d1;
+}
+html[data-report-a1="on"] body.beagu-page-report #reportA1ColRight #historyYears .category-group.a1-group-hidden {
+  display: none !important;
+}
+html[data-report-a1="on"] body.beagu-page-report #reportA1ColRight #historyYears .approved-summary[data-a1-empty="true"] {
+  display: none !important;
+}
+
+/* 오른쪽 잠금(Lv.0) 카드 */
+html[data-report-a1="on"] #reportA1RightLock {
+  display: block;
+}
+html[data-report-a1="on"] #reportA1RightLock[hidden] {
+  display: none !important;
+}
+
+/* ── 모바일: 3탭 ── */
+@media (max-width: 1099px) {
+  html[data-report-a1="on"] body.beagu-page-report #mainContent #reportA1Tabs {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 6px;
+    margin: 0 0 10px;
+    padding: 4px;
+    border: 1px solid #d3dfef;
+    border-radius: 12px;
+    background: #fff;
+    box-sizing: border-box;
+    position: relative;
+    z-index: 1;
+  }
+  html[data-report-a1="on"] body.beagu-page-report #reportA1Tabs button {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-height: 44px;
+    min-width: 0;
+    padding: 4px 3px;
+    border: 1px solid transparent;
+    border-radius: 9px;
+    background: transparent;
+    color: #40566f;
+    font: inherit;
+    font-size: 13px;
+    font-weight: 750;
+    line-height: 1.25;
+    text-align: center;
+    word-break: keep-all;
+    cursor: pointer;
+  }
+  html[data-report-a1="on"] body.beagu-page-report #reportA1Tabs button[aria-selected="true"] {
+    background: #2b59c3;
+    border-color: #2b59c3;
+    color: #fff;
+    font-weight: 800;
+  }
+  html[data-report-a1="on"] body.beagu-page-report #mainContent > #reportA1Grid {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 10px;
+  }
+  html[data-report-a1="on"] body.beagu-page-report #reportA1Grid[data-a1-tab="basic"] > [data-a1-col]:not([data-a1-col="basic"]),
+  html[data-report-a1="on"] body.beagu-page-report #reportA1Grid[data-a1-tab="measures"] > [data-a1-col]:not([data-a1-col="measures"]),
+  html[data-report-a1="on"] body.beagu-page-report #reportA1Grid[data-a1-tab="history"] > [data-a1-col]:not([data-a1-col="history"]) {
+    display: none !important;
+  }
+  html[data-report-a1="on"] body.beagu-page-report #reportA1ColLeft {
+    display: block;
+  }
+  html[data-report-a1="on"] body.beagu-page-report #reportA1ColCenter {
+    padding: 12px;
+  }
+}
+@media (min-width: 1100px) {
+  html[data-report-a1="on"] #reportA1MiniBar {
+    display: none !important;
+  }
+}
+html[data-report-a1="on"] #reportA1MiniBar {
+  display: none;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  margin: 0 0 10px;
+  padding: 9px 11px;
+  border: 1px solid #d3dfef;
+  border-radius: 12px;
+  background: #fff;
+  min-width: 0;
+}
+html[data-report-a1="on"] #reportA1MiniBar[data-a1-show="true"] {
+  display: flex;
+}
+html[data-report-a1="on"] #reportA1MiniBar strong {
+  display: block;
+  font-size: 14px;
+  font-weight: 800;
+  color: #183153;
+  line-height: 1.4;
+  overflow-wrap: anywhere;
+}
+html[data-report-a1="on"] #reportA1MiniBar small {
+  display: block;
+  font-size: 11.5px;
+  color: #516782;
+  line-height: 1.45;
+  overflow-wrap: anywhere;
+}
+html[data-report-a1="on"] #reportA1MiniBar button {
+  flex: 0 0 auto;
+  min-height: 40px;
+  padding: 5px 10px;
+  border: 1px solid #bdd0ef;
+  border-radius: 9px;
+  background: #eef4ff;
+  color: #244caa;
+  font: inherit;
+  font-size: 12px;
+  font-weight: 800;
+  cursor: pointer;
+}
+
+/* 숨김 상태는 항상 숨김이 이긴다(레거시 display 규칙보다 우선). */
+html[data-report-a1="on"] #reportA1YearTabs[hidden],
+html[data-report-a1="on"] #reportA1SearchWrap[hidden],
+html[data-report-a1="on"] #reportA1SearchStatus[hidden],
+html[data-report-a1="on"] #reportA1CenterCharts[hidden],
+html[data-report-a1="on"] #reportA1CenterLock[hidden],
+html[data-report-a1="on"] #reportA1CenterEmpty[hidden] {
+  display: none !important;
+}
+
+/* ── 3기준 공개 report3c1 (2027-01-01 저녁 승인): 전국 평균 기준·분야별 n · 2026 3기준 전국·시도 공개 표 ──
+   · 막대 라벨 「전국 평균 38.6점 (n 791)」과 범례 n 안내(2026)
+   · 상세조회 안 접힘 표(#reportCriteria2026Public): 전국 + n>=15인 시도. Lv.0에서도 보인다. */
+html[data-report-a1="on"] #reportA1CenterCharts .a1-avg-legend-note {
+  display: block;
+  margin-top: 3px;
+  font-size: 10.5px;
+  line-height: 1.5;
+  color: #516782;
+  word-break: keep-all;
+  overflow-wrap: anywhere;
+}
+html[data-report-a1="on"] #reportA1ColCenter .a1-pub-crit {
+  margin: 12px 0 0;
+  border: 1px solid #d9e2ef;
+  border-radius: 12px;
+  background: #fff;
+  min-width: 0;
+}
+html[data-report-a1="on"] #reportA1ColCenter .a1-pub-crit > summary {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 2px 8px;
+  min-height: 44px;
+  box-sizing: border-box;
+  padding: 9px 12px;
+  cursor: pointer;
+  list-style: none;
+  font-size: 13px;
+  font-weight: 800;
+  line-height: 1.45;
+  color: #1c3f77;
+  word-break: keep-all;
+}
+html[data-report-a1="on"] #reportA1ColCenter .a1-pub-crit > summary::-webkit-details-marker { display: none; }
+html[data-report-a1="on"] #reportA1ColCenter .a1-pub-crit > summary::after {
+  content: "펼치기 ▾";
+  flex: 0 0 auto;
+  margin-left: auto;
+  font-size: 11px;
+  font-weight: 700;
+  color: #2f63d1;
+}
+html[data-report-a1="on"] #reportA1ColCenter .a1-pub-crit[open] > summary::after { content: "접기 ▴"; }
+html[data-report-a1="on"] #reportA1ColCenter .a1-pub-crit-count { font-size: 11px; font-weight: 700; color: #516782; }
+html[data-report-a1="on"] #reportA1ColCenter .a1-pub-crit-body { padding: 0 10px 11px; border-top: 1px solid #e2e9f3; }
+html[data-report-a1="on"] #reportA1ColCenter .a1-pub-crit-table {
+  width: 100%;
+  margin: 9px 0 0;
+  border-collapse: collapse;
+  table-layout: fixed;
+  font-size: 11.5px;
+  line-height: 1.35;
+  color: #1c375f;
+}
+html[data-report-a1="on"] #reportA1ColCenter .a1-pub-crit-table caption {
+  margin: 0 0 6px;
+  text-align: left;
+  font-size: 11px;
+  line-height: 1.5;
+  color: #516782;
+  word-break: keep-all;
+  overflow-wrap: anywhere;
+}
+html[data-report-a1="on"] #reportA1ColCenter .a1-pub-crit-table th,
+html[data-report-a1="on"] #reportA1ColCenter .a1-pub-crit-table td {
+  padding: 5px 2px;
+  border-bottom: 1px solid #e8eef6;
+  text-align: center;
+  vertical-align: middle;
+  font-variant-numeric: tabular-nums;
+}
+html[data-report-a1="on"] #reportA1ColCenter .a1-pub-crit-table thead th {
+  font-size: 10.5px;
+  font-weight: 800;
+  color: #334e6f;
+  background: #f5f8fd;
+  word-break: keep-all;
+  overflow-wrap: anywhere;
+}
+html[data-report-a1="on"] #reportA1ColCenter .a1-pub-crit-table thead th small { display: block; font-size: 9.5px; font-weight: 700; color: #6b7f99; }
+html[data-report-a1="on"] #reportA1ColCenter .a1-pub-crit-table thead th:first-child,
+html[data-report-a1="on"] #reportA1ColCenter .a1-pub-crit-table th[scope="row"] {
+  width: 20%;
+  text-align: left;
+  padding-left: 4px;
+  font-weight: 800;
+  color: #183153;
+}
+html[data-report-a1="on"] #reportA1ColCenter .a1-pub-crit-table td b { display: block; font-size: 12.5px; font-weight: 800; }
+html[data-report-a1="on"] #reportA1ColCenter .a1-pub-crit-table td small { display: block; font-size: 9.5px; font-weight: 600; color: #5b6f8a; white-space: nowrap; }
+html[data-report-a1="on"] #reportA1ColCenter .a1-pub-crit-table tr.a1-pub-nat th,
+html[data-report-a1="on"] #reportA1ColCenter .a1-pub-crit-table tr.a1-pub-nat td { background: #eef4ff; }
+html[data-report-a1="on"] #reportA1ColCenter .a1-pub-crit-table tr.a1-pub-nat td b { color: #1d4694; }
+html[data-report-a1="on"] #reportA1ColCenter .a1-pub-crit-protected {
+  margin: 8px 0 0;
+  padding: 6px 8px;
+  border-radius: 8px;
+  background: #f7faff;
+  border: 1px dashed #c7d5ea;
+  font-size: 11px;
+  line-height: 1.5;
+  color: #3d5574;
+  word-break: keep-all;
+  overflow-wrap: anywhere;
+}
+html[data-report-a1="on"] #reportA1ColCenter .a1-pub-crit-notes {
+  margin: 7px 0 0;
+  padding: 0 0 0 15px;
+  font-size: 10.5px;
+  line-height: 1.55;
+  color: #516782;
+  word-break: keep-all;
+  overflow-wrap: anywhere;
+}
+html[data-report-a1="on"] #reportA1ColCenter .a1-pub-crit-notes li { margin: 2px 0; }

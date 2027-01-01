@@ -25,6 +25,8 @@ const DELTAS=Object.freeze([
   ]
 ]);
 function restoreUnifiedHome(h){
+ // v2.02.45(2027-01-01) 명예의 전당 정리: 홈의 공유 훈장 자산 캐시 키를 이전 키로 되돌린다.
+ for(const [asset,prior] of [['js/beagu-honor-core-v12310.js','20261216-discovery-plus-r1'],['js/beagu-game-medals-v12304.js','20261215-season-r1'],['js/beagu-region-honor-v1.js','20261228-v202233d'],['styles/beagu-region-honor-v1.css','20261228-v202233d']]){const key=asset+'?v=20270101-honor1"';if(h.includes(key)){assert.equal(h.split(key).length,2,'single honor1 home asset '+asset);h=h.replace(key,asset+'?v='+prior+'"');}}
  // 2026-12-31 메뉴 개편: 「지역·학교비교」 라벨과 「지역찾기」 링크를 이전 메뉴 형태로 되돌린다.
  h=h.replace('<a href="region-finder.html">지역찾기</a><a href="statistics.html">지역·학교비교</a>','<a href="statistics.html">학교비교</a>');
  // 2026-12-31 첫 방문 둘러보기: reviewed tour asset tags are stripped before historical deltas.

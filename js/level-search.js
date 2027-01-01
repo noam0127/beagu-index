@@ -38,7 +38,7 @@
   let authGeneration = 0;
   function invalidateSearch(clearOfficeCache=true){ ++serial; ++officeLoadSerial; if(clearOfficeCache){officeDirectoryCache.clear();officeDirectoryPending.clear();pendingSignedReads.clear();localRankInputs=null;localRankPoints=null;localRankPending=null;} clearTimeout(timer); current2026.clear(); visiblePageSchools=[]; geographyComparisons.clear(); arcadeTargetOpened=false; $('results').replaceChildren(); $('resultCount').textContent=''; $('pager').hidden=true; }
   let viewerTier=1;
-  const SORT_GROUPS=[["학교 기본정보",[["address","주소",0],["school_name","학교명",0],["promotion_designation","승진 가산점",0]]],["교직문화",[["beagu_percentile_2026","2026 배구지수",1],["beagu_percentile_mean","2023~2025 평균 배구지수",1]]],["학생 환경",[["student_count","학생수",1],["housing_price_won","공동주택 평균 공시가격",2]]],["교사 구성",[["junior_teacher_ratio","2정교사비",1],["male_teacher_ratio","남교사비",1],["september_participation_rate","0904 참여율",2]]],["이용자 반응",[["game_points","게임포인트",1],["view_count","조회수",1],["like_count","좋아요 수",0]]]];
+  const SORT_GROUPS=[["학교 기본정보",[["address","주소",0],["school_name","학교명",0],["promotion_designation","승진 가산점",2]]],["교직문화",[["beagu_percentile_2026","2026 배구지수",1],["beagu_percentile_mean","2023~2025 평균 배구지수",1]]],["학생 환경",[["student_count","학생수",1],["housing_price_won","공동주택 평균 공시가격",2]]],["교사 구성",[["junior_teacher_ratio","2정교사비",1],["male_teacher_ratio","남교사비",1],["september_participation_rate","0904 참여율",2]]],["이용자 반응",[["game_points","게임포인트",1],["view_count","조회수",1],["like_count","좋아요 수",0]]]];
   const sortAllowed=(sort,tier)=>SORT_GROUPS.some(([,items])=>items.some(([key,,min])=>key===sort&&min<=tier));
   function syncSortMenu(){
     const select=$('regionSort'),tier=viewerTier>=2?2:1,previous=select.value;
@@ -258,6 +258,7 @@
     $('searchPanel').hidden = false;
     showUpgrade();
     if(typeof loadPromotionExtended==='function')loadPromotionExtended();
+    if(typeof loadTransferTiers==='function')loadTransferTiers();
     if(restoreHonorSearch())return;
     if(arcadeTargetValid)void openArcadeTarget();
     else if(homeSearchQuery && $('searchInput').value.trim())void search(page===0,homeEmbed&&new URLSearchParams(location.search).get('confirm')==='1',false);
@@ -666,7 +667,7 @@
   }
   // National ordering is a bounded read through the existing verified session.
   // Never allow a late response to survive a route or authentication change.
-  const NATIONAL_SORT_LEVELS={address:0,like_count:0,promotion_designation:0,view_count:1,game_points:1,beagu_percentile_2026:2,housing_price_won:2,september_participation_rate:2};
+  const NATIONAL_SORT_LEVELS={address:0,like_count:0,promotion_designation:2,view_count:1,game_points:1,beagu_percentile_2026:2,housing_price_won:2,september_participation_rate:2};
   window.BeaguNationalRank=Object.freeze({read:async(sort,direction,page)=>{
     const onNational=()=>new URLSearchParams(location.hash.slice(1)).get('region-detail')==='national';
     if(!onNational()||!session||session!==storedToken()||!Object.hasOwn(NATIONAL_SORT_LEVELS,sort)||viewerTier<NATIONAL_SORT_LEVELS[sort]||!['asc','desc'].includes(direction)||!Number.isSafeInteger(page)||page<0||page>749)throw Error('ACCESS_DENIED');
@@ -678,7 +679,7 @@
   // v2.02.33d(#130): 지역 청/교육지원청(시도·지원청) 소속학교도 전국과 같은 정렬 기준을 쓸 수 있게,
   // 검증 세션으로 ranked_schools(region·office 범위)를 읽는 어댑터를 공개한다.
   // 지역 범위의 ranked_schools 는 검증 세션(Lv.1 이상)이 필요하므로 Lv.0 에서는 못 쓴다.
-  const REGION_SORT_LEVELS={address:1,like_count:1,promotion_designation:1,view_count:1,game_points:1,beagu_percentile_2026:2,housing_price_won:2,september_participation_rate:2};
+  const REGION_SORT_LEVELS={address:1,like_count:1,promotion_designation:2,view_count:1,game_points:1,beagu_percentile_2026:2,housing_price_won:2,september_participation_rate:2};
   window.BeaguRegionRank=Object.freeze({read:async(region,office,sort,direction,page)=>{
     const regionOk=typeof region==='string'&&region.length>=1&&region.length<=24&&/^[가-힣A-Za-z·\s]+$/.test(region);
     const officeOk=office===undefined||office===null||typeof office==='string'&&office.length<=100&&!/[\x00-\x1f]/.test(office);
@@ -1077,7 +1078,7 @@
       // A delayed public file may fill its own fields, but cannot erase a
       // newer signed value or failure for fields absent from that file.
       if(publicOnly&&latest===null){
-        if(item.querySelector('.glory-fact-year')?.textContent!=='2026년 기준')all2026=false;
+        if((item.dataset&&item.dataset.factYear)!=='2026')all2026=false;
         continue;
       }
       const value=latest!==null?latest:previous;
@@ -1088,9 +1089,16 @@
       const publicKey=key==='junior_teacher_ratio'?'second_grade_teacher_ratio':key;
       if(year===2026&&official&&value!==null&&value===official[publicKey])window.BeaguPublicMetricCompare?.linkValue(item.querySelector('.glory-fact-value'),String(school.school_id),publicKey,2026,value);
       if(key==='junior_teacher_ratio')window.BeaguPublicSchoolBasics2026?.decorateTeacherDecile(item,item.querySelector('.glory-fact-value'),String(school.school_id),year===2026&&official&&value===official[publicKey]?value:null);
+      // v2.02.45b(석담님 2027-01-01 23:39 지시): 반복되는 「2026년 기준」 라벨 삭제.
+      // 2026 값은 제목(「2026 학교 기본정보」)이 기준연도를 말하므로 칸 아래에 다시 적지 않는다.
+      // 이전 연도 값(예: 2024년 기준)만 근거 연도를 작게 남긴다.
+      if(item.dataset)item.dataset.factYear=known?String(year):'';
       let source=item.querySelector('.glory-fact-year');
-      if(!source){source=make('span','glory-fact-year');item.append(source);}
-      source.textContent=value===null?'공식 자료 미확인':known?year+'년 기준':'기준연도 미확인';
+      if(year===2026){if(source&&typeof source.remove==='function')source.remove();}
+      else{
+        if(!source){source=make('span','glory-fact-year');item.append(source);}
+        source.textContent=value===null?'공식 자료 미확인':known?year+'년 기준':'기준연도 미확인';
+      }
     }
     let heading=card.querySelector('.official-school-basics-2026');
     if(!heading){heading=make('h3','official-school-basics-2026');facts.before(heading);}
@@ -1098,6 +1106,8 @@
     heading.title=official?'학교알리미 2026 공식 자료':ranked?'2026년 정적 공개 자료 기준':status==='UNAVAILABLE'?'2026 공식자료 조회 실패':status==='LOADING'?'2026 공식자료 확인 중':'확인된 기준연도의 세 가지 지표만 표시';
   }
   function paintRemoteSchoolDesignation(card,designation,failed=false){
+    // v2.02.45: 승진가산점(도서·벽지·접적 포함)은 Lv.2 이상만 — Lv.1 카드에는 표시하지 않는다.
+    if(viewerTier!==2)return;
     const old=card.querySelector('[data-beagu-remote-designation]');if(old)hideRemoteDesignation(old);
     if(document.hidden)return;
     const placeholder=card.querySelector('.beagu-promotion-meta .glory-context-value');
@@ -1106,14 +1116,16 @@
     // v2.02.28o: 승진 가산점은 비회원 포함 전 레벨 공개 — 서버 응답이 없으면 공개 지정 목록으로 채운다.
     const local=window.BeaguSchoolSearchCard?.promotionDesignation2026?.(card.dataset.schoolId);
     const value=typeof designation==='string'?designation:local;
-    placeholder.hidden=false;
-    placeholder.textContent=failed&&!local?'조회 실패':(value?'':'해당 없음');
+    // v2.02.45b(석담님 2027-01-01 23:39 지시): 🔬/🎓 확정 배지가 1개라도 있으면 도서·벽지용 「해당 없음」을 표시하지 않는다.
+    // (배지도 없고 법정 지정도 없는 학교만 「해당 없음」 표시 · 조회 실패는 지정 없음과 구분)
+    const tags=card.querySelector('.beagu-promotion-meta .glory-context-tags');
+    const hasExtended=!!(tags&&tags.querySelector('[data-beagu-promotion-extended]'));
+    if(value||hasExtended){placeholder.hidden=true;placeholder.textContent='';}
+    else{placeholder.hidden=false;placeholder.textContent=failed&&!local?'조회 실패':'해당 없음';}
     if(typeof value!=='string'||!Object.hasOwn(labels,value))return;
     const facts=card.querySelector('.glory-facts');if(!facts)return;
     const line=make('p','beagu-remote-designation','승진 가산점 참고 · '+labels[value]);
     line.dataset.beaguRemoteDesignation='1';
-    line.append(make('small','','개인별 인정 기준은 교육청에 확인하세요.'));
-    const tags=card.querySelector('.beagu-promotion-meta .glory-context-tags');
     if(tags){if(placeholder)placeholder.hidden=true;line.classList.add('glory-context-tag');line.textContent=labels[value];tags.append(line);const row=tags.closest('.glory-context-row');row.hidden=false;row.closest('.glory-context').hidden=false;}
     // v2.02.31f: Lv.1 이상이면 확정 추가 자료 배지(🔬26/🔬27 · 🎓 · 추가 지역가산점)를 다시 붙인다.
     window.BeaguPromotionExtended?.decorateCard?.(card);
@@ -1123,15 +1135,23 @@
     el.remove();
     if(placeholder){placeholder.hidden=false;placeholder.textContent='확인 중';}
   }
-  // v2.02.31f: Lv.1 이상이면 승진가산점 확정 추가 자료(연구학교 🔬26/🔬27 · 교육실습 🎓 · 추가 지역가산점)를
-  // 서버 게이트(beagu-level-api promotion_extended)로 받아 카드에 붙인다. Lv.0·비회원은 받지 않는다.
+  // v2.02.45: 승진가산점 확정 추가 자료(연구학교 🔬26/🔬27 · 교육실습 🎓 · 추가 지역가산점)는 Lv.2 이상만
+  // 서버 게이트(beagu-level-api promotion_extended)로 받아 카드에 붙인다. Lv.0·비회원·Lv.1은 받지 않는다.
   function loadPromotionExtended(){
     const helper=window.BeaguPromotionExtended;
-    if(!helper||viewerTier<1||!session)return;
+    if(!helper||viewerTier<2||!session)return;
     if(helper.isLoaded?.()){helper.decorateCards?.(document);return;}
     void helper.load(session).then(ok=>{if(ok&&session===storedToken())helper.decorateCards?.(document);}).catch(()=>{});
   }
   window.addEventListener('beagu:promotion-extended',()=>window.BeaguPromotionExtended?.decorateCards?.(document));
+  // v2.02.45: 전보 급지는 Lv.1 이상이면 서버 게이트(beagu-level-api transfer_tiers)로 받아 별도 배지로 붙인다.
+  function loadTransferTiers(){
+    const helper=window.BeaguTransferTier;
+    if(!helper||viewerTier<1||!session)return;
+    if(helper.isLoaded?.()){helper.decorateCards?.(document);return;}
+    void helper.load(session).then(ok=>{if(ok&&session===storedToken())helper.decorateCards?.(document);}).catch(()=>{});
+  }
+  window.addEventListener('beagu:transfer-tiers',()=>window.BeaguTransferTier?.decorateCards?.(document));
   function paintSeptemberParticipation(card,result){
     if(viewerTier!==2||card.dataset.accessLevel!=='2'||document.hidden)return;
     const row=card.querySelector('[data-beagu-september-participation]');if(!row)return;

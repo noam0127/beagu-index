@@ -144,6 +144,8 @@ for(const [width,tier] of [[390,0],[768,1],[1440,2]]){
  else if(a==='claim_level2_welcome'){assert.equal(tier,2);assert.equal(route.request().postDataJSON().welcomeVersion,1);data={firstLevelUp:false};}
  // v2.02.33 핫픽스: Lv.1 이상 홈 추천피드가 승진가산점 확정 추가 자료를 서버 게이트(promotion_extended)로 받는다.
  else if(a==='promotion_extended'){assert.ok(tier>=1&&token);data={schools:{},count:0};}
+ // v2.02.45(2027-01-01): Lv.1 이상 전보 급지(transfer_tiers) — 빈 결과로 응답한다.
+ else if(a==='transfer_tiers'){assert.ok(tier>=1&&token);data={schools:{},count:0,regulations:{},scope_legend:{},years:[]};}
  // v2.02.37 로컬 배치 35차: Lv.1 추천피드 교감 2명 이상 학교 지도(빈 결과)
  else if(a==='vice_principals_2026')data={schools:{}};
  // v2.02.37 로컬 배치 33차: 모두의 피드 카드 꾸미기 공개 조회(공개 액션 · 빈 결과)
@@ -258,14 +260,17 @@ for(const [width,tier] of [[390,0],[768,1],[1440,2]]){
   const reads=detailRequests.slice(before);
   assert.ok(reads.some(x=>x.body.scope==='latest'),'initial result uses latest scope');
   assert.equal(reads.some(x=>!x.body.scope||x.body.scope==='full'),false,'initial result does not duplicate a full-school read');
-  assert.equal(comparisonRequested,false,'historical comparisons wait until the history panel is used');
-  // Arm the observer before opening: an already selected historical year may
-  // load immediately when the panel becomes visible.
-  const historyResponse=page.waitForResponse(response=>response.url().endsWith('/beagu-level-api')&&response.request().postDataJSON()?.action==='survey_comparisons'&&response.request().postDataJSON()?.year===2025);
+  // v2.02.45 A안: Lv.1 이상 첫 렌더에서 가운데 ‘3기준·8분야’ 열의 2025년 분야별 지수 그림을 만들며 2025 비교자료(survey_comparisons)를 권한 있는 세션에서 미리 한 번 읽는다(요청 자체가 Lv.1 이상에서만 일어난다).
+  assert.equal(comparisonRequested,true,'authorized first render loads the 2025 comparisons used by the measures column');
+  // A안: 닫힌 연도는 화면에서 숨겨지므로(연도 탭) 2025년을 연도 탭으로 연다. 탭이 없으면 기존 summary 클릭.
+  // A안 탭 전환은 rAF 뒤에 반영되므로, 둘 중 보이는 쪽이 나타날 때까지 기다렸다가 누른다.
   await page.locator('#reportDockHistory').click();
-  await page.locator('#historyYears [data-year="2025"] > summary').click();
-  await historyResponse;
-  assert.equal(comparisonRequested,true,'choosing a historical year still loads its comparisons');
+  await page.waitForFunction(()=>{const visible=e=>!!e&&e.getClientRects().length>0&&getComputedStyle(e).display!=='none';return visible(document.querySelector('#reportA1YearTabs button[data-a1-year="2025"]'))||visible(document.querySelector('#historyYears [data-year="2025"] > summary'));},null,{timeout:5000});
+  const historicalYearTab=page.locator('#reportA1YearTabs button[data-a1-year="2025"]');
+  if(await historicalYearTab.isVisible())await historicalYearTab.click();
+  else await page.locator('#historyYears [data-year="2025"] > summary').click();
+  await page.waitForFunction(()=>document.querySelector('#historyYears [data-year="2025"]')?.open===true);
+  assert.equal(comparisonRequested,true,'choosing a historical year keeps its comparisons loaded');
   assert.equal(await page.locator('#mainContent').isVisible(),true);
   assert.equal(await page.locator('.school-detail[data-loaded="1"]').count(),0);
  }
@@ -610,8 +615,8 @@ for(const [width,tier] of [[390,0],[768,1],[1440,2]]){
   assert.equal(await searchCard.locator('.glory-actions > .glory-mbti-slot').isVisible(),true);
   assert.equal(await searchCard.locator('[data-fact-key="housing_price_won"]').count(),0);
   for(const selector of ['.glory-price-locked .glory-fact-value','[data-beagu-september-participation] .glory-context-value'])assert.match(await searchCard.locator(selector).textContent(),/LV\.2/,'protected search fields remain locked at Lv.1');
-  // v2.02.28o 배치 14차: 승진 가산점 지정은 비회원 포함 전 레벨 공개 — 잠금이 아니라 공개 값(해당 없음)을 보여 준다.
-  assert.equal(await searchCard.locator('.beagu-promotion-meta .glory-context-value').textContent(),'해당 없음','promotion designation is public at every level');
+  // v2.02.45(석담님 2027-01-01 22:50 지시): 승진 가산점 지정은 Lv.2부터 — Lv.0·Lv.1 에는 잠금만 보여 준다.
+  assert.match(await searchCard.locator('.beagu-promotion-meta .glory-context-value').textContent(),/LV\.2/,'promotion designation is locked below Lv.2 (v2.02.45)');
  }
  if(directReport){const link=embedded.locator('#results .school-card a.school-name-link').first();assert.equal(await link.getAttribute('target'),'_top');await checkDirectReport(link);}else{await embedded.locator('.glory-detail-trigger').first().click();await embedded.locator('.school-detail[data-loaded="1"]').first().waitFor({state:'visible'});}assert.equal(await page.evaluate(()=>localStorage.getItem('beagu-level-session-v1')),'b'.repeat(64));}
  if(tier===2){
@@ -619,8 +624,10 @@ for(const [width,tier] of [[390,0],[768,1],[1440,2]]){
   selectedSchool={...selectedSchool,difficulty:'easy',eligible:true};
   await page.goto(origin+'/teacher-run.html?school_id='+selectedSchool.school_id);
   await page.locator('#teacher-run-protected').waitFor({state:'visible'});
-  await page.getByRole('button',{name:'▶ 이 학교로 시작',exact:true}).waitFor();
-  await page.getByRole('button',{name:'▶ 이 학교로 시작',exact:true}).click();
+  // 2027-01-01 입장 통일: 주 시작 버튼은 별빛교직, 기존(4.0) 티쳐런은 작은 보조 링크로 시작한다.
+  await page.getByRole('button',{name:'▶ 이 학교로 시작 · 별빛교직',exact:true}).waitFor();
+  await page.locator('#classic-entry').waitFor();
+  await page.locator('#classic-entry').click();
   await page.waitForFunction(()=>window.__run4Fixture?.snapshot().state==='playing');
   assert.equal(await page.locator('.hud').isVisible(),false);assert.equal(await page.locator('.arcade-survival-health').isVisible(),false);assert.equal(await page.locator('#run-fullscreen-health-progress').isVisible(),true);assert.equal(await page.locator('#run-fullscreen-situation').isVisible(),false);
   let result;
@@ -653,7 +660,7 @@ for(const [width,tier] of [[390,0],[768,1],[1440,2]]){
    selectedSchool={...selectedSchool,difficulty};
    await page.goto(origin+'/teacher-run-4-preview.html?school_id='+selectedSchool.school_id);
    await page.locator('#teacher-run-protected').waitFor({state:'visible'});
-   const start=page.getByRole('button',{name:'▶ 이 학교로 시작',exact:true});await start.waitFor();
+   const start=page.locator('#classic-entry');await start.waitFor();
    await page.evaluate(()=>{let seed=20261125;Math.random=()=>{seed=(Math.imul(seed,1664525)+1013904223)>>>0;return seed/4294967296;};});
    await start.click();await page.waitForFunction(()=>window.__run4Fixture?.snapshot().state==='playing');
    let run;

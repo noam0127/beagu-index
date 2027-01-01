@@ -151,6 +151,8 @@ const FREE_COURT_REVERSE=Object.freeze([
   ]
 ]);
 function stripFreeCourt(h,p,v){
+ // v2.02.45(2027-01-01) 명예의 전당 정리: 공유 훈장 자산 캐시 키(20270101-honor1)를 이전 키로 되돌린 뒤 비교한다.
+ for(const [asset,prior] of [['js/beagu-honor-core-v12310.js','20261215-season-r1'],['js/beagu-game-medals-v12304.js','20261215-season-r1'],['js/beagu-region-honor-v1.js','20261228-v202233d'],['styles/beagu-region-honor-v1.css','20261228-v202233d']]){const key=asset+'?v=20270101-honor1"';if(h.includes(key)){assert.equal(h.split(key).length,2,'single honor1 hall asset '+asset);h=h.replace(key,asset+'?v='+prior+'"');}}
  if(h.includes('js/beagu-honor-ui-v12311.js?v=20261215-season-r1"'))h=reverseExact(h,[
   ['js/beagu-honor-ui-v12311.js','20261215-uniform-r1'],['styles/beagu-honor-v12311.css','20261210-sprout'],
   ['js/beagu-game-medals-v12304.js','12311'],['js/beagu-honor-core-v12310.js','12311-core-r5'],
@@ -221,15 +223,17 @@ function reverseSemesterEntry(h,p,v){
  if(!['teacher-run.html','teacher-run-4-preview.html'].includes(p)||compare(v,'v2.02.34')<0)return h;
  // 2026-12-31 첫 방문 둘러보기 자산 태그는 이력 비교 전에 제거한다.
  h=h.replace('<link rel="stylesheet" href="styles/beagu-first-visit-tour-v1.css?v=20270101-tour2">','').replace('<script defer src="js/beagu-first-visit-tour-v1.js?v=20270101-tour2"></script>\n','').replace('<script defer src="js/beagu-dwell-ball-v1.js?v=20270101-dwell4"></script>\n','');
+ // 2027-01-01 게임 입장 통일 — 세 게임 공용 시작 문구 자산 두 줄은 이력 비교 전에 제거한다.
+ h=h.replace('<link rel="stylesheet" href="styles/arcade-game-entry-v1.css?v=20270101-gameentry1">\n','').replace('<script src="js/arcade-game-entry-v1.js?v=20270101-gameentry1"></script>\n','');
  const edits=[
   ["<link rel=\"stylesheet\" href=\"styles/beagu-page-layout-v1.css\">\n", [
-   "<link rel=\"stylesheet\" href=\"styles/teacher-run-semester-v1.css?v=10-grieg\">\n"
+   "<link rel=\"stylesheet\" href=\"styles/teacher-run-semester-v1.css?v=20270101-gameentry1\">\n"
   ].join(""), "", "</head>\n"],
   ["<script src=\"js/run4-official-client-v1.js?v=12309-session\"></script>\n", [
-   "<script src=\"js/teacher-run-cast-v2.js?v=10-grieg\"></script>\n",
-   "<script src=\"js/teacher-run-semester-v1.js?v=10-grieg\"></script>\n",
-   "<script src=\"js/teacher-run-stars-v1.js?v=10-grieg\"></script>\n",
-   "<script src=\"js/teacher-run-semester-ui-v1.js?v=10-grieg\"></script>\n"
+   "<script src=\"js/teacher-run-cast-v2.js?v=20270101-gamefun1\"></script>\n",
+   "<script src=\"js/teacher-run-semester-v1.js?v=20270101-gamefun1\"></script>\n",
+   "<script src=\"js/teacher-run-stars-v1.js?v=20270101-gamefun1\"></script>\n",
+   "<script src=\"js/teacher-run-semester-ui-v1.js?v=20270101-gamefun1\"></script>\n"
   ].join(""), "", "<script>\n"],
   ["}\n", [
    "const classicTitle = document.title;\n",
@@ -260,14 +264,17 @@ function reverseSemesterEntry(h,p,v){
    " });\n",
    "}\n"
   ].join(""), "", "function intro(){\n"],
-  ["   selected?\"2026년 조사 참여 후 시작 가능\":\"\";\n", [
+  [" const desc=ready?selected.school_name+\" · \"+difficultyName[selected.difficulty]:\n", [
+   "   selected?\"2026년 조사 참여 후 시작 가능\":(window.ArcadeGameEntry?window.ArcadeGameEntry.COPY.difficultyNote:\"\");\n",
    " const latest = !recordingMode && window.TeacherSemesterUI && getComputedStyle(document.documentElement).getPropertyValue(\"--semester-ready\").trim()===\"2\";\n",
    " document.title = latest ? \"별빛교직 · 험난한 교직생활 | 배구지수\" : classicTitle;\n",
-   " const primary = {label:ready?\"▶ 이 학교로 시작\":selected?\"🏫 다른 학교 검색\":\"🏫 학교 선택하기\",\n",
-   "   action:()=>{if(!ready)return schoolPicker.focus();document.title=classicTitle;return start();}};\n",
+   " const startLabel = window.ArcadeGameEntry ? window.ArcadeGameEntry.primaryLabel(selected) : ready?\"▶ 이 학교로 시작\":selected?\"🏫 다른 학교 검색\":\"🏫 학교 선택하기\";\n",
+   " const classicStart = ()=>{document.title = classicTitle;return start();};\n",
+   " const primary = {label:startLabel,\n",
+   "   action:()=>{if(!ready){if(selected)return schoolPicker.resetForChange();return schoolPicker.focus();}return classicStart();}};\n",
    " const actions = latest && ready ? [\n",
-   "   {label:\"✦ 별빛교직 · 최신\",action:enterSemester},\n",
-   "   {...primary,detail:\"기존 티쳐런\"}\n",
+   "   {label:startLabel,detail:\"별빛교직 · 최신\",action:enterSemester},\n",
+   "   {label:\"기존 티쳐런으로 놀기\",action:classicStart}\n",
    " ] : [primary];\n",
    " message(latest?\"험난한 교직생활 · 별빛교직\":\"험난한 교직생활 — 정년까지 살아남아라\",desc,actions,\"🏫\");\n",
    " const choices=$(\"choices\");\n",
@@ -275,12 +282,11 @@ function reverseSemesterEntry(h,p,v){
    "  const first=choices.firstElementChild;\n",
    "  first.id=\"semester-entry\";\n",
    "  first.classList.add(\"term-entry\");\n",
-   "  first.setAttribute(\"aria-label\",\"별빛교직 · 최신 기본 게임 열기\");\n",
+   "  first.setAttribute(\"aria-label\",\"▶ 이 학교로 시작 · 별빛교직\");\n",
    "  const classic=choices.children[1];\n",
    "  classic.id=\"classic-entry\";\n",
-   "  classic.querySelector(\"small\").id=\"classic-mode\";\n",
-   "  classic.setAttribute(\"aria-label\",primary.label);\n",
-   "  classic.setAttribute(\"aria-describedby\",\"classic-mode\");\n",
+   "  classic.classList.add(\"term-classic-link\");\n",
+   "  classic.setAttribute(\"aria-label\",\"기존 티쳐런으로 놀기\");\n",
    " }\n",
    " schoolPicker.attachRecommendation(choices);\n",
    " if(latest && !ready){\n",
@@ -290,6 +296,7 @@ function reverseSemesterEntry(h,p,v){
    "  choices.append(option);\n",
    " }\n"
   ].join(""), [
+   "   selected?\"2026년 조사 참여 후 시작 가능\":\"\";\n",
    " message(\"험난한 교직생활 — 정년까지 살아남아라\",desc,[\n",
    "  {label:ready?\"▶ 이 학교로 시작\":selected?\"🏫 다른 학교 검색\":\"🏫 학교 선택하기\",\n",
    "   action:()=>ready?start():schoolPicker.focus()}\n",
@@ -310,8 +317,44 @@ function reverseSemesterEntry(h,p,v){
  ];
  return reverseExact(h,edits.map(([left,current,prior,right])=>[left+current+right,left+prior+right]));
 }
+// 2027-01-01 게임 입장 통일 — 선생님배구(컴퓨터 대결)의 검수된 입장 문구 변경만 되돌린다.
+// 2027-01-01 선생님배구 재미 개선(효과음·판정/파티클·배너) — 컴퓨터 대결 화면의 검수된 연출 변경만 되돌린다.
+const GAME_ENTRY_VOLLEY_FUN_REVERSE=[
+ ["<script src=\"js/volley-touch-v1.js?v=11111\"></script>\n<script src=\"js/volley-fx-v1.js?v=20270101-volleyfun1\"></script>\n","<script src=\"js/volley-touch-v1.js?v=11111\"></script>\n"],
+ ["  let soundOn=true,audioContext=null;\n  try{const setting=localStorage.getItem(SOUND_KEY);if(setting!==null)soundOn=setting===\"1\";}catch(e){}\n  // 2027-01-01 선생님배구 효과음(WebAudio 합성) — 1:1 대결과 같은 소리 모듈. 프레젠테이션 전용.\n  const volleySfx=window.BeaguVolleySfx?window.BeaguVolleySfx.create({getContext:()=>bgm.getContext(),isEnabled:()=>soundOn,persist:false}):null;\n  function playSfx(name){try{if(volleySfx)volleySfx.play(name);}catch(e){}}\n  function setBanner(text,kind){state.banner={text,kind:kind||\"info\"};state.bannerFrames=64;}\n  function spawnSparks(x,y,kind){\n    const count=kind===\"super\"?26:kind===\"spike\"?18:kind===\"perfect\"?12:6;\n    for(let i=0;i<count;i++){const angle=Math.random()*Math.PI*2,speed=(kind===\"super\"?7.2:kind===\"spike\"?5.6:3.6)*(.5+Math.random());\n      state.sparks.push({x,y,vx:Math.cos(angle)*speed,vy:Math.sin(angle)*speed-1.4,life:16+Math.floor(Math.random()*14),max:30,size:3+Math.random()*4,\n        color:kind===\"perfect\"?\"#fff6a8\":kind===\"super\"?\"#ffb347\":\"#ffe27a\"});}\n    if(state.sparks.length>90)state.sparks.splice(0,state.sparks.length-90);\n  }\n","  let soundOn=true,audioContext=null;\n  try{const setting=localStorage.getItem(SOUND_KEY);if(setting!==null)soundOn=setting===\"1\";}catch(e){}\n"],
+ ["  function unlockSound(){if(soundOn)audioContext=bgm.unlock();try{if(volleySfx)volleySfx.unlock();}catch(e){}}","  function unlockSound(){if(soundOn)audioContext=bgm.unlock();}"],
+ ["  function spikeSound(superSpike=false){\n    if(volleySfx){volleySfx.play(superSpike?\"super\":\"spike\");return;}\n    tone(superSpike?470:310,superSpike?.22:.14,\"sawtooth\",superSpike?.063:.038,0,superSpike?105:145);\n    tone(superSpike?730:490,.12,\"triangle\",.038,.035,superSpike?1100:720);\n  }","  function spikeSound(superSpike=false){\n    tone(superSpike?470:310,superSpike?.22:.14,\"sawtooth\",superSpike?.063:.038,0,superSpike?105:145);\n    tone(superSpike?730:490,.12,\"triangle\",.038,.035,superSpike?1100:720);\n  }"],
+ ["    rescueUsed:false,qualityText:\"\",qualityFrames:0,winCheer:\"\",\n    banner:null,bannerFrames:0,scorePop:\"\",scorePopFrames:0,rallyHits:0,sparks:[] };","    rescueUsed:false,qualityText:\"\",qualityFrames:0,winCheer:\"\" };"],
+ ["    setStatus(\"\");spikeSound(true);spawnSparks(ball.x,ball.y,\"super\");syncSpecialHUD();return true;","    setStatus(\"\");spikeSound(true);syncSpecialHUD();return true;"],
+ ["    hitBall.shadowFrames=12;hitBall.shadowColor=\"#257d84\";\n    tone(540,.09,\"triangle\",.03);playSfx(incoming?\"block\":\"toss\");\n    return true;","    hitBall.shadowFrames=12;hitBall.shadowColor=\"#257d84\";\n    tone(540,.09,\"triangle\",.03);\n    return true;"],
+ ["      state.bossWarnFrames=currentDifficulty===\"extreme\"?39:32;\n      state.bossCooldownFrames=currentDifficulty===\"extreme\"?190:250;\n      playSfx(\"warn\");","      state.bossWarnFrames=currentDifficulty===\"extreme\"?39:32;\n      state.bossCooldownFrames=currentDifficulty===\"extreme\"?190:250;"],
+ ["    if(precise){\n      state.qualityText=\"✨ PERFECT HIT!\";\n      state.qualityFrames=27;\n      state.impactFrames=Math.max(state.impactFrames,12);\n      state.impactX=ball.x;state.impactY=ball.y;\n      tone(920,.085,\"triangle\",.04);playSfx(\"perfect\");spawnSparks(ball.x,ball.y,\"perfect\");\n    }","    if(precise){\n      state.qualityText=\"✨ PERFECT HIT!\";\n      state.qualityFrames=27;\n      state.impactFrames=Math.max(state.impactFrames,12);\n      state.impactX=ball.x;state.impactY=ball.y;\n      tone(920,.085,\"triangle\",.04);\n    }"],
+ ["      ball.trail.length=0;\n      spikeSound(false);\n      if(bossStrike)playSfx(\"super\");\n      spawnSparks(ball.x,ball.y,bossStrike?\"super\":\"spike\");\n    }else{\n      tone(p.side===\"left\"?440:390,.07,\"triangle\",.023);\n      playSfx(p.side===\"left\"?\"receive\":\"toss\");\n    }\n    state.rallyHits+=1;\n    if (spike) { state.flash=9;state.spikes+=1; }","      ball.trail.length=0;\n      spikeSound(false);\n    }else{\n      tone(p.side===\"left\"?440:390,.07,\"triangle\",.023);\n    }\n    if (spike) { state.flash=9;state.spikes+=1; }"],
+ ["    if (Math.abs(ball.x - NET_X) < NET_W / 2 + R && ball.y + R >= NET_TOP && ball.y - R < FLOOR) {\n      if(state.phase===\"playing\")playSfx(\"net\");\n      if (previousY + R <= NET_TOP + 4 && ball.vy > 0) {","    if (Math.abs(ball.x - NET_X) < NET_W / 2 + R && ball.y + R >= NET_TOP && ball.y - R < FLOOR) {\n      if (previousY + R <= NET_TOP + 4 && ball.vy > 0) {"],
+ ["  function step() {\n    if(state.phase===\"paused\")return;\n    // 2027-01-01 연출 전용 타이머(배너·점수 팝·파티클) — 점수·물리와 무관.\n    if(state.bannerFrames>0)state.bannerFrames--;\n    if(state.scorePopFrames>0)state.scorePopFrames--;\n    if(state.sparks.length){\n      for(const spark of state.sparks){spark.x+=spark.vx;spark.y+=spark.vy;spark.vy+=.34;spark.vx*=.985;spark.life--;}\n      state.sparks=state.sparks.filter(spark=>spark.life>0);\n    }","  function step() {\n    if(state.phase===\"paused\")return;"],
+ ["    state.hitStopFrames=0;state.impactFrames=0;state.bossWarnFrames=0;\n    state.rallyHits=0;\n    ball.trail.length=0;\n    activeBalls.length=1;","    state.hitStopFrames=0;state.impactFrames=0;state.bossWarnFrames=0;\n    ball.trail.length=0;\n    activeBalls.length=1;"],
+ ["    state.phase=\"playing\";state.winner=\"\";state.message=\"\";state.flash=0;\n    resetPositions();playSfx(\"serve\");","    state.phase=\"playing\";state.winner=\"\";state.message=\"\";state.flash=0;\n    resetPositions();"],
+ ["    if(leftWins&&cheerMilestones[state.leftScore]){\n      tone(660,.09,\"triangle\",.03);\n      tone(880,.13,\"triangle\",.03,.1);\n    }else tone(leftWins?760:340,.12,leftWins?\"triangle\":\"sawtooth\",.038);\n    playSfx(leftWins?\"point\":\"against\");\n    state.scorePop=leftWins?\"+\"+POINT_GAIN:\"−\"+POINT_LOSS;state.scorePopFrames=48;\n    if(leftWins&&state.winStreak>=2)setBanner(\"🔥 \"+state.winStreak+\"연속 득점!\",\"streak\");\n    else if(state.leftScore===24)setBanner(\"🏁 매치포인트!\",\"match\");\n    else if(state.rightScore===24)setBanner(\"⚠ 상대 매치포인트!\",\"warn\");\n    if(state.leftScore===24||state.rightScore===24)playSfx(\"warn\");\n    if(leftWins&&state.leftScore>=20)state.flash=Math.max(state.flash,17);","    if(leftWins&&cheerMilestones[state.leftScore]){\n      tone(660,.09,\"triangle\",.03);\n      tone(880,.13,\"triangle\",.03,.1);\n    }else tone(leftWins?760:340,.12,leftWins?\"triangle\":\"sawtooth\",.038);\n    if(leftWins&&state.leftScore>=20)state.flash=Math.max(state.flash,17);"],
+ ["    if(won){tone(660,.17,\"triangle\",.06);tone(880,.18,\"triangle\",.05,.14);}\n    else tone(early?470:240,.18,\"triangle\",.035);\n    playSfx(won?\"win\":\"lose\");\n    setBanner(won?\"🏆 승리!\":\"💪 아쉬운 패배 — 다음 판에!\",won?\"win\":\"lose\");state.bannerFrames=110;","    if(won){tone(660,.17,\"triangle\",.06);tone(880,.18,\"triangle\",.05,.14);}\n    else tone(early?470:240,.18,\"triangle\",.035);"],
+ ["      textLabel(state.flash>18?\"⚡ SUPER SPIKE!\":\"⚡ SPIKE!\",clamp(left.x+85,115,W-115),left.y-115,25,\"#a94b27\",\"center\",250);\n    }\n    // 2027-01-01 타격·분위기 연출(파티클·점수 팝·스트릭/매치포인트 배너·랠리 수) — 그림만 바꾼다.\n    for(const spark of state.sparks){\n      ctx.save();ctx.globalAlpha=Math.max(0,Math.min(1,spark.life/spark.max+.15));ctx.fillStyle=spark.color;\n      ctx.fillRect(spark.x-spark.size/2,spark.y-spark.size/2,spark.size,spark.size);ctx.restore();\n    }\n    if(state.rallyHits>=3&&state.phase===\"playing\"){\n      ctx.save();ctx.globalAlpha=.9;ctx.fillStyle=\"rgba(12,42,68,.72)\";\n      ctx.beginPath();ctx.roundRect(W/2-62,H-26,124,22,11);ctx.fill();\n      textLabel(\"🔥 랠리 \"+state.rallyHits+\"회\",W/2,H-10,14,\"#fff3c4\",\"center\",110);ctx.restore();\n    }\n    if(state.scorePopFrames>0){\n      const age=48-state.scorePopFrames,t=Math.min(1,age/8),fade=Math.min(1,state.scorePopFrames/14);\n      ctx.save();ctx.globalAlpha=fade;ctx.translate(W/2,176-t*26);ctx.scale(1+.32*Math.sin(t*Math.PI/2),1+.32*Math.sin(t*Math.PI/2));\n      textLabel(state.scorePop,0,0,38,state.scorePop.startsWith(\"+\")?\"#ffe27a\":\"#ff9aa8\",\"center\",260);ctx.restore();\n    }\n    if(state.banner&&state.bannerFrames>0){\n      const age=64-state.bannerFrames,t=Math.min(1,age/7),fade=Math.min(1,state.bannerFrames/12);\n      const color=state.banner.kind===\"warn\"?\"#ffd0d6\":state.banner.kind===\"lose\"?\"#dce9ff\":\"#fff3c4\";\n      const bg=state.banner.kind===\"warn\"?\"rgba(120,28,48,.86)\":state.banner.kind===\"win\"?\"rgba(24,84,70,.9)\":\"rgba(12,42,68,.86)\";\n      ctx.save();ctx.globalAlpha=fade;ctx.translate(W/2,104);ctx.scale(.82+.18*t,.82+.18*t);\n      ctx.fillStyle=bg;ctx.beginPath();ctx.roundRect(-220,-30,440,60,18);ctx.fill();\n      ctx.strokeStyle=\"rgba(255,255,255,.35)\";ctx.lineWidth=2;ctx.stroke();\n      textLabel(state.banner.text,0,10,27,color,\"center\",410);ctx.restore();\n    }\n    // The ready-state message and action now share one accessible HTML card.","      textLabel(state.flash>18?\"⚡ SUPER SPIKE!\":\"⚡ SPIKE!\",clamp(left.x+85,115,W-115),left.y-115,25,\"#a94b27\",\"center\",250);\n    }\n    // The ready-state message and action now share one accessible HTML card."],
+ ["  window.addEventListener(\"pagehide\",()=>{try{if(volleySfx)volleySfx.close();}catch(e){}});\n  syncUI();\n  render();\n  requestAnimationFrame(frame);\n})();","  syncUI();\n  render();\n  requestAnimationFrame(frame);\n})();"],
+];
+function reverseGameEntryVolley(h){
+ const lines=[
+  '<link rel="stylesheet" href="styles/arcade-game-entry-v1.css?v=20270101-gameentry1">\n',
+  '<script src="js/arcade-game-entry-v1.js?v=20270101-gameentry1"></script>\n'
+ ];
+ for(const line of lines){assert.equal(h.split(line).length,2,'one reviewed game-entry asset line');h=h.replace(line,'');}
+ h=reverseExact(h,[
+  ['    const entry=window.ArcadeGameEntry;\n    readyDetail.textContent=entry?entry.detail(chosen):\n      (chosen?.eligible?(diffName[chosen.difficulty]||"")+" · 준비 완료":\n      chosen?"2026년 조사 참여 후 시작 가능":"게임 난이도는 고른 학교가 정합니다.");\n    readyDetail.hidden=!readyDetail.textContent;\n    if(entry)entry.applyButton(schoolChooseButton,chosen);\n    else{\n      schoolChooseButton.textContent=chosen?.eligible?"▶ 이 학교로 시작":chosen?"🏫 다른 학교 검색":"🏫 학교 선택하기";\n      schoolChooseButton.setAttribute("aria-label",chosen?.eligible?"선택한 학교로 게임 시작":"학교 선택하기");\n    }\n',
+   '    readyDetail.textContent=chosen?.eligible?(diffName[chosen.difficulty]||"")+" · 준비 완료":\n      chosen?"2026 배구지수 조사 참여 후 시작할 수 있습니다.":"";\n    readyDetail.hidden=!readyDetail.textContent;\n    schoolChooseButton.textContent=chosen?.eligible?"▶ 이 학교로 시작하기":chosen?"🏫 다른 학교 검색":"🏫 학교 선택하기";\n    schoolChooseButton.setAttribute("aria-label",chosen?.eligible?"선택한 학교로 게임 시작하기":"학교 선택하기");\n'],
+  ['state.phase === "ready" ? (entry?entry.primaryLabel(chosen):"▶ 이 학교로 시작") : "⏹ 여기까지 기록"','state.phase === "ready" ? "▶ 시작" : "⏹ 여기까지 기록"']
+ ]);
+ return reverseExact(h,GAME_ENTRY_VOLLEY_FUN_REVERSE);
+}
 function stripTrophyHud(h,p,v){
  h=reverseSemesterEntry(h,p,v);
+ if(p==='teacher-volleyball.html')h=reverseGameEntryVolley(h);
  h=reverseMenuBootPins(h,v);h=priorGameLayout(h,p,v);h=stripHonorGame(h,p,v);return hasFeature('schoolGameTrophies',v)?TROPHY_HUD[p].reduce(stripExact,h):h;}
 function stripHonorHome(h,v){h=stripTour(h);if(hasFeature('schoolHonorHall',v))h=reverseExact(reverseClearCourtAssets(h,'home',v),HONOR_HOME_REVERSE);return hasFeature('schoolParticipationHonor',v)?["<link rel=\"stylesheet\" href=\"styles/beagu-honor-v12311.css?v=12310-split1\">\n","<script src=\"js/beagu-honor-core-v12310.js?v=12310-split1\"></script>\n","<script src=\"js/beagu-honor-data-v12311.js?v=12310-split1\"></script>\n","<script src=\"js/beagu-honor-ui-v12311.js?v=12310-split1\"></script>\n"].reduce(stripExact,h):h;}
 function stripTrophyHome(h,v){h=stripTour(h);h=reverseMenuBootPins(h,v);h=stripHonorHome(h,v);if(!hasFeature('schoolGameTrophies',v))return h;h=stripExact(h,"<link rel=\"stylesheet\" href=\"styles/beagu-game-medals-v12304.css?v=12304\">\n");const block="  <script src=\"js/beagu-game-rank-reader-v12304.js?v=12304\"></script>\n<script src=\"js/beagu-game-rank-snapshot-v12304.js?v=12304\"></script>\n<script src=\"js/beagu-game-medals-v12304.js?v=12304\"></script>\n<script src=\"js/beagu-game-medal-placement-v12304.js?v=12304\"></script>\n<script src=\"js/beagu-game-rank-ui-v12304.js?v=12304\"></script>\n<script src=\"js/school-search-card-v1.js?v=12304\"></script>";assert.equal(h.split(block).length,2);return h.replace(block,"  <script src=\"js/school-search-card-v1.js?v=11800-ui1\"></script>");}
@@ -361,4 +404,4 @@ const DISCOVERY_HOME=[
 ];
 function stripDiscoveryHome(h,v){return hasFeature('schoolDiscoveryFeed',v)?DISCOVERY_HOME.reduce(stripExact,h):h;}
 function schoolDiscoveryServerSource(p,v){return hasFeature('schoolDiscoveryFeed',v)&&['supabase/functions/beagu-school-culture-v1/index.ts','supabase/functions/beagu-school-interest-v1/index.ts'].includes(p)||hasFeature('personalSchoolFeed',v)&&p==='supabase/functions/_shared/discovery-pattern-v1.mjs';}
-module.exports={stripDiscoveryHome,schoolDiscoveryServerSource,normalizeScriptCacheKey,boundedSchoolReadServerSource,stripFreeCourt,stripHonorGame,participationHonorServerSource,surveyDetailServerSource,registeredMbtiServerSource,schoolRankServerSource,stripTrophyHistory,stripTrophyHud,stripTrophyHome,schoolTrophyServerSource,MILESTONES,compare,hasFeature,validateCandidate,assertEditionReadGate,editionGeographySource};
+module.exports={reverseGameEntryVolley,stripDiscoveryHome,schoolDiscoveryServerSource,normalizeScriptCacheKey,boundedSchoolReadServerSource,stripFreeCourt,stripHonorGame,participationHonorServerSource,surveyDetailServerSource,registeredMbtiServerSource,schoolRankServerSource,stripTrophyHistory,stripTrophyHud,stripTrophyHome,schoolTrophyServerSource,MILESTONES,compare,hasFeature,validateCandidate,assertEditionReadGate,editionGeographySource};

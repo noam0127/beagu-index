@@ -94,9 +94,10 @@ function extractFunction(src, name) {
     storeJs.includes("level3RequiredMessage(design.name, '구매할'), true)") &&
     storeJs.includes("level3RequiredMessage(neon ? neon.name : '네온 스매시', '적용할'), true)"));
   check('스토어 JS: 디자인 카드·인벤토리에 Lv.3 필요 잠금 배지', (storeJs.match(/beagu-store-badge locked', 'Lv\.3 필요'/g) || []).length === 2);
-  check('스토어 HTML: 네온 스매시 Lv.3 잠금 안내 한 줄 + levels.html 링크',
-    storeHtml.includes('id="storeDesignHint"') && storeHtml.includes('「네온 스매시」는 Lv.3(경험치 400 EXP)부터 구매하고 적용할 수 있어요.') &&
-    storeHtml.includes('<a href="levels.html">레벨 안내 →</a>'));
+  // v2.02.45(2027-01-01): 네온 스매시 Lv.3 안내는 카드 ⓘ 요약 설명 템플릿으로 옮겼다.
+  check('스토어 HTML: 네온 스매시 Lv.3 잠금 안내 — 카드 ⓘ 요약 설명 템플릿(#storeDesignNeonHint)',
+    storeHtml.includes('<template id="storeDesignNeonHint">') && storeHtml.includes('Lv.3(경험치 400 EXP)부터 구매·적용할 수 있어요.') &&
+    storeHtml.includes('<template id="storeDesignHint">'));
   check('스토어 CSS: 잠금 배지 스타일', storeCss.includes('.beagu-store-badge.locked { background: #fff4e6; color: #9a5b00; border-color: #f1d3a6; }'));
   {
     const fnSrc = extractFunction(storeJs, 'level3RequiredMessage');
@@ -162,7 +163,7 @@ function extractFunction(src, name) {
 {
   const KEY = '20261230-v202238p'; // v2.02.37c(배치 40차): 위젯·회원증 JS·스토어 JS·포인트 위젯 키를 올림
   const MCC = '20261230-v202238p'; // 회원증 CSS는 이번 배치에서 변경 없음
-  const SKEY = '20261231-store-rail1'; // v2.02.41 스토어 가로 레일 CSS
+  const SKEY = '20270101-storecopy1'; // v2.02.45 스토어 CSS·JS(요약 설명 팝오버)
   const CAT = '20261228-v202233b'; // 카탈로그 유지
   const widgetPages = htmlFiles.filter((f) => read(f).includes('js/beagu-bolly-widget-v1.js?v=' + KEY));
   const widgetOld = htmlFiles.filter((f) => read(f).includes('js/beagu-bolly-widget-v1.js?v=20261227-v202230d'));
@@ -173,11 +174,11 @@ function extractFunction(src, name) {
     memberRaw.includes('js/beagu-store-catalog-v1.js?v=' + CAT) && memberRaw.includes('js/beagu-bolly-widget-v1.js?v=' + KEY));
   check('store.html: 회원증 CSS·스토어 CSS·JS·카탈로그·위젯 키',
     storeHtml.includes('styles/beagu-member-card-v1.css?v=' + MCC) && storeHtml.includes('styles/beagu-store-v1.css?v=' + SKEY) &&
-    storeHtml.includes('js/beagu-store-v1.js?v=' + KEY) && storeHtml.includes('js/beagu-store-catalog-v1.js?v=' + CAT) &&
+    storeHtml.includes('js/beagu-store-v1.js?v=' + SKEY) && storeHtml.includes('js/beagu-store-catalog-v1.js?v=' + CAT) &&
     storeHtml.includes('js/beagu-bolly-widget-v1.js?v=' + KEY));
   check('levels.html: 포인트 위젯 키 ' + KEY, levelsHtml.includes('js/beagu-points-widget-v1.js?v=' + KEY));
   check('helper 복원 규칙: 새 키를 이전 키로 되돌린다',
-    ['js/beagu-bolly-widget-v1.js?v=' + KEY, 'js/beagu-store-v1.js?v=' + KEY, 'js/beagu-store-catalog-v1.js?v=' + CAT,
+    ['js/beagu-bolly-widget-v1.js?v=' + KEY, 'js/beagu-store-v1.js?v=' + SKEY, 'js/beagu-store-catalog-v1.js?v=' + CAT,
       'js/beagu-member-card-v1.js?v=' + KEY, 'styles/beagu-store-v1.css?v=' + SKEY,
       'js/beagu-points-widget-v1.js?v=' + KEY].every((k) => helper.includes(k)));
 }

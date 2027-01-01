@@ -4,6 +4,8 @@ const W=900,H=500,FLOOR=451,NET_X=450,NET_TOP=342,R=48;
 const enemyLooks={normal:{uniform:"#f0a3b6",trim:"#df8199",armor:0,aura:0,eyes:"#304663"}};
 const currentDifficulty="normal",hasPlayerWings=()=>false,isMysteryBuff=()=>false;
 let state={playFrames:0},left=null,activeBalls=[],trail=[],lastFrame=-1,spin=0,impact=null,impactFrame=0;
+// 2027-01-01 연출 상태(파티클·판정 배지·점수 팝·연속 득점/매치포인트 배너·랠리) — 그림 전용이라 스냅샷·규칙과 무관하다.
+let banner=null,bannerFrame=-9999,pops=[],particles=[],impactBadge=null,badgeFrame=-9999,streakSide=null,streakCount=0,lastLeft=0,lastRight=0,rallyStartFrame=0,lastPhase=null;
   function rect(x, y, w, h, color) { ctx.fillStyle = color; ctx.fillRect(Math.round(x), Math.round(y), w, h); }
   function oval(x, y, rx, ry, color) {
     ctx.fillStyle = color; ctx.beginPath(); ctx.ellipse(x, y, rx, ry, 0, 0, Math.PI * 2); ctx.fill();
@@ -202,20 +204,61 @@ let state={playFrames:0},left=null,activeBalls=[],trail=[],lastFrame=-1,spin=0,i
     if(detail)textLabel(detail,450,317,17,"#ffe8a5","center",492);
   }
 
-return {impact(e){impact={...e};impactFrame=state.playFrames;},draw(s){
+function spawnImpact(e){
+ const kind=e.charged?"super":e.spike?"spike":e.precise?"perfect":"touch";
+ const count=kind==="super"?24:kind==="spike"?16:kind==="perfect"?10:6;
+ const speed=kind==="super"?6.2:kind==="spike"?4.8:3.1;
+ for(let i=0;i<count;i++){
+  const angle=(i/count)*Math.PI*2+(kind==="super"?0.3:0.7),v=speed*(.55+((i*13)%7)/10);
+  particles.push({x:e.x,y:e.y,vx:Math.cos(angle)*v,vy:Math.sin(angle)*v-1.2,life:14+((i*7)%12),max:26,size:3+((i*5)%4),color:kind==="perfect"?"#fff6a8":kind==="super"?"#ffb347":"#ffe27a"});
+ }
+ if(particles.length>90)particles.splice(0,particles.length-90);
+ if(kind==="super"){impactBadge={text:"⚡ SUPER SPIKE!",kind};badgeFrame=state.playFrames;}
+ else if(kind==="spike"){impactBadge={text:"⚡ SPIKE!",kind};badgeFrame=state.playFrames;}
+ else if(kind==="perfect"){impactBadge={text:"✨ PERFECT!",kind};badgeFrame=state.playFrames;}
+}
+return {impact(e){impact={...e};impactFrame=state.playFrames;spawnImpact(e);},draw(s){
  state.playFrames=s.frame;const age=s.frame-impactFrame,visible=impact&&age>=0&&age<18;
- if(s.frame<lastFrame){trail=[];spin=0;impact=null;}
+ if(s.frame<lastFrame){trail=[];spin=0;impact=null;particles=[];pops=[];banner=null;impactBadge=null;streakSide=null;streakCount=0;lastLeft=s.leftScore;lastRight=s.rightScore;lastPhase=s.phase;rallyStartFrame=s.frame;lastFrame=s.frame-1;}
+ const delta=s.frame!==lastFrame?Math.min(3,Math.max(1,s.frame-lastFrame)):0;
  if(s.frame!==lastFrame){if(s.phase==="point"||s.phase==="ready")trail=[];else{trail.push({x:s.balls[0].x,y:s.balls[0].y});if(trail.length>8)trail.shift();}spin+=s.balls[0].vx*.009*Math.max(1,Math.min(3,s.frame-lastFrame));lastFrame=s.frame;}
+ if(delta&&particles.length){for(const p of particles){p.x+=p.vx*delta;p.y+=p.vy*delta;p.vy+=.32*delta;p.vx*=.985;p.life-=delta;}particles=particles.filter(p=>p.life>0);}
+ if(s.phase==="playing"&&lastPhase!=="playing")rallyStartFrame=s.frame;
+ if(s.phase==="finished"&&lastPhase!=="finished"){banner={text:s.leftScore===25?"🏆 승리! 25점 선취":"💪 아쉬운 패배…",kind:s.leftScore===25?"win":"lose"};bannerFrame=s.frame;}
+ if(s.leftScore>lastLeft||s.rightScore>lastRight){
+  const mine=s.leftScore>lastLeft,gained=mine?Math.max(1,s.leftScore-lastLeft):Math.max(1,s.rightScore-lastRight);
+  if(mine){streakCount=streakSide==="left"?streakCount+1:1;streakSide="left";}else{streakCount=streakSide==="right"?streakCount+1:1;streakSide="right";}
+  pops.push({text:(mine?"+":"−")+gained,mine,frame:s.frame});
+  if(mine&&streakCount>=2){banner={text:"🔥 "+streakCount+"연속 득점!",kind:"streak"};bannerFrame=s.frame;}
+  else if(!mine&&s.rightScore===24){banner={text:"⚠ 상대 매치포인트!",kind:"warn"};bannerFrame=s.frame;}
+  else if(s.leftScore===24){banner={text:"🏁 매치포인트!",kind:"match"};bannerFrame=s.frame;}
+  else if(s.rightScore===24){banner={text:"⚠ 상대 매치포인트!",kind:"warn"};bannerFrame=s.frame;}
+  rallyStartFrame=s.frame;
+ }
+ lastLeft=s.leftScore;lastRight=s.rightScore;lastPhase=s.phase;pops=pops.filter(p=>s.frame-p.frame<36);
  const p=(b,side)=>({...b,side,contactFrames:visible&&impact.side===side?Math.max(0,12-age):0});
  left=p(s.left,"left");const right=p(s.right,"right");
  activeBalls=s.balls.map(b=>({...b,spin,trail,shadowFrames:visible&&impact.spike?18-age:0,shadowColor:impact?.side==="right"?"#762b4b":"#244363"}));
  ctx.clearRect(0,0,W,H);ctx.save();
- if(visible&&impact.spike)ctx.translate(Math.sin(s.frame*2)*Math.max(0,3-age*.16),Math.cos(s.frame)*Math.max(0,3-age*.16));
+ if(visible&&impact.spike){const mag=impact.charged?Math.max(0,6-age*.3):Math.max(0,3-age*.16);if(mag>0)ctx.translate(Math.sin(s.frame*2)*mag,Math.cos(s.frame)*mag);}
  background();for(const a of s.effects?.allies||[]){ctx.save();ctx.globalAlpha=.58;drawTeacher({...a,contactFrames:0},"#50bdb5");ctx.restore();textLabel("동료",a.x,a.y-66,14,"#217f85","center",55);}drawTeacher(left,"#448bd8");drawTeacher(right,enemyLooks.normal.uniform);for(const b of activeBalls)drawBall(b);for(const d of s.effects?.drops||[]){oval(d.x,d.y,23,23,d.good?"#2f91ed":"#e8525b");textLabel("?",d.x,d.y+8,30,"#ffffff","center",42);}for(const p of s.effects?.power||[]){if(p.charged)textLabel("⚡ 필살기 준비",p.side==="left"?150:750,115,20,"#a94b27","center",200);if(p.wings)textLabel("🪽",p.side==="left"?left.x:right.x,(p.side==="left"?left.y:right.y)-83,30,"#fff","center",60);if(p.shackle)textLabel("⛓️",p.side==="left"?left.x:right.x,445,23,"#fff","center",55);}
- if(visible&&impact.spike){const t=age/18;ctx.save();ctx.globalAlpha=(1-t)*.8;ctx.strokeStyle="#fff0a1";ctx.lineWidth=8*(1-t)+1;ctx.beginPath();ctx.arc(impact.x,impact.y,15+75*t,0,Math.PI*2);ctx.stroke();ctx.restore();textLabel("⚡ SPIKE!",impact.x<450?170:730,90,28,"#a94b27","center",250);}
+ // 2027-01-01 타격 파티클·판정 배지·점수 팝·배너·랠리 — 로컬 그림만 바꾼다.
+ for(const f of particles){ctx.save();ctx.globalAlpha=Math.max(0,Math.min(1,f.life/f.max+.15));ctx.fillStyle=f.color;ctx.fillRect(f.x-f.size/2,f.y-f.size/2,f.size,f.size);ctx.restore();}
+ if(visible&&impact.spike){const t=age/18;ctx.save();ctx.globalAlpha=(1-t)*.8;ctx.strokeStyle=impact.charged?"#ffd268":"#fff0a1";ctx.lineWidth=(impact.charged?11:8)*(1-t)+1;ctx.beginPath();ctx.arc(impact.x,impact.y,15+(impact.charged?95:75)*t,0,Math.PI*2);ctx.stroke();ctx.restore();}
+ const badgeAge=s.frame-badgeFrame;
+ if(impactBadge&&badgeAge>=0&&badgeAge<22){ctx.save();ctx.globalAlpha=Math.min(1,(22-badgeAge)/8);textLabel(impactBadge.text,impact&&impact.x<450?170:730,90,impactBadge.kind==="perfect"?24:28,impactBadge.kind==="perfect"?"#1f6f5c":"#a94b27","center",290);ctx.restore();}
+ for(const pop of pops){const popAge=s.frame-pop.frame;ctx.save();ctx.globalAlpha=Math.max(0,1-popAge/36);textLabel(pop.text,pop.mine?250:650,182-popAge*1.1,34,pop.mine?"#c77a16":"#b0313d","center",190);ctx.restore();}
+ if(s.phase==="playing"){const rally=(s.frame-rallyStartFrame)/60;if(rally>=1.5){ctx.save();ctx.fillStyle="rgba(12,42,68,.7)";ctx.beginPath();ctx.roundRect(450-78,H-27,156,23,11);ctx.fill();textLabel("🔥 랠리 "+rally.toFixed(1)+"초",450,H-10,15,"#fff3c4","center",144);ctx.restore();}}
+ const bannerAge=s.frame-bannerFrame;
+ if(banner&&bannerAge>=0&&bannerAge<64){
+  const t=Math.min(1,bannerAge/7),fade=Math.min(1,(64-bannerAge)/12),scale=.82+.18*t;
+  const color=banner.kind==="warn"?"#ffd0d6":banner.kind==="lose"?"#dce9ff":"#fff3c4";
+  const bg=banner.kind==="warn"?"rgba(120,28,48,.86)":banner.kind==="win"?"rgba(24,84,70,.9)":"rgba(12,42,68,.86)";
+  ctx.save();ctx.globalAlpha=fade;ctx.translate(450,104);ctx.scale(scale,scale);ctx.fillStyle=bg;ctx.beginPath();ctx.roundRect(-185,-28,370,56,17);ctx.fill();ctx.strokeStyle="rgba(255,255,255,.35)";ctx.lineWidth=2;ctx.stroke();textLabel(banner.text,0,10,26,color,"center",340);ctx.restore();
+ }
  if(s.phase==="paused")overlay("PAUSE","연습을 중단했습니다.");
  if(s.phase==="point")textLabel("득점! "+s.leftScore+" : "+s.rightScore,450,55,28,"#183552","center",450);
- if(s.phase==="finished")overlay(s.leftScore===25?"왼쪽 선생님 승리!":"오른쪽 선생님 승리!","25점 선취 · 1:1 경기");
+ if(s.phase==="finished")overlay(s.leftScore===25?"🏆 승리!":"💪 아쉬운 패배…","25점 선취 · 1:1 경기",s.leftScore+" : "+s.rightScore);
  ctx.restore();
 }};
 }

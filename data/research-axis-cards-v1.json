@@ -1,0 +1,15 @@
+{
+ "schema": 1,
+ "scope": "public_research_axis_cards_v1",
+ "asOf": "2027-01-01",
+ "statusNote": "비공개 검토판 · 게시 승인 전. approvalStatus가 public_approved인 카드만 화면에 그립니다.",
+ "cards": [
+  { "id": "axis-1", "axis": 1, "approvalStatus": "approval_required" },
+  { "id": "axis-2", "axis": 2, "approvalStatus": "approval_required" },
+  { "id": "axis-3", "axis": 3, "approvalStatus": "approval_required" },
+  { "id": "axis-4", "axis": 4, "approvalStatus": "approval_required" },
+  { "id": "axis-5", "axis": 5, "approvalStatus": "approval_required" },
+  { "id": "axis-6", "axis": 6, "approvalStatus": "approval_required" },
+  { "id": "axis-7", "axis": 7, "approvalStatus": "approval_required" }
+ ]
+}

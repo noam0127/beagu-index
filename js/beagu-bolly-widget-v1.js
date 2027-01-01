@@ -45,16 +45,16 @@
   const DEVICE_KEY = 'beagu-widget-device-v1';
   const SCRIPT_SRC = (document.currentScript && document.currentScript.src) || '';
   const CSS_HREF = SCRIPT_SRC
-    ? SCRIPT_SRC.replace(/\/js\/beagu-bolly-widget-v1\.js.*$/, '/styles/beagu-bolly-widget-v1.css?v=20270101-bollyfold1')
-    : 'styles/beagu-bolly-widget-v1.css?v=20270101-bollyfold1';
+    ? SCRIPT_SRC.replace(/\/js\/beagu-bolly-widget-v1\.js.*$/, '/styles/beagu-bolly-widget-v1.css?v=20270101-copy1')
+    : 'styles/beagu-bolly-widget-v1.css?v=20270101-copy1';
   // v2.02.32b(석담님 steer 2026-12-28 IMG_7756): 「회원번호 찾기」 전용 창(#beaguMemberFinder)을 위젯에서도 필요할 때만 불러온다.
   const FINDER_JS_SRC = SCRIPT_SRC
     ? SCRIPT_SRC.replace(/\/js\/beagu-bolly-widget-v1\.js.*$/, '/js/beagu-member-finder-v1.js?v=20261230-v202238p')
     : 'js/beagu-member-finder-v1.js?v=20261230-v202238p';
   // v2.02.07: 답을 기다리는 말풍선(작은 창) 안에서 도는 볼리 토스 미니게임 엔진·스타일(필요할 때만 불러온다)
   const TOSS_JS_SRC = SCRIPT_SRC
-    ? SCRIPT_SRC.replace(/\/js\/beagu-bolly-widget-v1\.js.*$/, '/js/beagu-bolly-toss-v1.js?v=20261231-btfull1')
-    : 'js/beagu-bolly-toss-v1.js?v=20261231-btfull1';
+    ? SCRIPT_SRC.replace(/\/js\/beagu-bolly-widget-v1\.js.*$/, '/js/beagu-bolly-toss-v1.js?v=20270101-gamefun1')
+    : 'js/beagu-bolly-toss-v1.js?v=20270101-gamefun1';
   const TOSS_CSS_HREF = SCRIPT_SRC
     ? SCRIPT_SRC.replace(/\/js\/beagu-bolly-widget-v1\.js.*$/, '/styles/beagu-bolly-toss-v1.css?v=20261228-v202231c')
     : 'styles/beagu-bolly-toss-v1.css?v=20261228-v202231c';
@@ -536,7 +536,7 @@
     ST(c => c.slot === 'morning' && c.dow === 5 && !c.holiday, '금요일 아침이에요. 오늘 하루만 넘기면 주말이에요.'),
     ST(c => c.slot === 'morning' && c.season === 'winter', '겨울 아침은 해가 늦게 떠요. 서두르지 마세요.'),
     ST(c => c.slot === 'morning' && !c.isWeekend, '출근길이면 따뜻하게 챙겨 입으세요.'),
-    ST(c => c.slot === 'dawn', '새벽이에요. 아직 꿈속에 있어도 좋아요.'),
+    ST(c => c.slot === 'dawn', '새벽이에요. 아직은 주무셔도 좋아요.'),
     // 점심 (6)
     ST(c => c.slot === 'lunch', '점심시간이에요. 밥은 꼭 챙겨 드세요.'),
     ST(c => c.slot === 'lunch', '점심 드시고 잠깐 걸어 보면 오후가 한결 가벼워요.'),
@@ -564,7 +564,7 @@
     ST(c => c.slot === 'night', '밤에 드는 생각은 낮보다 무거워요. 내일 다시 봐요.'),
     ST(c => c.slot === 'night' && c.isWeekend, '주말 밤이에요. 밀린 드라마나 영화 한 편 어때요?'),
     ST(c => c.slot === 'night' && c.season === 'winter', '밤 공기가 차요. 창문 꼭 닫고 주무세요.'),
-    ST(c => c.slot === 'night', '오늘 너무 애썼어요. 내일의 나에게 잘 부탁해요.'),
+    ST(c => c.slot === 'night', '오늘 너무 애썼어요. 내일 일은 내일의 나에게 맡겨요.'),
     // 주말 (6)
     ST(c => c.isWeekend && !c.holiday, '주말이에요. 일과 상관없는 일 하나만 해 보세요.'),
     ST(c => c.dow === 6, '토요일이에요. 밀린 잠부터 채워요.'),
@@ -575,7 +575,7 @@
     // 공휴일·명절 (8)
     ST(c => !!c.holiday, c => '오늘은 ' + c.holiday + copulaEoyo(c.holiday) + '. 푹 쉬세요.'),
     ST(c => !!c.holiday, '공휴일인데 일이 생각나면, 잠깐 미뤄도 괜찮아요.'),
-    ST(c => c.holiday === '설날' || c.holiday === '설 연휴', '설이에요. 사람들 사이에선 적당히 빠져나와서 쉬세요.'),
+    ST(c => c.holiday === '설날' || c.holiday === '설 연휴', '설이에요. 사람들 틈에선 잠깐 빠져나와 숨 돌리셔도 좋아요.'),
     ST(c => c.holiday === '추석' || c.holiday === '추석 연휴', '추석이에요. 오랜만에 뵌 분들과 이야기 많이 나눠요.'),
     ST(c => c.holiday === '어린이날', '어린이날이에요. 우리 반 아이들 얼굴도 한 번 그려 보세요.'),
     ST(c => c.holiday === '신정', '새해 첫날이에요. 올 한 해 부담 갖지 마세요.'),
@@ -611,7 +611,7 @@
     ST(c => c.edu === '2027학년도 전보', '2027학년도 전보 준비는 조금씩 하고 계세요? 서류는 미리 챙겨 두면 마음이 놓여요.'),
     ST(c => c.edu === 'AI 디지털교과서', 'AI 디지털교과서 쓰시는 느낌은 어때요? 잘 안 맞으면 안 쓰셔도 돼요.'),
     ST(c => c.edu === '학교 안전', '학교 안전 소식은 마음이 무거워요. 오늘은 따뜻한 한 끼라도 챙기세요.'),
-    ST(c => c.edu === '기초학력', '기초학력은 아이들마다 출발선이 달라요. 선생님 한 학년이면 충분해요.'),
+    ST(c => c.edu === '기초학력', '기초학력은 아이들마다 출발선이 달라요. 한 해에 다 채우지 않아도 괜찮아요.'),
     // 회원 개인화 (16)
     ST(c => !c.hasMember, '회원번호가 없어도 기본 정보는 다 볼 수 있어요. 회원증에서 바로 만들 수 있어요.'),
     ST(c => c.hasMember && c.level === 0, '회원번호를 만드셨네요. 설문 1스테이지를 마치면 Lv.1이 열려요.'),
@@ -633,13 +633,13 @@
     ST(() => true, '수업 준비에 치이셨다면 잠깐 눈 감고 쉬세요.'),
     ST(() => true, '아이들보다 선생님이 먼저 지치면 안 돼요. 한숨 돌리세요.'),
     ST(() => true, '어제보다 오늘 조금만 덜 바빴으면 좋겠어요.'),
-    ST(() => true, '일은 끝이 없어요. 오늘의 끝은 오늘 정하세요.'),
+    ST(() => true, '일은 끝이 없어요. 오늘은 여기서 끝내기로 해요.'),
     ST(() => true, '누군가는 선생님 덕분에 학교에 갑니다.'),
-    ST(() => true, '잘하고 계세요. 꼭 그래요.'),
+    ST(() => true, '잘하고 계세요. 정말이에요.'),
     ST(() => true, '힘든 날은 볼리에게 한 말이라도 털어놓으세요.'),
     ST(() => true, '쉬는 것도 일의 일부예요.'),
     ST(() => true, '오늘 한 일 중에 잘한 것 하나만 꼽아 보세요.'),
-    ST(() => true, '선생님 하루는 남들보다 길어요. 스스로를 너무 몰아붙이지 마세요.'),
+    ST(() => true, '선생님 하루는 유난히 길어요. 스스로를 너무 몰아붙이지 마세요.'),
     ST(() => true, '비 오는 날도 맑은 날도 교실은 똑같이 돌아가요. 고생 많으세요.'),
   ];
 

@@ -378,6 +378,27 @@ export function computeEarnedPoints(completedStages, awardedByStage = {}) {
   return sum;
 }
 
+// v2.02.45 lvfix1(P1-3): 6단계 분할(2026-12-30) 전에 1~5단계(5단계 = Q51 주관식)로 완주한 세션은
+// DB 에 status='completed', current_stage=5, highest_stage_completed=5, completed_stages=[1..5] 로 남아 있다.
+// 이어하기(resume_session) 응답에는 세션 status 가 실려 오지 않으므로(2027-01-01 확인: beagu-survey-api stateBody),
+// 서버 규칙 「진행 중 세션은 current_stage = highest_stage_completed + 1」로 완주 상태를 판별한다.
+//  · 새 6단계 완주는 completed_stages 에 6 이 있어 기존 경로(placeAtNextUnanswered → 완료 화면)로 간다.
+//  · 분할 전 완주만 이 함수가 true — 6단계(Q51)를 다시 제시하면 제출 RPC 가 SESSION_COMPLETED(409)로 막는다.
+export function isLegacyCompletedResume(r) {
+  if (!r || typeof r !== "object") return false;
+  const cs = Array.isArray(r.completed_stages)
+    ? r.completed_stages.map(Number).filter((n) => n >= 1 && n <= LAST_STAGE)
+    : [];
+  if (cs.includes(LAST_STAGE)) return false;
+  if (typeof r.status === "string" && r.status) {
+    // 서버가 status 를 실어 보내면(향후) 그것을 우선한다.
+    return r.status === "completed" && cs.includes(5);
+  }
+  const highest = Number(r.highest_completed_stage) || 0;
+  const current = Number(r.current_stage) || 1;
+  return cs.includes(5) && highest >= 5 && current <= highest;
+}
+
 function escapeAttr(str) {
   return String(str ?? "")
     .replace(/&/g, "&amp;")
@@ -1033,6 +1054,7 @@ function mountSelfSurvey() {
       saving: false,
       statusText: "",
       notice: "",
+      legacyCompleted: false,
     },
     saved,
   );
@@ -1123,7 +1145,7 @@ function mountSelfSurvey() {
     }
     const def = STAGE_DEFS[state.stage] || STAGE_DEFS[1];
     const where = state.step === -1
-      ? `${state.stage}단계 완료`
+      ? (state.legacyCompleted ? "모든 단계 완료" : `${state.stage}단계 완료`)
       : state.step === 0
         ? "학교 선택"
         : `${state.stage}단계 ${state.step}번 문항(${def.questions[state.step - 1] || ""})`;
@@ -1156,6 +1178,7 @@ function mountSelfSurvey() {
       awardedPoints: state.awardedPoints,
       personalCode: typeof state.personalCode === "string" && state.personalCode ? state.personalCode : null,
       levelUpQueue: Array.isArray(state.levelUpQueue) ? state.levelUpQueue : [],
+      legacyCompleted: state.legacyCompleted === true,
     });
     if (!state.saving) setSaveState("임시저장됨 · 이 기기에 보관 중");
   }
@@ -1245,7 +1268,24 @@ function mountSelfSurvey() {
         }
         state.school = school;
       }
-      if (!hadLocalProgress && (Object.keys(serverAnswers).length > 0 || cs.length > 0)) {
+      // v2.02.45 lvfix1(P1-3): 6단계 분할 전 완주(status='completed', 5단계까지)는 6단계(Q51)를 제시하면
+      //  제출 RPC 가 SESSION_COMPLETED 로 막아 완료 화면·보류 레벨업 축하가 영영 열리지 않는다.
+      //  서버가 완주라 한 세션이므로 완료 화면으로 보낸다(서버·데이터 변경 없음).
+      const legacyCompleted = isLegacyCompletedResume(r);
+      state.legacyCompleted = legacyCompleted;
+      if (legacyCompleted) {
+        if (!state.completedStages.includes(LAST_STAGE)) {
+          state.completedStages = [...state.completedStages, LAST_STAGE].sort((a, b) => a - b);
+        }
+        // 분할 전 5단계가 Q51 주관식이고 지금 6단계다 — 이 기기 초안에 남은 5단계 점수를 6단계로 옮긴다.
+        if (state.awardedPoints[LAST_STAGE] === undefined && state.awardedPoints[5] !== undefined) {
+          state.awardedPoints[LAST_STAGE] = state.awardedPoints[5];
+        }
+        state.stage = LAST_STAGE;
+        state.step = -1;
+        state.statusText = "";
+        state.notice = "이미 모든 단계를 마친 설문입니다. 완료 화면을 보여 드려요.";
+      } else if (!hadLocalProgress && (Object.keys(serverAnswers).length > 0 || cs.length > 0)) {
         placeAtNextUnanswered();
         const def = STAGE_DEFS[state.stage] || STAGE_DEFS[1];
         const where = state.step === -1 ? `${state.stage}단계 완료` : state.step === 0 ? "학교 선택" : `${state.stage}단계 ${state.step}번 문항(${def.questions[state.step - 1] || ""})`;
@@ -1855,6 +1895,14 @@ function mountSelfSurvey() {
       state.notice = "";
       state.lv0Notice = "";
       clearAttention();
+      // v2.02.45 lvfix1(P1-1): 제출 성공 직후 헤더 레벨 배지를 바로 갱신한다(자동로그인 여부와 무관).
+      //  서버 submit_stage 가 account_level(0→1→2)을 올리고 세션을 승격하므로 verify 를 다시 불러야
+      //  Lv.0 잔상이 남지 않는다. 이전에는 autoLoginWithSurveyCode 가 성공할 때만 이 이벤트를 쐈다.
+      try {
+        window.dispatchEvent(new Event("beagu:level-state-change"));
+      } catch (_) {
+        // 상태 배지 갱신 실패는 무시한다.
+      }
       if (res && res.level_up === true) {
         // v2.02.26 — 설문 중에는 축하 창을 띄우지 않고 모아 둔다(6단계 완료 뒤 순서대로).
         queueLevelUp({
@@ -1971,21 +2019,22 @@ function mountSelfSurvey() {
         ${makeBallShower()}
         <div class="bss-done-box">
           ${memberHtml}
-          <span class="bss-reward-pill">🎉 ${state.stage}단계 완료</span>
+          ${state.legacyCompleted ? noticeHtml() : ""}
+          <span class="bss-reward-pill">${state.legacyCompleted ? "🎉 모든 단계 완료" : `🎉 ${state.stage}단계 완료`}</span>
           <div class="bss-done-progress" id="bssDoneProgress">
             <div class="bss-done-steps" aria-hidden="true">${stepsHtml}</div>
             <div class="bss-progress-track"><div class="bss-progress-fill" style="width:${completedPct}%"></div></div>
             <p class="bss-done-progress-text" id="bssDoneProgressText">${escapeHtmlText(progressLine)}</p>
           </div>
-          <div class="bss-done-count" aria-label="획득 배구공 ${stageAwarded}개">
+          ${state.legacyCompleted && !(stageAwarded > 0) ? "" : `<div class="bss-done-count" aria-label="획득 배구공 ${stageAwarded}개">
             <span class="bss-done-plus">+</span><strong class="bss-done-num" id="bssDoneNum">${stageAwarded}</strong><span class="bss-done-unit">EXP·🏐 획득!</span>
-          </div>
+          </div>`}
           <p class="bss-done-cum">경험치(EXP) <strong>${earnedPoints}</strong>${reachedLv2 ? " · Lv.2 달성" : earnedPoints >= 100 ? " · Lv.1 달성" : ""}</p>
           <h2 class="bss-q-title">${title}</h2>
           <p class="bss-q-desc">${state.school ? `${escapeHtmlText(state.school.school_name)} 기록이 안전하게 저장되었습니다.` : "응답이 안전하게 저장되었습니다."} ${nextDef ? `이어서 ${nextDef.title}(${nextReward})에 참여할 수 있어요.` : "모든 단계의 응답을 마쳤어요. 감사합니다."}</p>
           ${actions}
           <div class="bss-done-sub">
-            <button type="button" class="bss-link-btn" id="bssReviewBtn">이 단계 다시 보기</button>
+            ${state.legacyCompleted ? "" : '<button type="button" class="bss-link-btn" id="bssReviewBtn">이 단계 다시 보기</button>'}
             <button type="button" class="bss-link-btn" id="bssCloseDoneBtn">닫기 · 임시저장</button>
           </div>
         </div>

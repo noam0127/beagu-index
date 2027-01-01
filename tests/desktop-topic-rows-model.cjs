@@ -187,8 +187,14 @@ console.log('DESKTOP TOPIC MODEL PASS: selected sources, genuine dimension order
  const realDirectory=core.directoryIndex(require('../data/public-compare-school-directory-v1.json'));
  const realArgs={directory:realDirectory,basics:new Map(),historyIndex:new Map(),history:{schema:1,paused:true,schools:[],regions:[]},level:0,seed:'promotion-model'};
  const realTopics=schoolTopics({...realArgs,rows:core.rankSchools(realArgs)},core);
- const promo=realTopics.find(t=>t.id==='school-promotion-points');
- assert.ok(promo,'promotion shelf exists with the public directory');
+ // v2.02.45(석담님 2027-01-01 22:50 지시): 승진가산점 주제 행은 Lv.2 이상만 — Lv.0·비회원·Lv.1 에는 없다.
+ assert.ok(!realTopics.some(t=>t.id==='school-promotion-points'),'Lv.0 has no 승진가산점 shelf');
+ const lv1Args={...realArgs,level:1};
+ assert.ok(!schoolTopics({...lv1Args,rows:core.rankSchools(lv1Args)},core).some(t=>t.id==='school-promotion-points'),'Lv.1 has no 승진가산점 shelf');
+ const lv2Args={...realArgs,level:2};
+ const lv2Topics=schoolTopics({...lv2Args,rows:core.rankSchools(lv2Args)},core);
+ const promo=lv2Topics.find(t=>t.id==='school-promotion-points');
+ assert.ok(promo,'promotion shelf exists for Lv.2 with the public directory');
  assert.equal(promo.title,'승진가산점이 있는 학교');
  assert.equal(promo.order,51,'v2.02.30a #1936: 주제피드 상단고정 해제 — order 5 → 51');
  assert.equal(promo.entries.length,323);

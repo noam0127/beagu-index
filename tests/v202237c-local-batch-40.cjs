@@ -55,7 +55,7 @@ const stripComments = (s) => s.replace(/\/\*[\s\S]*?\*\//g, '').replace(/^\s*\/\
   const store = read('js/beagu-store-v1.js');
   check('store: 서버 사유(message) 우선 표시 헬퍼', store.includes('function serverReason(res)') && store.includes('function bonusLimitReason(res)') && store.includes("res?.data?.error === 'BONUS_LIMIT_REACHED'"));
   check('store: 질문권 사용·구매·꾸미기 적용 실패에서 서버 message 표시', (store.match(/bonusLimitReason\(res\)/g) || []).length >= 4);
-  check('store: HTML 스크립트 키 20261230-v202238p', read('store.html').includes('js/beagu-store-v1.js?v=20261230-v202238p'));
+  check('store: HTML 스크립트 키 20270101-storecopy1', read('store.html').includes('js/beagu-store-v1.js?v=20270101-storecopy1'));
 }
 
 // ── 4. 승진가산점 배지 표기 + 연도별 이모지 + 교육실습학교 주제피드 행 ─────────────────
@@ -65,7 +65,7 @@ const stripComments = (s) => s.replace(/\/\*[\s\S]*?\*\//g, '').replace(/^\s*\/\
   check('client: badges()/decorateCard 가 displayBadges 사용', js.includes('function badges(id){const r=get(id);return displayBadges(r);}') && js.includes('const rec=get(id),list=displayBadges(rec);') && js.includes('badgeList:displayBadges'));
   const EXT = JSON.parse(read('data/promotion-designation-extended-v1.json'));
   const both = Object.keys(EXT.schools).filter((id) => (EXT.schools[id].researchMarks || []).length > 1);
-  check('data: 둘 다 해당하는 연구학교 3교는 🔬26·🔬27 배지 모두', both.length === 3 && both.every((id) => EXT.schools[id].badges.includes('🔬26') && EXT.schools[id].badges.includes('🔬27')));
+  check('data: 둘 다 해당하는 연구학교 36교는 🔬26·🔬27 배지 모두', both.length === 36 && both.every((id) => EXT.schools[id].badges.includes('🔬26') && EXT.schools[id].badges.includes('🔬27')));
   check('data: badgeLegend 새 표기', !!EXT.badgeLegend['🔬26 연구'] && !!EXT.badgeLegend['🔬27 연구'] && !!EXT.badgeLegend['🎓26 교육실습'] && !!EXT.badgeLegend['🎓27 교육실습']);
   const mjs = read('supabase/functions/_shared/promotion-designation-extended-v1.mjs');
   check('shared mjs: 같은 데이터(둘 다 배지)', mjs.includes('"badges":["🔬26","🔬27"]'));
@@ -82,9 +82,12 @@ const stripComments = (s) => s.replace(/\/\*[\s\S]*?\*\//g, '').replace(/^\s*\/\
   const basics = new Map(records.map((r) => [r[0], { student_count: 300, teacher_total: 20, male_teacher_ratio: 50, second_grade_teacher_ratio: 50 }]));
   const historyIndex = new Map(records.map((r) => [r[0], { percentiles: [50, 50] }]));
   const args1 = { directory, basics, historyIndex, history: { schema: 1, paused: true, schools: [], regions: [] }, level: 1, seed: 'x', rows: ids.map((id) => ({ id, name: EXT.schools[id].name, region: EXT.schools[id].region, office: EXT.schools[id].office })), promotionExtended: EXT.schools };
-  const t1 = schoolTopics(args1, core);
   const byId = (list, id) => list.find((t) => t.id === id);
-  check('model Lv.1: 연구 182 · 교육실습 69 · 전체 576 (배치 42차 서울·대전 80교 병합 뒤)', byId(t1, 'school-promotion-research')?.entries.length === 182 && byId(t1, 'school-promotion-practicum')?.entries.length === 69 && byId(t1, 'school-promotion-extended')?.entries.length === 576);
+  // v2.02.45(석담님 2027-01-01 22:50 지시): 승진가산점 주제 행은 Lv.2 이상만.
+  const t1 = schoolTopics(args1, core).map((t) => t.id);
+  check('model Lv.1: 승진가산점 주제 행 없음 (Lv.2 전용)', !t1.includes('school-promotion-research') && !t1.includes('school-promotion-practicum') && !t1.includes('school-promotion-extended'));
+  const t2 = schoolTopics({ ...args1, level: 2 }, core);
+  check('model Lv.2: 연구 325 · 교육실습 79 · 전체 729 (2027-01-01 충북·대구·광주 153교 병합 뒤)', byId(t2, 'school-promotion-research')?.entries.length === 325 && byId(t2, 'school-promotion-practicum')?.entries.length === 79 && byId(t2, 'school-promotion-extended')?.entries.length === 729);
   const t0 = schoolTopics({ ...args1, level: 0 }, core).map((t) => t.id);
   check('model Lv.0: 연구·교육실습·확장 행 없음', !t0.includes('school-promotion-research') && !t0.includes('school-promotion-practicum') && !t0.includes('school-promotion-extended'));
 }
@@ -97,7 +100,7 @@ const stripComments = (s) => s.replace(/\/\*[\s\S]*?\*\//g, '').replace(/^\s*\/\
   check('self-survey: 6단계 라벨(제출 버튼·주관식 표시)', survey.includes('6단계 제출하기') && survey.includes('6스테이지 주관식 · ') && !survey.includes('5단계 제출하기') && !survey.includes('5스테이지 주관식 · '));
   check('self-survey: 카탈로그 import 키 20261230-v202238p', survey.includes('./beagu-survey-catalog-v1.js?v=20261230-v202238p'));
   check('catalog: Q51 설명 6단계', read('js/beagu-survey-catalog-v1.js').includes('"description": "6단계 현장의 목소리 주관식입니다.'));
-  check('participate.html: 자체설문 JS 키 20261230-v202238p · 보상 배지 6단계까지', read('participate.html').includes('js/beagu-self-survey-v1.js?v=20261230-v202238p') && read('participate.html').includes('🏐 6단계까지 최대 +320'));
+  check('participate.html: 자체설문 JS 키 20261230-v202238p · 보상 배지 6단계까지', read('participate.html').includes('js/beagu-self-survey-v1.js?v=20270101-lvfix1') && read('participate.html').includes('🏐 6단계까지 최대 +320'));
   check('설문 6단계 문구: 1~6·2~6 스테이지(웹 전반 · 옛 1~5단계/2~5스테이지/5스테이지 주관식 없음)', ['levels.html', 'guide-levels.html', 'about.html', 'faq.html', 'member-card.html', 'challenge.html'].every((p) => { const t = read(p).replace('2~5스테이지 +30/+35/+15/+20', ''); return !/1~5단계|1~5스테이지|2~5스테이지|5스테이지 주관식/.test(t); }));
   check('REASON_LABELS: SURVEY_STAGE6 라벨 2곳', read('js/beagu-member-card-v1.js').includes("SURVEY_STAGE6: '6스테이지 주관식 서술 보상'") && read('js/beagu-points-widget-v1.js').includes("SURVEY_STAGE6: '6스테이지 주관식 서술 보상'"));
   check('회원증 현장의 목소리 honors: 6단계 + 기존 5단계(30점 이상) 호환', read('js/beagu-member-card-v1.js').includes("reasons.has('SURVEY_STAGE6') || ledger.some((item) => (item.reason_code || item.reason) === 'SURVEY_STAGE5' && Number(item.points ?? 0) >= 30)"));

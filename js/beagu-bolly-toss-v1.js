@@ -59,6 +59,21 @@
     if (value && typeof value === "object" && TOSS_DIFFICULTY[value.key]) return TOSS_DIFFICULTY[value.key];
     return TOSS_DIFFICULTY[String(value || "classic")] || TOSS_DIFFICULTY.classic;
   }
+  // v20270101-gamefun: 손맛 업그레이드 — 완벽 타이밍(PERFECT/GOOD) 판정 · 콤보 · 마일스톤 · 합성 효과음.
+  //   점수(토스 횟수)·기록·명예의 전당·적립 계약은 그대로 두고 연출과 피드백만 더한다.
+  const TOSS_PERFECT_RATIO = 0.56; // 천장~바닥 사이에서 이 비율 아래로 내려온 볼리를 치면 PERFECT
+  const TOSS_MILESTONES = {
+    10: { title: "10토스 돌파!", praise: "손 풀렸어요" },
+    20: { title: "20토스! 🥉 동메달 페이스", praise: "교무실 에이스!" },
+    40: { title: "40토스! 🥈 은메달 페이스", praise: "손끝이 예술이에요!" },
+    70: { title: "70토스! 🥇 금메달 페이스", praise: "오늘 결재는 다 했다!" },
+    100: { title: "100토스! 🏆 전설 등반!", praise: "정년까지 거뜬해요!" }
+  };
+  function tossMilestone(hits) {
+    if (TOSS_MILESTONES[hits]) return TOSS_MILESTONES[hits];
+    if (hits > 100 && hits % 50 === 0) return { title: hits + "토스!", praise: "꺾이지 않는 손!" };
+    return null;
+  }
   // v2.02.32(석담님 2026-12-28 11:49): 볼리 토스 명예의 전당 + 트로피 — 이 기기의 최고 토스 기록 TOP 10 을 저장하고
   // 기록에 따라 트로피(20·40·70·100회)를 준다. 같은 화면(teacher-bolly-toss.html)과 기록 페이지(arcade-history.html?game=bolly_toss)가 이 키를 읽는다.
   const TOSS_HALL_KEY = "beagu-bolly-toss-hall-v1";
@@ -307,6 +322,20 @@
     saveEl.setAttribute("aria-hidden", "true");
     saveEl.textContent = "나이스 세이브!";
     stage.append(saveEl);
+    // v20270101-gamefun: 판정·콤보·마일스톤·파티클 레이어 (모두 장식용, aria-hidden).
+    const comboEl = document.createElement("span");
+    comboEl.className = "toss-combo";
+    comboEl.setAttribute("aria-hidden", "true");
+    const judgeEl = document.createElement("span");
+    judgeEl.className = "toss-judge";
+    judgeEl.setAttribute("aria-hidden", "true");
+    const milestoneEl = document.createElement("span");
+    milestoneEl.className = "toss-milestone";
+    milestoneEl.setAttribute("aria-hidden", "true");
+    const burstEl = document.createElement("span");
+    burstEl.className = "toss-burst";
+    burstEl.setAttribute("aria-hidden", "true");
+    stage.append(comboEl, judgeEl, milestoneEl, burstEl);
 
     const bottom = document.createElement("div");
     bottom.className = "toss-bottom";
@@ -383,6 +412,98 @@
     let saveTimer = 0;
     let recordTimer = 0;
     let currentMood = "idle";
+    // v20270101-gamefun: 판정·콤보 상태 + 합성 효과음(파일 없음, 첫 사용자 조작 뒤에만 생성)
+    let combo = 0, bestCombo = 0, perfects = 0, judgment = "";
+    let judgeTimer = 0, milestoneTimer = 0;
+    let soundOn = opts.sound !== false;
+    let audioCtx = null;
+    function ensureAudio() {
+      if (!soundOn) return null;
+      if (audioCtx) {
+        if (audioCtx.state === "suspended") { try { const p = audioCtx.resume(); if (p && p.catch) p.catch(() => {}); } catch (_) {} }
+        return audioCtx;
+      }
+      try {
+        const Ctx = window.AudioContext || window.webkitAudioContext;
+        if (!Ctx) return null;
+        audioCtx = new Ctx();
+        if (audioCtx.state === "suspended") { const p = audioCtx.resume(); if (p && p.catch) p.catch(() => {}); }
+      } catch (_) { audioCtx = null; }
+      return audioCtx;
+    }
+    function sfxNote(freq, dur, type, vol, delay, slide) {
+      if (!soundOn || document.hidden) return;
+      const ctx = ensureAudio();
+      if (!ctx) return;
+      try {
+        const t = ctx.currentTime + (delay || 0);
+        const osc = ctx.createOscillator(), gain = ctx.createGain();
+        osc.type = type || "sine";
+        osc.frequency.setValueAtTime(freq, t);
+        if (slide) osc.frequency.exponentialRampToValueAtTime(slide, t + dur);
+        gain.gain.setValueAtTime(.0001, t);
+        gain.gain.exponentialRampToValueAtTime(vol || .04, t + .012);
+        gain.gain.exponentialRampToValueAtTime(.0001, t + dur);
+        osc.connect(gain); gain.connect(ctx.destination);
+        osc.start(t); osc.stop(t + dur + .03);
+      } catch (_) {}
+    }
+    function sfxChord(freqs, gap, dur, vol) {
+      for (let i = 0; i < freqs.length; i++) sfxNote(freqs[i], dur, "triangle", vol, i * gap);
+    }
+    function showCombo() {
+      if (!comboEl) return;
+      if (combo >= 2) {
+        comboEl.textContent = "🔥 " + combo + "콤보";
+        comboEl.classList.add("is-show");
+        if (comboEl.dataset) comboEl.dataset.tier = combo >= 30 ? "3" : combo >= 15 ? "2" : "1";
+      } else comboEl.classList.remove("is-show");
+    }
+    function showJudge(grade, text, cx, cy) {
+      if (!judgeEl) return;
+      judgeEl.textContent = text;
+      judgeEl.dataset.kind = grade;
+      judgeEl.style.left = Math.round(Math.max(30, Math.min(stageW - 30, cx))) + "px";
+      judgeEl.style.top = Math.round(Math.max(24, cy)) + "px";
+      judgeEl.classList.remove("is-show");
+      void judgeEl.offsetWidth;
+      judgeEl.classList.add("is-show");
+      clearTimeout(judgeTimer);
+      judgeTimer = setTimeout(() => { if (judgeEl) judgeEl.classList.remove("is-show"); }, 560);
+    }
+    function showMilestone(stone) {
+      if (!milestoneEl) return;
+      milestoneEl.textContent = stone.title + " · " + stone.praise;
+      milestoneEl.classList.remove("is-show");
+      void milestoneEl.offsetWidth;
+      milestoneEl.classList.add("is-show");
+      clearTimeout(milestoneTimer);
+      milestoneTimer = setTimeout(() => { if (milestoneEl) milestoneEl.classList.remove("is-show"); }, 1560);
+      if (stage && stage.classList) {
+        stage.classList.remove("is-shake");
+        void stage.offsetWidth;
+        stage.classList.add("is-shake");
+      }
+    }
+    function tossBurst(cx, cy, n) {
+      if (!burstEl) return;
+      burstEl.textContent = "";
+      const colors = ["#ffd76a", "#7be3ca", "#ff9d7a", "#9fd7ff", "#ffffff"];
+      for (let i = 0; i < n; i++) {
+        const dot = document.createElement("i");
+        const a = (Math.PI * 2 * i) / n + Math.random() * .4;
+        const d = 34 + Math.random() * 46;
+        dot.style.left = Math.round(cx) + "px";
+        dot.style.top = Math.round(cy) + "px";
+        dot.style.background = colors[i % colors.length];
+        if (dot.style.setProperty) {
+          dot.style.setProperty("--dx", (Math.cos(a) * d).toFixed(1) + "px");
+          dot.style.setProperty("--dy", (Math.sin(a) * d - 14).toFixed(1) + "px");
+        }
+        dot.style.animationDelay = (i % 4) * 18 + "ms";
+        burstEl.append(dot);
+      }
+    }
     // v2.02.43: 가로 바람 — 난이도 normal·hard 에서만 좌우로 완만하게 흔든다(classic·easy 는 0).
     let windPhase = 0;
     let windNow = 0;
@@ -472,6 +593,13 @@
         hitsEl.textContent = "토스 0회";
         recordShown = false;
       }
+      // v20270101-gamefun: 새 판/다시 시작 때 판정·콤보 연출 초기화(기록·적립은 그대로)
+      combo = 0;
+      if (comboEl) comboEl.classList.remove("is-show");
+      if (judgeEl) judgeEl.classList.remove("is-show");
+      if (milestoneEl) milestoneEl.classList.remove("is-show");
+      if (burstEl) burstEl.textContent = "";
+      if (!keepHits) { bestCombo = 0; perfects = 0; judgment = ""; }
       surviveFrom = 0;
       awardedThisStretch = false;
       setGlow(false);
@@ -539,6 +667,28 @@
       }
       // v2.02.31c: 20타 이상(또는 10초 생존, frame에서)이면 볼리 둘레에 옅은 빛 테두리
       if (hits >= TOSS_GLOW_HITS && !glowLit) setGlow(true);
+      // v20270101-gamefun: 콤보·판정·마일스톤 — 토스 횟수·물리·기록은 그대로, 연출만 더한다.
+      combo += 1;
+      if (combo > bestCombo) bestCombo = combo;
+      showCombo();
+      if (wasLive) {
+        const frac = floorY > 0 ? doll.y / floorY : 0;
+        const nearFloor = (floorY - doll.y) <= saveZone();
+        const grade = nearFloor || frac >= TOSS_PERFECT_RATIO ? "perfect" : "good";
+        judgment = grade;
+        if (grade === "perfect") perfects += 1;
+        showJudge(grade, grade === "perfect" ? "PERFECT!" : "GOOD", doll.x + ballSize / 2, doll.y);
+        if (grade === "perfect") {
+          sfxNote(760 + Math.min(12, combo) * 22, .09, "triangle", .05);
+          sfxNote(1140 + Math.min(12, combo) * 22, .1, "sine", .035, .045);
+        } else sfxNote(520 + Math.min(12, combo) * 12, .06, "sine", .04);
+      } else sfxNote(520, .07, "sine", .04);
+      const stone = tossMilestone(hits);
+      if (stone) {
+        showMilestone(stone);
+        tossBurst(doll.x + ballSize / 2, Math.max(40, doll.y + ballSize / 2), 14);
+        sfxChord([523, 659, 784, 1047], .06, .16, .05);
+      }
       // v2.02.31c: 바닥 경계 코앞에서 받아내면 「나이스 세이브!」 (첫 타격·대기 상태는 제외)
       const isSave = wasLive && (floorY - doll.y) <= saveZone();
       // 상·좌·우로 불규칙하게 튕긴다 — 좌우 방향과 위로 솟는 힘을 매번 다르게.
@@ -585,6 +735,11 @@
     function lose() {
       if (stopped || exiting || state === "lost") return;
       state = "lost";
+      // v20270101-gamefun: 콤보 연출 정리 + 떨어질 때 낮은 효과음
+      combo = 0; judgment = "";
+      if (comboEl) comboEl.classList.remove("is-show");
+      if (judgeEl) judgeEl.classList.remove("is-show");
+      sfxNote(220, .26, "triangle", .055, 0, 82);
       if (raf) { cancelAnimationFrame(raf); raf = 0; }
       setGlow(false);
       doll.vx = 0;
@@ -908,6 +1063,8 @@
       clearTimeout(bumpTimer);
       clearTimeout(saveTimer);
       clearTimeout(recordTimer);
+      clearTimeout(judgeTimer);
+      clearTimeout(milestoneTimer);
       if (arena.parentNode) arena.parentNode.removeChild(arena);
     }
     function endManual() {
@@ -944,12 +1101,20 @@
         best, recordShown, saves, glow: glowLit, tempo: Math.round(tempoScale() * 100) / 100, saveZone: saveZone(), mood: currentMood,
         // v2.02.43: 현재 난이도와 가로 바람(px/s²)
         difficulty: diff.key, gravity: diff.gravity, speed: diff.speed, wind: Math.round(windNow),
+        // v20270101-gamefun: 판정·콤보·효과음 상태(추가 필드 — 기존 필드는 그대로)
+        combo, bestCombo, perfects, judgment, sound: soundOn,
         label: labelEl ? labelEl.textContent : "",
         connected: typeof arena.isConnected === "boolean" ? arena.isConnected : true,
       };
     }
 
-    const controller = { node: arena, exit, finish, stop, setLabel, setWaiting, getState, endManual, restart };
+    function setSound(on) {
+      soundOn = on !== false;
+      if (soundOn) ensureAudio();
+      return soundOn;
+    }
+
+    const controller = { node: arena, exit, finish, stop, setLabel, setWaiting, getState, endManual, restart, setSound };
     arena.beaguToss = controller;
     return controller;
   }

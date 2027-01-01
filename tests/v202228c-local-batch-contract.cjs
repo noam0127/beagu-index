@@ -23,7 +23,7 @@ const htmlFiles = fs.readdirSync(root).filter((f) => f.endsWith('.html'));
   const index = read('index.html');
   const qa = read('school-qa.html');
   for (const [name, html] of [['index.html', index], ['school-qa.html', qa]]) {
-    check('34 ' + name + ' loads example-space script with cache key', html.includes('<script defer src="js/beagu-chat-example-space-v1.js?v=20261226-v202228c"></script>'));
+    check('34 ' + name + ' loads example-space script with cache key', /<script defer src="js\/beagu-chat-example-space-v1\.js\?v=[0-9a-z-]+"><\/script>/.test(html));
   }
   check('34 targets the chat input #question and examples #examples', js.includes("doc.getElementById('question')") && js.includes("doc.getElementById('examples')"));
   check('34 space keydown on empty input fills current example', js.includes("if (event.key !== ' ' && event.code !== 'Space') return;") && js.includes("if (String(questionEl.value || '') !== '') return;") && js.includes('event.preventDefault();') && js.includes('questionEl.value = example;'));
@@ -69,8 +69,8 @@ const htmlFiles = fs.readdirSync(root).filter((f) => f.endsWith('.html'));
   check('37 client validates rows (national+sido sums, 17 sidos, bounds)', part.includes('function validParticipationAdditions(rows)') && part.includes('national.responses!==sidoResponses') && part.includes('regionNames.includes(sido)') && part.includes('schools>responses'));
   check('37 client merges school additions capped by eligible', part.includes('function withParticipationAdditions(p,add)') && part.includes('Math.min(extra,Math.max(0,r.eligible-r.schools))'));
   check('37 client keeps static fallback when view missing/invalid', part.includes('if(!res||!res.ok)return null;') && part.includes('void loadParticipationAdditions().then(add=>{if(!add)return;mapAdditions=add;drawMap();});'));
-  check('37 status line notes web self-survey additions only when present', part.includes('function participationAdditionsNote()') && part.includes('웹 자체설문에서 5단계를 마친 응답') && part.includes("'+participationAdditionsNote()+'"));
-  check('37 static map snapshot untouched', survey.includes('"asOf":"2026-12-06T16:27:14.018Z"') && survey.includes('id="tc-region-map-data"'));
+  check('37 status line notes web self-survey additions only when present', part.includes('function participationAdditionsNote()') && part.includes('웹 자체설문을 완주한 응답 ') && part.includes('(새 학교 ') && part.includes('participationAdditionsNote()'));
+  check('37 static map snapshot uses the refreshed 2026-12-31 public counts', survey.includes('"asOf":"2026-12-31T02:56:48.355Z"') && survey.includes('"scope":"public_valid_school_participation_v1"') && survey.includes('id="tc-region-map-data"'));
   check('37 survey/participate cache keys (participation on survey · self survey on participate)', survey.includes('js/beagu-history-participation-v12802.js?v=') && participate.includes('js/beagu-self-survey-v1.js?v='));
 }
 
@@ -95,7 +95,7 @@ const htmlFiles = fs.readdirSync(root).filter((f) => f.endsWith('.html'));
   check('57 school-mbti primary nav survey label = 통계', read('school-mbti.html').includes('<a href="survey.html">통계</a>'));
   check('57 no page has old menu anchor text', htmlFiles.every((f) => !/(참여통계|참여•통계)<\/a>/.test(read(f))));
 
-  check('57 nav scripts cache key bumped on 43 pages', htmlFiles.filter((f) => read(f).includes('js/beagu-communication-court-v11406.js?v=20261226-v202228c')).length === 43 && htmlFiles.filter((f) => read(f).includes('js/beagu-pocket-court-v2.js?v=20261226-v202228c')).length === 43); // v2.02.28f: privacy·terms 신설
+  check('57 nav scripts cache key bumped on 46 pages', htmlFiles.filter((f) => read(f).includes('js/beagu-communication-court-v11406.js?v=20261227-v202228m')).length === 46 && htmlFiles.filter((f) => read(f).includes('js/beagu-pocket-court-v2.js?v=20261227-v202228l')).length === 46); // v2.02.28f: privacy·terms 신설
 
   const home = read('home.html');
   check('57 home has 설문참여 CTA section inside bottom block', home.includes('<section class="beagu-home-survey-entry" id="homeSurveyEntry" aria-labelledby="homeSurveyEntryTitle">') && home.includes('설문참여 — 선생님의 학교를 함께 기록해 주세요'));

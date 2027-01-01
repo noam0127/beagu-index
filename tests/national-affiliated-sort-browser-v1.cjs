@@ -10,7 +10,8 @@ const overseas=['7599999','국외 검증초등학교','재외한국학교','국�
 const target='강원'+String.fromCharCode(31)+offices[0];
 const id=i=>String(7500000+i);
 // v2.02.28o 배치 14차: 승진 가산점 지정은 비회원 포함 전 레벨 공개 — 정렬 기준 잠금 레벨 2 → 0.
-const criteria={school_name:0,address:0,like_count:0,student_count:1,male_teacher_ratio:1,junior_teacher_ratio:1,beagu_percentile_mean:1,view_count:1,game_points:1,beagu_percentile_2026:2,housing_price_won:2,september_participation_rate:2,promotion_designation:0};
+// v2.02.45(석담님 2027-01-01 22:50 지시): 승진 가산점(도서·벽지·접적 포함)은 Lv.2부터 — 정렬 최소 레벨 2.
+const criteria={school_name:0,address:0,like_count:0,student_count:1,male_teacher_ratio:1,junior_teacher_ratio:1,beagu_percentile_mean:1,view_count:1,game_points:1,beagu_percentile_2026:2,housing_price_won:2,september_participation_rate:2,promotion_designation:2};
 
 async function schools(page){return page.locator('.region-detail-school-list > div').evaluateAll(es=>es.map(e=>e.dataset.schoolId||new URL(e.querySelector('a').href).searchParams.get('school_id')));}
 async function waitFirst(page,expected){await page.waitForFunction(value=>new URL(document.querySelector('.region-detail-school-list a')?.href||location.href).searchParams.get('school_id')===value,expected);}

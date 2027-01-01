@@ -217,3 +217,27 @@
 @keyframes tossOverlayOut{to{opacity:0}}
 @media(max-width:480px){.toss-arena--overlay{--toss-ball:74px;height:auto}}
 @media(prefers-reduced-motion:reduce){.toss-arena--overlay,.toss-arena--overlay.is-exiting{animation:none!important}}
+
+/* v20270101-gamefun: 판정(PERFECT/GOOD) · 콤보 · 마일스톤 · 파티클 · 흔들림 (추가 장식 레이어) */
+.toss-combo{position:absolute;left:10px;top:8px;z-index:3;display:none;align-items:center;padding:2px 8px;border-radius:999px;background:rgba(255,255,255,.88);border:1px solid #f0cf73;color:#7a4f00;font-size:11.5px;font-weight:900;letter-spacing:-.01em;line-height:1.5;pointer-events:none;white-space:nowrap;box-shadow:0 3px 8px rgba(180,130,20,.16)}
+.toss-combo.is-show{display:inline-flex}
+.toss-combo[data-tier="2"]{background:linear-gradient(180deg,#fff2c2,#ffd76a);border-color:#e0a92e;color:#5d3a00}
+.toss-combo[data-tier="3"]{background:linear-gradient(180deg,#ffd76a,#ff9d7a);border-color:#e0782e;color:#4a1f00}
+.toss-judge{position:absolute;left:0;top:0;z-index:4;display:none;padding:1px 8px;border-radius:999px;font-size:13px;font-weight:900;letter-spacing:.02em;line-height:1.5;white-space:nowrap;pointer-events:none;transform:translate(-50%,-120%);text-shadow:0 1px 0 #fff}
+.toss-judge.is-show{display:inline-block;animation:tossJudgePop .55s ease-out both}
+.toss-judge[data-kind="perfect"]{color:#0d7a5f;background:rgba(190,255,235,.94);border:1px solid #6fdcc0}
+.toss-judge[data-kind="good"]{color:#25549b;background:rgba(225,238,255,.94);border:1px solid #9dbff0}
+@keyframes tossJudgePop{0%{opacity:0;transform:translate(-50%,-70%) scale(.7)}18%{opacity:1;transform:translate(-50%,-125%) scale(1.08)}100%{opacity:0;transform:translate(-50%,-190%) scale(1)}}
+.toss-milestone{position:absolute;left:50%;top:22%;z-index:5;display:none;max-width:86%;padding:7px 14px;border-radius:14px;background:linear-gradient(180deg,rgba(255,248,214,.97),rgba(255,225,143,.97));border:1.5px solid #e3b23c;color:#5d3a00;font-size:15px;font-weight:900;line-height:1.35;text-align:center;word-break:keep-all;white-space:normal;pointer-events:none;transform:translateX(-50%);box-shadow:0 8px 20px rgba(150,100,10,.25)}
+.toss-milestone.is-show{display:block;animation:tossMilestonePop 1.5s ease-out both}
+@keyframes tossMilestonePop{0%{opacity:0;transform:translate(-50%,6px) scale(.8)}12%{opacity:1;transform:translate(-50%,0) scale(1.06)}24%{transform:translate(-50%,0) scale(1)}78%{opacity:1}100%{opacity:0;transform:translate(-50%,-6px) scale(.98)}}
+.toss-burst{position:absolute;inset:0;z-index:3;pointer-events:none;overflow:hidden}
+.toss-burst i{position:absolute;width:7px;height:7px;margin:-3.5px 0 0 -3.5px;border-radius:50%;display:block;animation:tossBurst .62s ease-out both}
+@keyframes tossBurst{0%{opacity:1;transform:translate(0,0) scale(1)}100%{opacity:0;transform:translate(var(--dx,0),var(--dy,0)) scale(.2)}}
+.toss-stage.is-shake{animation:tossShake .28s ease-in-out}
+@keyframes tossShake{0%,100%{transform:translate(0,0)}25%{transform:translate(-4px,1px)}50%{transform:translate(4px,-1px)}75%{transform:translate(-2px,1px)}}
+@media (prefers-reduced-motion:reduce){
+ .toss-stage.is-shake{animation:none}
+ .toss-judge.is-show,.toss-milestone.is-show{animation:none}
+ .toss-burst i{animation:none;opacity:0}
+}

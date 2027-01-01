@@ -88,7 +88,7 @@ const fullset=read('styles/beagu-fullset-school-v11111.css');for(const width of 
 
 // Full Set intentionally changes only the volleyball touch/control path; preserve the
 // published baseline's server-start, contact, ranking and school selection logic.
-const fullVolley=require('./helpers/release-contract.cjs').stripFreeCourt(read('teacher-volleyball.html'),'teacher-volleyball.html',JSON.parse(read('release-info.json')).version),publishedVolley=gitRead('4dbc473bb49cec3d510ea2fbc58ee24f344b6e1f','teacher-volleyball.html');
+const _rc=require('./helpers/release-contract.cjs');const fullVolley=_rc.stripFreeCourt(_rc.reverseGameEntryVolley(read('teacher-volleyball.html')),'teacher-volleyball.html',JSON.parse(read('release-info.json')).version),publishedVolley=gitRead('4dbc473bb49cec3d510ea2fbc58ee24f344b6e1f','teacher-volleyball.html');
 for(const [start,end] of [['  async function startMatch() {',"  function stopForSchoolChange(keepSchool=false){"],['  function controlPlayer(','  function moveClones(']]){const a=publishedVolley.indexOf(start),b=publishedVolley.indexOf(end,a+start.length),c=fullVolley.indexOf(start),d=fullVolley.indexOf(end,c+start.length);assert.ok(a>=0&&b>a&&c>=0&&d>c);let approved=fullVolley.slice(c,d).replace('state.maxDeficit=0;','');
  if(start.includes('startMatch')){
   // Fire Court additions are authorized; reverse ONLY these lines to compare the
@@ -108,9 +108,10 @@ assert.equal(require("./helpers/release-contract.cjs").stripHonorGame(read("teac
 if(require('./helpers/release-contract.cjs').compare(JSON.parse(read('release-info.json')).version,'v1.31.03')>=0){
  const card=read('js/school-search-card-v1.js'),report=read('school-report.html'),css=read('styles/school-search-card-v1.css');
  const context=card.slice(card.indexOf('function addSchoolContext('),card.indexOf('// Canonical card tree.'));
- assert.match(context,/if\(level!==2\)\{/);assert.equal((context.match(/🔒 LV\.2/g)||[]).length,1);// v2.02.28o: 승진 가산점은 공개, 0904 참여율만 Lv.2 잠금
+ assert.match(context,/if\(level!==2\)\{/);assert.equal((context.match(/🔒 LV\.2/g)||[]).length,2);// v2.02.45: 승진 가산점·0904 참여율 둘 다 Lv.2 잠금
+ assert.match(context,/if\(level<2\)\{/);
  assert.match(context,/0904 참여율/);assert.doesNotMatch(context,/산출 자료 미확인|연구학교 · 미조사|격오지·도서벽지 · 미확인/);
- assert.match(context,/promotionDesignation2026\(school\?\.school_id\)/);assert.match(context,/promotion\.append\(el\('small','glory-context-note','개인별 가산점 인정 기준은 교육청에 확인하세요\.'\)\)/);
+ assert.match(context,/promotionDesignation2026\(school\?\.school_id\)/);assert.doesNotMatch(context,/개인별 가산점 인정 기준은 교육청에 확인하세요/); // v2.02.45b: 문구 삭제
  assert.doesNotMatch(context,/promotion\.hidden=true|participation\.hidden=true|section\.hidden=true/);
  assert.doesNotMatch(context,/school\.(?:participation|research|promotion)/);
  assert.match(card,/facts\.append\(price,section\)/);assert.match(card,/glory-price-locked/);

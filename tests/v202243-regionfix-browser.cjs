@@ -287,7 +287,7 @@ const shot = async (page, name) => { fs.mkdirSync(shotDir, { recursive: true });
         await page.waitForTimeout(1200);
         st = await optionState(page);
         ok('A3 만료·거부 시: 공개 정렬 주소로 복귀', st.value === 'address' && st.count.includes('검색 결과 405개 · 1~20번째 표시') && !st.count.includes('조회수'), st);
-        ok('A3 만료·거부 시: 잠금 다시 적용(9종 disabled)', st.options.filter(o => o.d).length === 9 && st.options.every(o => { const lv = ['beagu_percentile_2026', 'beagu_percentile_mean', 'student_count', 'junior_teacher_ratio', 'male_teacher_ratio', 'september_participation_rate', 'game_points', 'view_count', 'housing_price_won'].includes(o.v); return lv === o.d && (!o.d || o.t.startsWith('🔒')); }), st.options);
+        ok('A3 만료·거부 시: 잠금 다시 적용(10종 disabled · 승진 가산점 포함)', st.options.filter(o => o.d).length === 10 && st.options.every(o => { const lv = ['promotion_designation', 'beagu_percentile_2026', 'beagu_percentile_mean', 'student_count', 'junior_teacher_ratio', 'male_teacher_ratio', 'september_participation_rate', 'game_points', 'view_count', 'housing_price_won'].includes(o.v); return lv === o.d && (!o.d || o.t.startsWith('🔒')); }), st.options);
 
         // 390px 가로 넘침 0
         ok('A 넘침 0 (390, 전북 목록)', await overflow(page) <= 0, await overflow(page));
@@ -338,8 +338,8 @@ const shot = async (page, name) => { fs.mkdirSync(shotDir, { recursive: true });
         let st = await optionState(page);
         const enabled = st.options.filter(o => !o.d).map(o => o.v);
         const disabled = st.options.filter(o => o.d).map(o => o.v);
-        ok('C3 Lv.1: 공개 4종 + LV.1 7종만 열림', JSON.stringify(enabled) === JSON.stringify(['address', 'school_name', 'promotion_designation', 'like_count', 'beagu_percentile_2026', 'beagu_percentile_mean', 'student_count', 'junior_teacher_ratio', 'male_teacher_ratio', 'game_points', 'view_count']), enabled);
-        ok('C3 Lv.1: 0904 참여율·공동주택 평균 공시가격은 잠금 유지', JSON.stringify(disabled) === JSON.stringify(['september_participation_rate', 'housing_price_won']) && st.options.filter(o => o.d).every(o => o.t.startsWith('🔒 ')) && st.options.find(o => o.v === 'september_participation_rate').t === '🔒 0904 참여율 (Lv.2)', st.options.filter(o => o.d));
+        ok('C3 Lv.1: 공개 3종 + LV.1 7종만 열림 (승진 가산점은 Lv.2)', JSON.stringify(enabled) === JSON.stringify(['address', 'school_name', 'like_count', 'beagu_percentile_2026', 'beagu_percentile_mean', 'student_count', 'junior_teacher_ratio', 'male_teacher_ratio', 'game_points', 'view_count']), enabled);
+        ok('C3 Lv.1: 승진 가산점·0904 참여율·공동주택 평균 공시가격은 잠금 유지', JSON.stringify(disabled) === JSON.stringify(['promotion_designation', 'september_participation_rate', 'housing_price_won']) && st.options.filter(o => o.d).every(o => o.t.startsWith('🔒 ')) && st.options.find(o => o.v === 'september_participation_rate').t === '🔒 0904 참여율 (Lv.2)' && st.options.find(o => o.v === 'promotion_designation').t === '🔒 승진 가산점', st.options.filter(o => o.d));
         ok('C3 Lv.1: 묶음 라벨 LV.1 열림 · LV.2 잠금', st.options.find(o => o.v === 'beagu_percentile_2026').g === 'LV.1 정렬' && st.options.find(o => o.v === 'housing_price_won').g === '🔒 LV.2 정렬');
 
         // 서버 정렬(평균 배구지수): ranked_schools
@@ -387,7 +387,7 @@ const shot = async (page, name) => { fs.mkdirSync(shotDir, { recursive: true });
         await waitCount(page, '검색 결과 405개');
         await page.waitForTimeout(500);
         const st = await optionState(page);
-        ok('D3 비회원: 공개 4종만 선택 가능 · LV.1 7 + Lv.2 2 잠금', JSON.stringify(st.options.filter(o => !o.d).map(o => o.v)) === JSON.stringify(['address', 'school_name', 'promotion_designation', 'like_count']) && JSON.stringify(st.options.filter(o => o.d).map(o => o.v)) === JSON.stringify(['beagu_percentile_2026', 'beagu_percentile_mean', 'student_count', 'junior_teacher_ratio', 'male_teacher_ratio', 'september_participation_rate', 'game_points', 'view_count', 'housing_price_won']), st.options);
+        ok('D3 비회원: 공개 3종만 선택 가능 · LV.1 7 + Lv.2 3 잠금(승진 가산점 포함)', JSON.stringify(st.options.filter(o => !o.d).map(o => o.v)) === JSON.stringify(['address', 'school_name', 'like_count']) && JSON.stringify(st.options.filter(o => o.d).map(o => o.v)) === JSON.stringify(['promotion_designation', 'beagu_percentile_2026', 'beagu_percentile_mean', 'student_count', 'junior_teacher_ratio', 'male_teacher_ratio', 'september_participation_rate', 'game_points', 'view_count', 'housing_price_won']), st.options);
         ok('D3 비회원: 잠긴 항목 라벨 🔒 유지', st.options.filter(o => o.d).every(o => o.t.startsWith('🔒 ')));
         // 잠긴 값을 강제로 넣어도 공개 정렬로 되돌리고 서버를 부르지 않는다
         await page.evaluate(() => { const sel = document.getElementById('publicSort'); sel.value = 'beagu_percentile_2026'; sel.dispatchEvent(new Event('change', { bubbles: true })); });

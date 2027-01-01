@@ -89,14 +89,15 @@ function clearProtected(){serial++;controller?.abort();controller=null;stopObser
 // v2.02.08: a school card mixed into a topic row for 승진가산점 shows a small
 // designation tag beside its affiliation line (fact only, no score or ranking).
 const PROMOTION_LABELS={도서:'도서지역',벽지:'벽지지역',접적:'접적지역'};
+// v2.02.45(석담님 2027-01-01 22:50 지시): 승진가산점(법정 도서·벽지·접적 + 연구학교·교육실습·추가 지역)은 Lv.2 이상만 — Lv.0·Lv.1 추천피드에는 승진가산점 꼬리표를 달지 않는다.
 function decoratePromotion(card,row){
- if(!row?.id)return card;
+ if(!row?.id||level<2)return card;
  // v2.02.33d(#124): 지표 순위 행 카드에는 승진가산점 꼬리표를 달지 않는다(행의 순위 기준과 어긋난 꼬리표 방지).
  if(row.hidePromotionTag)return card;
  const map=root.BeaguHomeTopicRows?.promotionDesignation;
  const designation=row.promotionDesignation||(map&&Object.prototype.hasOwnProperty.call(map,row.id)?map[row.id]:'');
- // v2.02.31f: Lv.1 이상에게만 승진가산점 확정 추가 자료(연구학교 🔬26/🔬27 · 교육실습 🎓 · 추가 지역가산점)를 붙인다.
- const ext=level>=1&&root.BeaguPromotionExtended?.badges?root.BeaguPromotionExtended.badges(row.id):[];
+ // 승진가산점 확정 추가 자료(연구학교 🔬26/🔬27 · 교육실습 🎓 · 추가 지역가산점).
+ const ext=root.BeaguPromotionExtended?.badges?root.BeaguPromotionExtended.badges(row.id):[];
  if(!designation&&!(ext&&ext.length))return card;
  if(designation)card.dataset.promotionDesignation=designation;
  if(ext&&ext.length)card.dataset.promotionExtended=ext.join(',');
@@ -108,11 +109,17 @@ function decoratePromotion(card,row){
   for(const b of ext||[])if(!labels.includes(b))labels.push(b);
   const tag=node('span','beagu-feed-promotion-tag','승진가산점 '+labels.join(' · '));
   const titles=[];if(designation)titles.push('2026년 3월 1일 시행 법정 승진가산점 지정 학교예요. 단순 연구학교 지정과는 다른 사실이며, 학교의 좋고 나쁨이나 전보 선호를 뜻하지 않아요.');
-  const rec=level>=1?root.BeaguPromotionExtended?.get?.(row.id):null;
+  const rec=root.BeaguPromotionExtended?.get?.(row.id)||null;
   for(const b of ext||[])titles.push(root.BeaguPromotionExtended?.titleFor?.(rec,b)||'승진가산점 확정 추가 자료');
   tag.title=titles.join(' / ');
   area.append(tag);
  }
+ return card;
+}
+// v2.02.45: 전보 급지는 Lv.1 이상 추천피드 카드에 별도 배지(📍 급지 · 연도)로 붙인다(승진가산점과 분리).
+function decorateTransfer(card,row){
+ if(!card||!row?.id||level<1)return card;
+ root.BeaguTransferTier?.decorateCard?.(card);
  return card;
 }
 function card(row){
@@ -128,7 +135,8 @@ function card(row){
   open.addEventListener('click',event=>{const activation=root.BeaguHomeFeedCard.activationEvent(open,event);if(!activation?.isTrusted)return;
    if(root.BeaguSearchTelemetry)root.BeaguSearchTelemetry.selected(row.id,0,'search',activation);else history.recordSchool(row.id);
   });
-  return decoratePromotion(card,row);
+  decorateTransfer(decoratePromotion(card,row),row);
+  return card;
  }
  const school={school_id:row.id,school_name:row.name,sido:row.region,sido_standard:row.region,support_office:row.office,establishment:row.establishment};
  // Public 2023–25 display remains unchanged at Lv.0. Recommendation gating
@@ -155,7 +163,7 @@ function card(row){
  // Actual protected numbers and types are populated only by the signed
  // batch readers below. Before then the canonical loading slots remain.
  if(publicHistory)paintHistory(card,row.id);
- return decoratePromotion(card,row);
+ return decorateTransfer(decoratePromotion(card,row),row);
 }
 function yearsFor(id){return ['2023','2024','2025'].filter(y=>publicHistory?.[y] instanceof Set&&publicHistory[y].has(id));}
 function percentilePanel(row,lv,value,status){
@@ -336,13 +344,14 @@ function mixHonors(list){
 // v2.02.08: on the mobile mixed feed (no desktop topic rows) sprinkle the
 // 승진가산점 designated schools into the general discovery list too.
 function mixPromotionRows(list){
- if(filter!=='all'||root.BeaguHomeTopicRows?.isActive())return list;
+ // v2.02.45: 승진가산점 섞기는 Lv.2 이상만(그 아래 추천피드에는 승진가산점이 전혀 나오지 않는다).
+ if(level<2||filter!=='all'||root.BeaguHomeTopicRows?.isActive())return list;
  const map=root.BeaguHomeTopicRows?.promotionDesignation;
  if(!map||list.length<16)return list;
  const window=Math.min(list.length,30);
  const head=list.slice(0,window),headIds=new Set(head.map(r=>r.id));
  const pool=[],taken=new Set();
- const extOf=r=>level>=1?root.BeaguPromotionExtended?.badges?.(r.id)||[]:[];
+ const extOf=r=>root.BeaguPromotionExtended?.badges?.(r.id)||[];
  const add=r=>{if(r&&!headIds.has(r.id)&&!taken.has(r.id)&&(Object.prototype.hasOwnProperty.call(map,r.id)||extOf(r).length)){taken.add(r.id);pool.push(r);}};
  for(const r of list.slice(window))add(r);
  if(Array.isArray(rows))for(const r of rows)add(r);
@@ -358,9 +367,33 @@ function mixPromotionRows(list){
  for(let i=window;i<list.length;i++)if(!inserted.has(list[i].id))out.push(list[i]);
  return out;
 }
+// v2.02.45: 넓은 화면 주제 행이 없을 때(좁은 화면·일반 피드) 전보 급지 학교를 일반 추천 목록에 조용히 섞는다 — Lv.1 이상만.
+function mixTransferRows(list){
+ if(level<1||filter!=='all'||root.BeaguHomeTopicRows?.isActive())return list;
+ const helper=root.BeaguTransferTier;
+ if(!helper?.isLoaded?.()||!Array.isArray(list)||list.length<16)return list;
+ const has=id=>{const rec=helper.get?.(id);return !!(rec&&Array.isArray(rec.entries)&&rec.entries.length);};
+ const window=Math.min(list.length,30);
+ const head=list.slice(0,window),headIds=new Set(head.map(r=>r.id));
+ const pool=[],taken=new Set();
+ const add=r=>{if(r&&!headIds.has(r.id)&&!taken.has(r.id)&&has(r.id)){taken.add(r.id);pool.push(r);}};
+ for(const r of list.slice(window))add(r);
+ if(Array.isArray(rows))for(const r of rows)add(r);
+ if(!pool.length)return list;
+ const seed=recommendationSeed();
+ const ordered=pool.sort((a,b)=>core.hash(seed+'|transfer|mobile|'+a.id)-core.hash(seed+'|transfer|mobile|'+b.id)||a.id.localeCompare(b.id));
+ const max=Math.min(3,Math.floor(window/10));
+ const out=[],inserted=new Set();let next=0;
+ for(let i=0;i<head.length;i++){
+  out.push(head[i]);
+  if((i+1)%4===0&&next<ordered.length&&inserted.size<max){const row=ordered[next++];inserted.add(row.id);out.push({...row,mixedTransfer:true,reason:'전보급지가 확인된 학교'});}
+ }
+ for(let i=window;i<list.length;i++)if(!inserted.has(list[i].id))out.push(list[i]);
+ return out;
+}
 function resetCards(){
  if(discovery?.noSchoolMatches&&!rows.some(row=>row.score>0)){discovery.noSchoolMatches();return;}
- stopBatches();batchController=new AbortController();filtered=mixPromotionRows(mixHonors(recommendationOrder(selectedRows())));cursor=0;seen.clear();
+ stopBatches();batchController=new AbortController();filtered=mixTransferRows(mixPromotionRows(mixHonors(recommendationOrder(selectedRows()))));cursor=0;seen.clear();
  // v2.02.30c: 넓은 화면 주제 행 모드에서는 통합 그리드를 비우지 않는다 — 지역 피드가 이미 그린 행이
  // 학교 피드 갱신 때 잠깐 사라졌다 다시 그려지는 깜빡임을 막는다(행은 publishTopicRows 가 다시 맞춘다).
  if(root.BeaguHomeTopicRows?.isActive()){publishTopicRows();return;}
@@ -425,13 +458,18 @@ async function refresh(){clearProtected();const seq=serial;host.hidden=!visible(
   // v2.02.31f: Lv.1 이상이면 승진가산점 확정 추가 자료를 서버 게이트(beagu-level-api promotion_extended)로 받아 온다.
   // 첫 화면을 기다리게 하지 않도록 900ms까지만 기다리고, 늦게 도착하면 beagu:promotion-extended 이벤트로 다시 그린다.
   let promotionExtended=null;
-  if(level>=1&&root.BeaguPromotionExtended){try{await Promise.race([root.BeaguPromotionExtended.load(t),new Promise(resolve=>setTimeout(resolve,900))]);}catch(_){}
+  if(level>=2&&root.BeaguPromotionExtended){try{await Promise.race([root.BeaguPromotionExtended.load(t),new Promise(resolve=>setTimeout(resolve,900))]);}catch(_){}
    if(seq!==serial||ctl.signal.aborted||t!==token()||!visible())return;
    promotionExtended=root.BeaguPromotionExtended.isLoaded()?root.BeaguPromotionExtended.all():null;}
+  // v2.02.45: 전보 급지는 Lv.1 이상이면 서버 게이트(beagu-level-api transfer_tiers)로 받아 온다.
+  let transferTiers=null;
+  if(level>=1&&root.BeaguTransferTier){try{await Promise.race([root.BeaguTransferTier.load(t),new Promise(resolve=>setTimeout(resolve,900))]);}catch(_){}
+   if(seq!==serial||ctl.signal.aborted||t!==token()||!visible())return;
+   transferTiers=root.BeaguTransferTier.isLoaded()?root.BeaguTransferTier.all():null;}
   // v2.02.30c: 좋아요 순위는 주제 행 전용이라 첫 화면을 막지 않는다. 이미 받아 둔 값(5분 캐시)만 쓰고,
   // 늦게 도착하면 저장한 뒤 주제 행을 조용히 다시 발행한다(넓은 화면).
   const likeRanking=likeRankingCache;
-  currentInput={directory,basics,historyIndex,honors:awardIndex,likeRanking,promotionExtended};const args={directory,basics,historyIndex,history:h,level,seed:recommendationSeed(),protectedMatches:protectedRows.matches,promotionExtended};
+  currentInput={directory,basics,historyIndex,honors:awardIndex,likeRanking,promotionExtended,transferTiers};const args={directory,basics,historyIndex,history:h,level,seed:recommendationSeed(),protectedMatches:protectedRows.matches,promotionExtended,transferTiers};
   // v2.02.33d(#125): Lv.1 이상이면 교감 2명 이상 학교 지도(beagu-level-api vice_principals_2026)도 받아 추천피드 주제 행에 넣는다.
   if(level>=1&&root.BeaguVicePrincipals2026){
    try{await Promise.race([root.BeaguVicePrincipals2026.load(t),new Promise(resolve=>setTimeout(resolve,900))]);}catch(_){}
@@ -460,7 +498,13 @@ root.addEventListener('storage',e=>{if(e.key===null||e.key==='beagu-visitor-v1'|
 for(const e of ['beagu:participation-logged-out','beagu:level-state-change','beagu:participation-authenticated'])root.addEventListener(e,()=>{clearProtected();queue();});
 root.addEventListener('beagu:promotion-extended',()=>{
  if(!currentInput)return;
- currentInput.promotionExtended=level>=1&&root.BeaguPromotionExtended?.isLoaded?.()?root.BeaguPromotionExtended.all():null;
+ currentInput.promotionExtended=level>=2&&root.BeaguPromotionExtended?.isLoaded?.()?root.BeaguPromotionExtended.all():null;
+ if(!visible())return;
+ if(root.BeaguHomeTopicRows?.isActive())republishTopicRows();else resetCards();
+});
+root.addEventListener('beagu:transfer-tiers',()=>{
+ if(!currentInput)return;
+ currentInput.transferTiers=level>=1&&root.BeaguTransferTier?.isLoaded?.()?root.BeaguTransferTier.all():null;
  if(!visible())return;
  if(root.BeaguHomeTopicRows?.isActive())republishTopicRows();else resetCards();
 });

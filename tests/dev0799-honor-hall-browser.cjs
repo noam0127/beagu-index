@@ -27,13 +27,25 @@ module.exports=async function honorHallBrowser(browser){
      window.BeaguOfficialSchoolRankReader=async()=>{window.testRankReads++;return {scope:'verified_complete',categories};};
     },{directory,grades,categories,complete});
     for(const path of ['js/beagu-region-honor-v1.js','js/beagu-honor-explorer-v1.js'])await page.addScriptTag({content:read(path)});
-    await page.locator('#honor-explorer .hex-card').first().waitFor();
-    await page.locator('#honor-item-guide .honor-guide-group').first().waitFor();
+    await page.locator('#honor-explorer .hex-card:visible').first().waitFor();
+    await page.locator('#honor-item-guide .honor-guide-group').first().waitFor({state:'attached'});
    }
    await boot();
    const school=page.locator('#honor-explorer'),schoolCards=school.locator('.hex-card');
    check(await page.locator('#honor-first-participation,[data-beagu-first-hall]').count()===0,'no separate special award section');
+   // v20270101 명예의 전당 정리: 맨 위 한 줄 요약·기본 금메달·도감 기본 닫힘.
+   check((await page.locator('#honor-summary').innerText())==='4개년 금메달 8개교 · 3개년 은메달 6개교 · 게임 TOP10 3개교 · 명부 기준 2026-12-12','summary computed from data');
+   check(await schoolCards.nth(0).getAttribute('aria-pressed')==='true'&&await schoolCards.nth(4).getAttribute('aria-pressed')==='false','gold selected by default');
+   const guideDetails=page.locator('#honor-guide details.honor-guide-details');
+   check(await guideDetails.evaluate(n=>n.open===false),'guide starts folded');
+   check(!(await page.locator('#honor-item-guide .honor-guide-group').first().isVisible()),'folded guide content hidden');
+   await page.locator('#honor-guide summary.honor-guide-summary').click();
+   check(await guideDetails.evaluate(n=>n.open===true),'guide opens on summary click');
+   check((await page.locator('#honor-item-guide .honor-catalog-family').allTextContents()).join('|')==='학교 훈장|개인 챌린지 훈장','guide splits school and personal challenge honors');
    const catalog=page.locator('#honor-item-guide .honor-guide-group').first();
+   check(await catalog.evaluate(n=>n.open===false),'guide groups start folded');
+   await catalog.locator('summary').click();
+   check(await catalog.evaluate(n=>n.open===true),'first guide group opens');
    check(await catalog.locator('summary').innerText()==='첫참여훈장','school award guide');
    check((await catalog.locator('.honor-catalog-copy strong').allTextContents()).join('|')==='역대 최초|연도별 최초','first awards lead the guide');
    const medals=catalog.locator('.honor-catalog-item').filter({hasText:/역대 최초|연도별 최초/});
@@ -46,27 +58,34 @@ module.exports=async function honorHallBrowser(browser){
     check(await medal.evaluate(n=>n.scrollWidth<=n.clientWidth&&n.getBoundingClientRect().right<=innerWidth),'medal fits viewport');
    }
    const participation=page.locator('#honor-item-guide .honor-guide-group').nth(1);
+   check(await participation.evaluate(n=>n.open===false),'participation guide group starts folded');
+   await participation.locator('summary').click();
    check((await participation.locator('.honor-catalog-copy strong').allTextContents()).join('|')==='금메달|은메달|동메달|상장|새싹','highest grades first');
+   check((await participation.locator('.honor-catalog-copy p').filter({hasText:' P · 조사 명예포인트'}).allTextContents()).join('|')==='100 P · 조사 명예포인트|60 P · 조사 명예포인트|30 P · 조사 명예포인트|10 P · 조사 명예포인트','honor point copy preserved');
+   check((await participation.locator('details, .honor-catalog-copy').filter({hasText:'조사 명예포인트'}).count())===4,'four participation honor rows keep points');
    const gold=await participation.locator('.honor-catalog-item').filter({hasText:'금메달'}).boundingBox();
    check((await medals.first().boundingBox()).y<gold.y,'distinctions above gold');
    check(await page.locator('.region-honor-tabs [data-region-honor-tab="national"]').count()===1,'national tab preserved');
+   check(await page.locator('.region-honor-tabs a[href="region-honor-hall.html?scope=province"],.region-honor-tabs a[href="region-honor-hall.html?scope=office"]').count()===2,'region tabs route to region hall');
+   check(await page.locator('#honor-collective-province, #honor-collective-office').count()===0,'region sections moved off the school hall');
    check(await school.locator('.hex-scope-summary').count()===0,'v2.02.28i #114 top national scope summary box removed');
    await schoolCards.nth(4).locator('strong').filter({hasText:'14개교'}).waitFor();
    check(await schoolCards.count()===9,'five school medals and four trophy categories');
    check(await schoolCards.nth(0).locator('.beagu-honor-medal').count()===1,'school uses real glyph');
    check(await schoolCards.nth(5).locator('.beagu-game-medal').count()===1,'official trophy art');
-   check(await school.locator('.hex-detail').first().locator('li').count()===10,'sample at most ten');
+   check((await schoolCards.nth(5).locator(':scope > span').nth(1).innerText())==='게임포인트 TOP10'&&(await schoolCards.nth(7).locator(':scope > span').nth(1).innerText())==='선생님배구 최고포인트'&&(await schoolCards.nth(8).locator(':scope > span').nth(1).innerText())==='험난한 교직생활 최고포인트','current game names on game honors');
+   check(await school.locator('.hex-detail').first().locator('li').count()===8,'gold sample has eight schools');
    const medalFold=school.locator('.hex-detail').first().locator('details.hex-fold');
    check(await medalFold.evaluate(n=>!n.open),'ten-school list starts folded');
    check(!(await medalFold.locator('li').first().isVisible()),'folded list hidden until expanded');
    await medalFold.locator('summary').click();
    check(await medalFold.evaluate(n=>n.open)&&await medalFold.locator('li').first().isVisible(),'summary expands the list');
    const links=await school.locator('.hex-detail').first().locator('li a').evaluateAll(xs=>xs.map(x=>x.getAttribute('href')));
-   check(new Set(links).size===10,'sample unique school IDs');
+   check(new Set(links).size===8,'sample unique school IDs');
    await school.getByRole('button',{name:'전체 학교 보기',exact:true}).click();
-   check(await school.locator('.hex-detail').first().locator('li').count()===14,'full grade group');
+   check(await school.locator('.hex-detail').first().locator('li').count()===8,'full grade group');
    await school.getByRole('button',{name:'다시 뽑기',exact:true}).click();
-   check(await school.locator('.hex-detail').first().locator('li').count()===10,'reshuffle returns ten');
+   check(await school.locator('.hex-detail').first().locator('li').count()===8,'reshuffle returns gold sample');
    await schoolCards.nth(1).click();
    check(await school.locator('.hex-detail').first().locator('li').count()===6,'short grade shows all');
    await schoolCards.nth(6).click();
@@ -75,14 +94,6 @@ module.exports=async function honorHallBrowser(browser){
    await school.locator('.hex-detail').last().locator('details.hex-fold summary').click();
    check(await school.locator('.hex-detail').last().locator('li').nth(1).isVisible(),'trophy list expands');
    check((await school.locator('.hex-detail').last().locator('li').nth(1).innerText()).includes('2위'),'national rank preserved');
-   // v2.02.25: 명예의 전당 상단 「대한민국」 상자(#honor-collective-national)는 삭제됐다 — 지역·교육지원청만 검사한다.
-   for(const kind of ['province','office']){
-    const box=page.locator('#honor-collective-'+kind);await box.locator('.region-honor-overview-card').first().waitFor();
-    check(await box.locator('.region-honor-overview-card').count()===5,'collective medal tiers '+kind);
-    check(await box.locator('.region-honor-overview-card').first().locator('.region-honor-stack > *').count()===(kind==='national'?3:2),'collective artwork '+kind);
-    const nonempty=box.locator('.region-honor-overview-card').filter({hasNotText:'0곳'}).first();
-    if(await nonempty.count()){await nonempty.click();check(await box.locator('details.region-honor-fold').evaluate(n=>!n.open),'collective ten-place list starts folded '+kind);}
-   }
    const input=page.locator('#honor-search-panel input');
    await input.fill('동명초등학교');const matches=page.locator('#hex-results .hex-suggestion');
    await matches.first().locator('.honor-preview-trophy').first().waitFor();
@@ -118,6 +129,8 @@ module.exports=async function honorHallBrowser(browser){
    }
    await boot('?hall_scope=office&hall_region=부산&hall_office=동래교육지원청');
    check(await school.locator('.hex-scope-summary').count()===0,'v2.02.28i #114 no scope summary after office boot');
+   check(await schoolCards.nth(0).evaluate(n=>n.hidden)&&await schoolCards.nth(1).evaluate(n=>n.hidden)&&await schoolCards.nth(2).evaluate(n=>n.hidden),'zero-count medal cards hidden in scope');
+   check(await schoolCards.nth(3).getAttribute('aria-pressed')==='true','highest available medal selected in scope');
    await schoolCards.nth(5).locator('strong').filter({hasText:'1개교'}).waitFor();
    check(await school.locator('.hex-detail').last().locator('li').count()===1,'office filters global trophy without reranking');
    await boot('',false);

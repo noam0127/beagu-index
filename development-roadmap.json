@@ -8852,6 +8852,29 @@
         "v121-ai-mcp-publication.yml",
         "v121-games-challenge.yml"
       ]
+    },
+    {
+      "order": 392,
+      "version": "v2.02.45",
+      "name": "급지와 기준이 제자리에 서는 코트",
+      "scope": "급지와 기준이 제자리에 서는 코트 · 자정 통합 배포로 12묶음을 올렸습니다. 전보 급지는 전국 5,611개교·12,175개 항목으로 넓혀 Lv.1은 급지만, Lv.2 이상은 급지와 승진 가산점을 함께 보고, 승진가산점 확정 자료는 729개교로 늘렸습니다. 상세조회는 3열·3탭 A안과 3기준 공개 표·전국 평균선으로 다시 짜고, 설문은 3단으로 정리해 올해 참여 학교 18.8%와 전국 3기준을 공개했습니다. 게임 세 종은 입장 화면을 통일하고 별빛학기·볼리 토스·선생님배구의 판정과 효과를 살렸으며, 명예의 전당·스토어 설명·지역찾기 카드 레벨·설문 레벨 결함을 다듬었습니다. Edge beagu-level-api는 v133 원문에 transfer_tiers를 더해 서버 게이트를 강화했습니다.",
+      "scope_type": "transfer-tiers-promo729-report-a1-survey3-gamefun-honor-copy1-storecopy-lvfix-regionlevel-mobile-space-privacy-terms",
+      "status": "CANDIDATE_CI_PENDING",
+      "branch": "release/v2.02.45",
+      "baseline_sha": "e8b079a0a9ae9c75abc761d09f71bb023e2a6453",
+      "dependencies": [
+        "v2.02.44"
+      ],
+      "admin_registration": "NOT_REGISTERED",
+      "production": "NOT_APPROVED",
+      "tests": [
+        "clean-release-validation.yml",
+        "v121-authorization-privacy.yml",
+        "v121-school-data.yml",
+        "v121-browser-ui.yml",
+        "v121-ai-mcp-publication.yml",
+        "v121-games-challenge.yml"
+      ]
     }
   ],
   "source_manifest": {

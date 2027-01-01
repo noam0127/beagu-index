@@ -84,21 +84,35 @@ function beforeUnified(read){
  return current;
 }
 function beforeAuthCache(path,html){
+ // 2027-01-01 v2.02.45(전보 급지 · 3단계 열람 규칙): 바뀐 로더 키를 20270101-tiers2로 올리고 transfer-tier-v1.js 를 새로 넣었다(뒤 단계 역순 적용).
+ if(path.endsWith('.html')){
+  html=html.split('js/region-personal-feed-v1.js?v=20270101-tiers2"').join('js/region-personal-feed-v1.js?v=0f740b320c84"');
+  html=html.split('js/level-search.js?v=20270101-tiers2"').join('js/level-search.js?v=20270101-rename38"');
+  html=html.split('js/beagu-home-topic-rows-v1.js?v=20270101-tiers2"').join('js/beagu-home-topic-rows-v1.js?v=20261230-v202238p"');
+  html=html.split('js/personal-discovery-ui-v1.js?v=20270101-tiers2"').join('js/personal-discovery-ui-v1.js?v=20261230-v202238p"');
+  html=html.split('js/promotion-designation-extended-v1.js?v=20270101-tiers2"').join('js/promotion-designation-extended-v1.js?v=20261230-v202238p"');
+  html=html.split('js/school-search-card-v1.js?v=20270101-tiers2"').join('js/school-search-card-v1.js?v=20261230-v202238p"');
+  html=html.replace(/<script(?: defer)? src="js\/transfer-tier-v1\.js\?v=20270101-tiers2"><\/script>\n?/g,'');
+ }
  // v2.02.37c 로컬 배치 40차(2026-12-30): Lv.3 댓글 삭제·승진 배지/주제 행·주차 안내·스토어 사유 메시지 — 수정한 로더 키를 20261230-v202238p로 올렸다(뒤 단계 역순 적용).
  if(path.endsWith('.html')){
+  // 2027-01-01 모바일 스페이스바 예시 자동 입력: 예시 공간 스크립트 키를 20270101-mspace1로 올렸다(뒤 단계에서 계속 역순 적용).
+  html=html.split('js/beagu-chat-example-space-v1.js?v=20270101-mspace1"').join('');
   // 2027-01-01 「체류 배구공」→「배구공」 통일: 회원증 JS·포인트 위젯을 고쳐 member-card.html·levels.html 키를 20270101-label1로 올렸다(뒤 단계에서 계속 역순 적용).
   html=html.split('js/beagu-member-card-v1.js?v=20270101-label1"').join('js/beagu-member-card-v1.js?v=20261230-v202238p"');
   html=html.split('js/beagu-points-widget-v1.js?v=20270101-label1"').join('js/beagu-points-widget-v1.js?v=20270101-polish1"');
   // 2027-01-01 새벽 마무리: 포인트 위젯 Lv.3(400 EXP) 현행화로 levels.html 위젯 키를 20270101-polish1로 올렸다(뒤 단계에서 계속 역순 적용).
   html=html.split('js/beagu-points-widget-v1.js?v=20270101-polish1"').join('js/beagu-points-widget-v1.js?v=20261230-v202238p"');
   for(const [from,to] of [
+   ['js/beagu-self-survey-v1.js?v=20270101-lvfix1"','js/beagu-self-survey-v1.js?v=20261230-v202238p"'], // 2027-01-01: v2.02.45 lvfix1 자체설문 레벨 결함 5건
    ['js/beagu-home-notice-public-v1.js?v=20270101-v202244n"','js/beagu-home-notice-public-v1.js?v=20261231-v202242n"'], // 2027-01-01: 공지 스크립트 beagu:search/compare/schools 링크
    ['js/beagu-home-notice-public-v1.js?v=20261231-v202242n"','js/beagu-home-notice-public-v1.js?v=20261230-v202238p"'], // v2.02.42: 공지 스크립트 beagu:participate 링크
    ['js/beagu-bolly-widget-v1.js?v=20261230-v202238p"','js/beagu-bolly-widget-v1.js?v=20261230-v202238p"'],
    ['js/beagu-member-card-v1.js?v=20261230-v202238p"','js/beagu-member-card-v1.js?v=20261230-v202238p"'],
    ['js/beagu-points-widget-v1.js?v=20261230-v202238p"','js/beagu-points-widget-v1.js?v=20261228-v202233b"'],
+   ['styles/beagu-store-v1.css?v=20270101-storecopy1"','styles/beagu-store-v1.css?v=20261231-store-rail1"'], // 2027-01-01: 스토어 긴 설명문 → ⓘ 요약 설명
+   ['js/beagu-store-v1.js?v=20270101-storecopy1"','js/beagu-store-v1.js?v=20261230-v202238p"'],
    ['styles/beagu-store-v1.css?v=20261231-store-rail1"','styles/beagu-store-v1.css?v=20261230-v202238p"'],
-   ['js/beagu-store-v1.js?v=20261230-v202238p"','js/beagu-store-v1.js?v=20261230-v202238p"'],
    ['js/beagu-home-notice-public-v1.js?v=20261230-v202238p"','js/beagu-home-notice-public-v1.js?v=20261228-v202233d"'],
    ['js/beagu-member-fix-popup-v1.js?v=20261230-v202238p"','js/beagu-member-fix-popup-v1.js?v=20261228-v202233b"'],
    ['js/school-search-card-v1.js?v=20261230-v202238p"','js/school-search-card-v1.js?v=20261228-v202231f"'],
@@ -108,7 +122,7 @@ function beforeAuthCache(path,html){
  // v2.02.33d 로컬 배치 35차(2026-12-28): 위젯·토스 엔진·공지 스크립트 키를 20261228-v202233d로 올렸다(뒤 단계 역순 적용).
  if(path.endsWith('.html')){
   html=html.split('js/beagu-bolly-widget-v1.js?v=20261228-v202233d"').join('js/beagu-bolly-widget-v1.js?v=20261228-v202233b"');
-  html=html.split('js/beagu-bolly-toss-v1.js?v=20261231-btfull1"').join('js/beagu-bolly-toss-v1.js?v=20261228-v202233b"');
+  html=html.split('js/beagu-bolly-toss-v1.js?v=20270101-gamefun1"').join('js/beagu-bolly-toss-v1.js?v=20261228-v202233b"');
   html=html.split('js/beagu-home-notice-public-v1.js?v=20261228-v202233d"').join('js/beagu-home-notice-public-v1.js?v=20261228-v202233b"');
  }
  // v2.02.33c 로컬 배치 34차(2026-12-28): 승급 세션 브리지·초대 철회·Lv.3 명칭·스토어 문구 — 회원증 JS·스토어 JS/CSS 키를 20261230-v202238p로 올렸다(뒤 단계 역순 적용).

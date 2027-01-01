@@ -368,3 +368,54 @@ body.btf-open { overflow: hidden; }
   .btf-hint { animation: none; }
   .btf-toast { transition: none; }
 }
+
+/* v20270101-gamefun — 경기장 코트 장식 · 효과음 칩 · HUD 팝 · 종료 화면 팁 */
+.btf-court {
+  position: absolute; inset: 0; z-index: 0;
+  pointer-events: none; overflow: hidden;
+}
+.btf-court svg { display: block; width: 100%; height: 100%; }
+.btf .toss-ball { z-index: 2; }
+.btf .toss-floor { z-index: 1; }
+.btf .btf-hits b { display: inline-block; }
+.btf .btf-hits b.is-pop { animation: btfHitPop .22s ease-out; }
+@keyframes btfHitPop {
+  0% { transform: scale(1.35); color: #ffe38a; }
+  100% { transform: scale(1); color: #fff; }
+}
+.btf-chip.btf-sound { position: relative; padding: 0 6px; font-size: 15px; }
+.btf-chip.btf-sound::after { content: ""; position: absolute; inset: -5px; }
+.btf-chip.btf-sound[aria-pressed="false"] { opacity: .55; }
+.btf-end-tip {
+  margin: 7px 0 0; padding: 0 4px;
+  font-size: 11.5px; font-weight: 750; line-height: 1.45;
+  color: #ffd88a; word-break: keep-all;
+}
+.btf-end-tip:empty { display: none; }
+.btf .toss-combo { top: 10px; left: 10px; }
+.btf .toss-milestone { font-size: clamp(13px, 3.7vw, 16px); padding: 7px 12px; }
+@media (max-width: 370px) {
+  .btf-chip.btf-sound { padding: 0 4px; font-size: 13px; }
+  .btf .toss-combo { font-size: 10.5px; padding: 1px 6px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .btf .btf-hits b.is-pop { animation: none; }
+}
+
+/* 2027-01-01 입장 통일 — 게임 전 화면(공용 학교 선택기 → 「▶ 이 학교로 시작」) + 시작 뒤 무대 */
+.btf-game { flex: 1 1 auto; min-height: 0; display: flex; flex-direction: column; }
+.btf-game[hidden] { display: none !important; }
+.btf-start { flex: 1 1 auto; min-height: 0; overflow: auto; display: flex; align-items: center; justify-content: center; padding: 18px 12px calc(18px + env(safe-area-inset-bottom, 0px)); box-sizing: border-box; }
+.btf-start[hidden] { display: none !important; }
+.btf-start-card { width: min(100%, 460px); padding: 18px 14px 16px; border: 1px solid #4e708e; border-radius: 16px; background: linear-gradient(160deg, #213f5f, #12294a); box-sizing: border-box; }
+.btf-start-card h1 { margin: 0 0 4px; font-size: clamp(20px, 5.4vw, 26px); line-height: 1.25; text-align: center; color: #fff; }
+.btf-start-lead { margin: 0 0 12px; font-size: 12.5px; line-height: 1.45; text-align: center; color: #cfe4f7; }
+.btf-start-card .arcade-school-picker { margin: 0; }
+.btf-start-card .arcade-entry-detail { margin: 10px 0 0; }
+.btf-start-btn, .btf-start-practice { display: block; width: 100%; min-height: 48px; margin: 8px 0 0; padding: 12px 14px; border-radius: 11px; font-family: inherit; font-size: clamp(13px, 3.4vw, 15px); line-height: 1.35; cursor: pointer; text-align: center; white-space: normal; overflow-wrap: anywhere; box-sizing: border-box; }
+.btf-start-btn { border: 0; background: #7be3ca; color: #12334b; font-weight: 900; }
+.btf-start-btn:hover { background: #a9f2df; }
+.btf-start-practice { border: 1px solid #6c95b8; background: #1c3856; color: #e6f4ff; font-weight: 800; }
+.btf-start-practice:hover { background: #27506f; }
+.btf-start-btn:focus-visible, .btf-start-practice:focus-visible { outline: 3px solid #fff7a6; outline-offset: 2px; }
+.btf-start-btn[disabled] { opacity: .55; cursor: wait; }

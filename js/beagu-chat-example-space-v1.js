@@ -5,6 +5,10 @@
  *    (placeholder)이 떠 있을 때 Space 를 누르면 그 예시 문장이 실제 입력값이 되고 커서는 문장 끝으로.
  *    - 한글 IME 조합 중(event.isComposing/keyCode 229)이거나 입력값이 이미 있거나 수정키 조합이면 건드리지 않는다.
  *    - 다른 입력 동작(Enter 전송 등)은 그대로 둔다.
+ *    - 2027-01-01 모바일 보강: 안드로이드 Chrome + 삼성 키보드/Gboard 는 스페이스바 탭이
+ *      keydown(key='Unidentified', keyCode=229)로 와 기존 keydown 이 놓친다. beforeinput(data=' ')과
+ *      input 폴백(직전 값 '' → ' ' 한 글자, 삭제·붙여넣기 제외)으로 잡는다.
+ *    - 하단 #exampleSpaceHint 는 이제 <button type="button"> 이라 모바일에서 직접 탭해도 예시가 들어간다.
  * 2) 개인화 추천 — 이 브라우저에 남은 최근 행동만으로 예시 문장을 고른다(서버 전송·계정 연결 없음).
  *    · 최근 본 학교/지역: beagu-recent-views-v1, beagu-personal-feed-v1:<visitor>
  *    · 구독한 학교: BeaguSchoolSubscription(메모리, 저장 안 함) · 검색 기록: beagu-home-search-terms-v1
@@ -425,18 +429,68 @@
     var ph = String(questionEl.getAttribute('placeholder') || '').replace(/\s+/g, ' ').trim();
     return ph || DEFAULT_PLACEHOLDER;
   }
+  var fillingExample = false;
+  var prevInputValue = String(questionEl.value || '');
+  var spaceModifierGuard = false; // Shift/Ctrl/Meta/Alt+Space 로 들어온 공백은 예시 자동 입력으로 바꾸지 않는다.
+  function fillExampleFromSpace() {
+    if (fillingExample) return false;
+    if (questionEl.disabled) return false;
+    if (String(questionEl.value || '') !== '') return false;
+    var example = currentExample();
+    if (!example) return false;
+    fillingExample = true;
+    try {
+      questionEl.value = example;
+      prevInputValue = example;
+      try { questionEl.setSelectionRange(example.length, example.length); } catch (_) {}
+      try { questionEl.dispatchEvent(new Event('input', { bubbles: true })); } catch (_) {}
+    } finally {
+      fillingExample = false;
+    }
+    syncHint();
+    return true;
+  }
+  // 1) 데스크탑: Space 키다운(기존 동작 그대로).
   questionEl.addEventListener('keydown', function (event) {
+    spaceModifierGuard = false;
     if (event.key !== ' ' && event.code !== 'Space') return;
     if (event.isComposing || event.keyCode === 229) return;
-    if (event.shiftKey || event.ctrlKey || event.metaKey || event.altKey) return;
+    if (event.shiftKey || event.ctrlKey || event.metaKey || event.altKey) { spaceModifierGuard = true; return; }
     if (String(questionEl.value || '') !== '') return;
     var example = currentExample();
     if (!example) return;
     event.preventDefault();
-    questionEl.value = example;
-    try { questionEl.setSelectionRange(example.length, example.length); } catch (_) {}
-    try { questionEl.dispatchEvent(new Event('input', { bubbles: true })); } catch (_) {}
-    syncHint();
+    fillExampleFromSpace();
+  });
+  // 2) 모바일 IME: keydown 이 Unidentified·keyCode 229 로 와도 beforeinput 으로 잡는다.
+  questionEl.addEventListener('beforeinput', function (event) {
+    if (fillingExample || !event) return;
+    if (spaceModifierGuard) return;
+    if (questionEl.disabled) return;
+    if (String(questionEl.value || '') !== '') return;
+    if (event.data !== ' ') return;
+    if (event.inputType !== 'insertText' && event.inputType !== 'insertCompositionText') return;
+    event.preventDefault();
+    fillExampleFromSpace();
+  });
+  // 3) beforeinput 이 없거나 취소되지 않은 구형 모바일 IME 폴백:
+  //    직전 값이 '' 이고 지금 값이 ' ' 한 글자일 때만(삭제·붙여넣기·기존 문장 일부 삭제는 제외).
+  questionEl.addEventListener('input', function (event) {
+    if (fillingExample) return;
+    var guarded = spaceModifierGuard;
+    spaceModifierGuard = false;
+    var prev = prevInputValue;
+    var current = String(questionEl.value || '');
+    prevInputValue = current;
+    if (guarded) return;
+    if (prev !== '' || current !== ' ') return;
+    if (questionEl.disabled) return;
+    var type = event && typeof event.inputType === 'string' ? event.inputType : '';
+    if (type && type !== 'insertText' && type !== 'insertCompositionText') return;
+    // input 시점에는 이미 ' ' 가 들어 있으므로 지우고 예시로 바꾼다(재진입은 fillingExample 이 막는다).
+    questionEl.value = '';
+    prevInputValue = '';
+    fillExampleFromSpace();
   });
 
   var hintEl = null;
@@ -447,16 +501,19 @@
     var style = doc.createElement('style');
     style.id = 'exampleSpaceHintStyle';
     style.textContent =
-      '.example-space-hint{display:none;align-items:center;gap:5px;margin:0;font-size:11.5px;line-height:1.3;color:#64748b;white-space:nowrap}' +
+      '.example-space-hint{display:none;align-items:center;gap:5px;margin:0;padding:0 2px;border:0;border-radius:8px;background:transparent;font:inherit;font-size:11.5px;line-height:1.3;color:#64748b;white-space:nowrap;cursor:pointer;-webkit-tap-highlight-color:transparent;touch-action:manipulation;-webkit-appearance:none;appearance:none}' +
       '.example-space-hint[data-show="1"]{display:inline-flex}' +
+      '.example-space-hint:active kbd{border-bottom-width:1px;transform:translateY(1px)}' +
       '.example-space-hint kbd{display:inline-block;padding:1px 6px;border:1px solid rgba(15,23,42,.18);border-bottom-width:2px;border-radius:6px;background:#fff;color:#334155;font:600 11px/1.5 ui-monospace,SFMono-Regular,Menlo,monospace}' +
-      '@media (max-width:420px){.example-space-hint{font-size:11px}.example-space-hint .example-space-hint-text{display:none}}';
+      '@media (max-width:420px){.example-space-hint{font-size:11px;min-height:36px;padding:0 4px}.example-space-hint kbd{padding:3px 8px;font-size:11.5px}.example-space-hint .example-space-hint-text{display:none}}';
     (doc.head || doc.documentElement).appendChild(style);
-    hintEl = doc.createElement('span');
+    hintEl = doc.createElement('button');
+    hintEl.type = 'button';
     hintEl.id = 'exampleSpaceHint';
     hintEl.className = 'example-space-hint';
     hintEl.setAttribute('data-show', '0');
     hintEl.setAttribute('aria-hidden', 'false');
+    hintEl.setAttribute('aria-label', '예시 문장 넣기');
     var kbd = doc.createElement('kbd');
     kbd.textContent = 'Space';
     var txt = doc.createElement('span');
@@ -464,6 +521,18 @@
     txt.textContent = '예시 문장 넣기';
     hintEl.appendChild(kbd);
     hintEl.appendChild(txt);
+    // 모바일 탭에서 입력창 포커스가 버튼으로 옮겨가지 않게 막고, 누르면 예시 문장을 넣는다.
+    hintEl.addEventListener('mousedown', function (event) { event.preventDefault(); });
+    hintEl.addEventListener('click', function (event) {
+      event.preventDefault();
+      if (questionEl.disabled) return;
+      if (String(questionEl.value || '') !== '') return;
+      fillExampleFromSpace();
+      try { questionEl.focus(); } catch (_) {}
+      var len = String(questionEl.value || '').length;
+      try { questionEl.setSelectionRange(len, len); } catch (_) {}
+      syncHint();
+    });
     var spacer = row.querySelector('.composer-spacer');
     if (spacer && spacer.parentNode === row) row.insertBefore(hintEl, spacer);
     else row.appendChild(hintEl);
@@ -477,6 +546,7 @@
     return hintEl;
   }
   function syncHint() {
+    prevInputValue = String(questionEl.value || '');
     var el = ensureHint();
     if (!el) return;
     var show = String(questionEl.value || '') === '' && !questionEl.disabled && doc.activeElement === questionEl;

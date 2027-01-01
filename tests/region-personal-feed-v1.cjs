@@ -117,8 +117,8 @@ for(const file of ['search.html','search-lv1.html']){
  check(/styles\/region-personal-feed-v1\.css\?v=[^"\s]+/.test(page),'versioned UI stylesheet');
  check(/js\/region-personal-feed-v1\.js\?v=[^"\s]+/.test(page),'versioned topic-row producer, card, history and honor revision');
  check(page.includes('js/beagu-recent-views-v1.js?v=20261213-r2')&&page.indexOf('js/beagu-recent-views-v1.js')<page.indexOf('js/region-personal-feed-v1.js'),'device history initialized before region detail');
- check(page.includes('js/beagu-region-honor-v1.js?v=20261228-v202233d'),'region honor loader present');
- check(page.includes('styles/beagu-region-honor-v1.css?v=20261228-v202233d'),'region honor stylesheet present');
+ check(page.includes('js/beagu-region-honor-v1.js?v=20270101-honor1'),'region honor loader present');
+ check(page.includes('styles/beagu-region-honor-v1.css?v=20270101-honor1'),'region honor stylesheet present');
 }
 check(css.includes('.region-feed-strength-text')&&css.includes('word-break:keep-all'),'responsive full sentence visible');
 console.log('PASS region strengths: '+(n)+' assertions across catalog, aliases, copy and UI integration');
@@ -148,7 +148,7 @@ check(!railSource.includes('renderDetail(r)')&&!railSource.includes('replaceChil
 check(ui.includes('regionFeedDetail:true')&&!ui.includes('onSelected:()=>root.requestAnimationFrame'),'detail office loading cannot schedule a late header scroll');
 check(read('search.html').includes("!event.detail?.regionFeedDetail)results.scrollIntoView"),'legacy public ranking scroll retained, detail scroll suppressed');
 check(read('js/level-search.js').includes("if(!regionFeedDetail)$('results').scrollIntoView")&&read('js/level-search.js').includes('event.detail?.regionFeedDetail===true'),'authenticated ranking scroll retained, detail scroll suppressed');
-check(read('search-lv1.html').includes('js/level-search.js?v=20270101-rename38'),'authenticated national-sort script cache updated');
+check(read('search-lv1.html').includes('js/level-search.js?v=20270101-tiers2'),'authenticated national-sort script cache updated');
 console.log('PASS in-place region tabs and scroll contracts: '+n+' total assertions');
 
 check(ui.includes("if(route()&&visible())setView('loading');"),'detail invalidation hides external result list synchronously');
