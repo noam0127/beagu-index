@@ -117,7 +117,7 @@ const llms = read('llms.txt');
     htmlFiles.filter((f) => read(f).includes('js/beagu-bolly-widget-v1.js?v=20261230-v202238p')).length === 45 &&
     htmlFiles.filter((f) => read(f).includes('js/beagu-participation-auth-v2.js?v=20261230-v202238p')).length === 23 &&
     htmlFiles.filter((f) => read(f).includes('js/beagu-bolly-toss-v1.js?v=20261231-btfull1')).length === 3 &&
-    read('participate.html').includes('js/beagu-self-survey-v1.js?v=20261230-v202238p') &&
+    read('participate.html').includes('js/beagu-self-survey-v1.js?v=20270101-lvfix1') &&
     widget.includes('/js/beagu-bolly-toss-v1.js?v=20261231-btfull1'));
 }
 

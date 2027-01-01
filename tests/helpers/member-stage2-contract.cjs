@@ -92,6 +92,7 @@ function beforeAuthCache(path,html){
   // 2027-01-01 새벽 마무리: 포인트 위젯 Lv.3(400 EXP) 현행화로 levels.html 위젯 키를 20270101-polish1로 올렸다(뒤 단계에서 계속 역순 적용).
   html=html.split('js/beagu-points-widget-v1.js?v=20270101-polish1"').join('js/beagu-points-widget-v1.js?v=20261230-v202238p"');
   for(const [from,to] of [
+   ['js/beagu-self-survey-v1.js?v=20270101-lvfix1"','js/beagu-self-survey-v1.js?v=20261230-v202238p"'], // 2027-01-01: v2.02.45 lvfix1 자체설문 레벨 결함 5건
    ['js/beagu-home-notice-public-v1.js?v=20270101-v202244n"','js/beagu-home-notice-public-v1.js?v=20261231-v202242n"'], // 2027-01-01: 공지 스크립트 beagu:search/compare/schools 링크
    ['js/beagu-home-notice-public-v1.js?v=20261231-v202242n"','js/beagu-home-notice-public-v1.js?v=20261230-v202238p"'], // v2.02.42: 공지 스크립트 beagu:participate 링크
    ['js/beagu-bolly-widget-v1.js?v=20261230-v202238p"','js/beagu-bolly-widget-v1.js?v=20261230-v202238p"'],
