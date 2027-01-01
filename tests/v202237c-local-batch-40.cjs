@@ -55,7 +55,7 @@ const stripComments = (s) => s.replace(/\/\*[\s\S]*?\*\//g, '').replace(/^\s*\/\
   const store = read('js/beagu-store-v1.js');
   check('store: 서버 사유(message) 우선 표시 헬퍼', store.includes('function serverReason(res)') && store.includes('function bonusLimitReason(res)') && store.includes("res?.data?.error === 'BONUS_LIMIT_REACHED'"));
   check('store: 질문권 사용·구매·꾸미기 적용 실패에서 서버 message 표시', (store.match(/bonusLimitReason\(res\)/g) || []).length >= 4);
-  check('store: HTML 스크립트 키 20261230-v202238p', read('store.html').includes('js/beagu-store-v1.js?v=20261230-v202238p'));
+  check('store: HTML 스크립트 키 20270101-storecopy1', read('store.html').includes('js/beagu-store-v1.js?v=20270101-storecopy1'));
 }
 
 // ── 4. 승진가산점 배지 표기 + 연도별 이모지 + 교육실습학교 주제피드 행 ─────────────────

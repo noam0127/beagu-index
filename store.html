@@ -32,7 +32,7 @@
 <link rel="stylesheet" href="styles/beagu-page-layout-v1.css">
 <link rel="stylesheet" href="styles/beagu-pocket-court-v2.css?v=20261223-menu-unify-r1">
 <link rel="stylesheet" href="styles/beagu-member-card-v1.css?v=20261230-v202238p">
-<link rel="stylesheet" href="styles/beagu-store-v1.css?v=20261231-store-rail1">
+<link rel="stylesheet" href="styles/beagu-store-v1.css?v=20270101-storecopy1">
 <link rel="stylesheet" href="styles/beagu-feed-card-deco-v1.css?v=20261228-v202233b">
 
 <link rel="stylesheet" href="styles/beagu-first-visit-tour-v1.css?v=20270101-tour2"></head>
@@ -91,7 +91,15 @@
      <button type="button" class="beagu-store-rail-arrow" data-store-rail-next aria-label="볼리 캐릭터 스킨 다음 아이템" aria-controls="storeBollyGrid" disabled>›</button>
     </div>
    </div>
-   <p class="beagu-store-bolly-hint" id="storeBollyHint">볼리 캐릭터 스킨이에요. 표정을 누르면 그 표정으로 미리 볼 수 있고, 생각 중(고민·집중)일 때는 왼쪽 앞에 비스듬히 놓인 노트북 뒤로 눈이 빼꼼히 내다봐요. 안경은 화면 우측 하단의 비서 볼리 위젯이 쓰고 있어요. 홈 화면에서 볼리를 두 번 누르면(더블 클릭·더블 터치) 보유한 디자인을 골라 바꿀 수 있어요.</p>
+   <!-- v2.02.45(2027-01-01): 긴 상시 안내문은 카드의 ⓘ(호버·포커스·클릭) 요약 설명으로 옮겼다. 내용은 이 <template>에 있다. -->
+   <template id="storeBollyHint">
+    <strong class="beagu-store-info-title">볼리 캐릭터 스킨</strong>
+    <ul class="beagu-store-info-list">
+     <li>표정을 누르면 그 표정으로 미리 볼 수 있어요.</li>
+     <li>생각 중(고민·집중)에는 왼쪽 앞 노트북 뒤로 눈이 빼꼼히 내다봐요.</li>
+     <li>안경은 화면 우측 하단 비서 볼리 위젯 전용 · 홈에서 볼리를 두 번 누르면(더블 클릭·더블 터치) 보유 디자인을 골라 바꿔요.</li>
+    </ul>
+   </template>
   </div>
   <div class="beagu-store-bolly-grid beagu-store-rail-track" id="storeBollyGrid" data-store-rail-track role="group" aria-labelledby="storeBollyTitle" tabindex="0"></div>
  </section>
@@ -109,7 +117,19 @@
      <button type="button" class="beagu-store-rail-arrow" data-store-rail-next aria-label="회원증 디자인 다음 아이템" aria-controls="storeDesignGrid" disabled>›</button>
     </div>
    </div>
-   <p class="beagu-store-bolly-hint" id="storeDesignHint">「네온 스매시」는 Lv.3(경험치 400 EXP)부터 구매하고 적용할 수 있어요. <a href="levels.html">레벨 안내 →</a></p>
+   <template id="storeDesignHint">
+    <strong class="beagu-store-info-title">회원증 디자인</strong>
+    <ul class="beagu-store-info-list">
+     <li>구매하면 회원증에 바로 적용돼요. 회원증 PNG로 저장할 때도 같은 디자인 색이 담겨요.</li>
+    </ul>
+   </template>
+   <template id="storeDesignNeonHint">
+    <strong class="beagu-store-info-title">네온 스매시</strong>
+    <ul class="beagu-store-info-list">
+     <li>Lv.3(경험치 400 EXP)부터 구매·적용할 수 있어요.</li>
+     <li>구매하면 회원증에 바로 적용돼요. 회원증 PNG로 저장할 때도 같은 디자인 색이 담겨요.</li>
+    </ul>
+   </template>
   </div>
   <div class="beagu-store-design-grid beagu-store-rail-track" id="storeDesignGrid" data-store-rail-track role="group" aria-labelledby="storeDesignsTitle" tabindex="0"></div>
  </section>
@@ -121,7 +141,25 @@
   <div class="beagu-store-section-head">
    <h2 id="storeExtrasTitle">비교 칸 · 볼리 질문권 · 피드카드 꾸미기</h2>
    <a class="beagu-store-section-jump" href="#inventory">🎒 보유 아이템 보기 →</a>
-   <p class="beagu-store-bolly-hint" id="storeExtrasHint">비교 칸 확장권은 학교 비교와 지역 비교에 함께(공용) 적용돼요. 피드카드 꾸미기는 「모두의 피드」 — 홈 피드·지역 목록·학교 검색에서 나뿐 아니라 배구지수를 방문하는 모든 선생님에게 함께 보이는 공개 학교 카드 — 에서 고른 학교 카드를 7일간 은은하게 꾸며요.</p>
+   <template id="storeCompareSlotHint">
+    <strong class="beagu-store-info-title">비교 칸 확장권</strong>
+    <ul class="beagu-store-info-list">
+     <li>비교 칸 확장권은 학교 비교와 지역 비교에 함께(공용) 적용돼요.</li>
+     <li>1칸에 80개 · +1칸씩 최대 5칸(3회)까지 늘릴 수 있어요.</li>
+    </ul>
+   </template>
+   <template id="storeTicketHint">
+    <strong class="beagu-store-info-title">볼리 질문권</strong>
+    <ul class="beagu-store-info-list">
+     <li>보관형이에요. 인벤토리에서 「사용하기」를 누르면 오늘(한국 시간 자정까지) 볼리 질문 한도가 +5회 늘어나요.</li>
+    </ul>
+   </template>
+   <template id="storeDecoHint">
+    <strong class="beagu-store-info-title">피드카드 꾸미기</strong>
+    <ul class="beagu-store-info-list">
+     <li>「모두의 피드」(홈 피드·지역 목록·학교 검색에서 모든 선생님에게 함께 보이는 공개 학교 카드)에서 고른 학교 카드를 7일간 은은하게 꾸며요.</li>
+    </ul>
+   </template>
   </div>
   <div class="beagu-store-extras-grid">
    <div class="beagu-store-extras-group beagu-store-rail" id="storeCompareSlotGroup" data-store-rail data-store-rail-kind="compare_slot">
@@ -180,10 +218,19 @@
  <section class="beagu-store-section beagu-store-inventory" id="storeInventorySection" aria-labelledby="storeInventoryTitle" tabindex="-1">
   <span class="beagu-store-anchor" id="inventory" aria-hidden="true"></span>
   <div class="beagu-store-section-head">
-   <h2 id="storeInventoryTitle">🎒 인벤토리</h2>
+   <div class="beagu-store-title-row">
+    <h2 id="storeInventoryTitle">🎒 인벤토리</h2>
+    <button type="button" class="beagu-store-info-btn" data-store-info="storeInventoryHint" aria-label="인벤토리 설명 보기" aria-expanded="false" aria-controls="storeInfoPop">ⓘ</button>
+   </div>
    <p class="beagu-store-inventory-count" id="storeInventoryCount">보유한 아이템을 불러오는 중이에요…</p>
   </div>
-  <p class="beagu-store-inventory-hint">스토어에서 구입한 회원증 디자인과 볼리 캐릭터 스킨을 여기에서 확인하고 바로 적용할 수 있어요. 입력창에 타이핑 중이 아닐 때 <kbd>I</kbd> 키를 눌러도 이곳으로 올 수 있어요.</p>
+  <template id="storeInventoryHint">
+   <strong class="beagu-store-info-title">인벤토리</strong>
+   <ul class="beagu-store-info-list">
+    <li>스토어에서 구입한 회원증 디자인·볼리 캐릭터 스킨 등을 여기에서 확인하고 바로 적용할 수 있어요.</li>
+    <li>입력창에 타이핑 중이 아닐 때 <kbd>I</kbd> 키를 눌러도 이곳으로 올 수 있어요.</li>
+   </ul>
+  </template>
   <p class="beagu-store-inventory-guest" id="storeInventoryGuest" hidden>회원번호로 로그인하면 스토어에서 구입한 아이템을 여기에서 확인하고 바로 적용할 수 있어요. <a href="member-card.html">회원증 · 로그인 →</a></p>
   <div class="beagu-store-inventory-group" id="storeInventoryCardGroup" hidden>
    <h3 class="beagu-store-inventory-group-title">회원증 디자인</h3>
@@ -202,8 +249,17 @@
    <div class="beagu-store-inventory-grid" id="storeInventoryTicketGrid"></div>
   </div>
   <div class="beagu-store-inventory-group" id="storeInventoryDecoGroup" hidden>
-   <h3 class="beagu-store-inventory-group-title">피드카드 꾸미기</h3>
-   <p class="beagu-store-inventory-hint">「모두의 피드」는 홈 피드·지역 목록·학교 검색에서 나뿐 아니라 배구지수를 방문하는 모든 선생님에게 함께 보이는 공개 학교 카드예요. 보유한 꾸미기를 고른 뒤 넣고 싶은 학교를 검색해 적용하면, 그 학교 카드가 모두의 피드에서 7일간 은은하게 꾸며져 눈에 띄어요.</p>
+   <div class="beagu-store-title-row">
+    <h3 class="beagu-store-inventory-group-title" id="storeInventoryDecoTitle">피드카드 꾸미기</h3>
+    <button type="button" class="beagu-store-info-btn" data-store-info="storeDecoInventoryHint" aria-label="피드카드 꾸미기 설명 보기" aria-expanded="false" aria-controls="storeInfoPop">ⓘ</button>
+   </div>
+   <template id="storeDecoInventoryHint">
+    <strong class="beagu-store-info-title">피드카드 꾸미기</strong>
+    <ul class="beagu-store-info-list">
+     <li>「모두의 피드」는 홈 피드·지역 목록·학교 검색에서 모든 선생님에게 함께 보이는 공개 학교 카드예요.</li>
+     <li>보유한 꾸미기를 고른 뒤 학교를 검색해 적용하면, 그 학교 카드가 7일간 은은하게 꾸며져요.</li>
+    </ul>
+   </template>
    <div class="beagu-store-inventory-grid" id="storeInventoryDecoGrid"></div>
    <div class="beagu-store-deco-apply" id="storeDecoApplyPanel" hidden>
     <label class="beagu-store-deco-apply-label" for="storeDecoSearchInput">넣고 싶은 학교 검색 <span id="storeDecoApplyFor"></span></label>
@@ -228,8 +284,9 @@
 <script defer src="js/beagu-bolly-skins-v1.js?v=20261231-v202243"></script>
 <script defer src="js/beagu-bolly-skin-v1.js?v=20270101-gamefun1"></script>
 <script defer src="js/beagu-store-catalog-v1.js?v=20261228-v202233b"></script>
-<script defer src="js/beagu-store-v1.js?v=20261230-v202238p"></script>
+<script defer src="js/beagu-store-v1.js?v=20270101-storecopy1"></script>
 <script defer src="js/beagu-store-rail-v1.js?v=20261231-store-rail1"></script>
+<script defer src="js/beagu-store-info-v1.js?v=20270101-storecopy1"></script>
 <script defer src="js/beagu-christmas-brand-v1.js?v=20261225-xmas1"></script>
 <script defer src="js/beagu-bolly-widget-v1.js?v=20270101-copy1"></script>
 <script defer src="js/beagu-first-visit-tour-v1.js?v=20270101-tour2"></script>
