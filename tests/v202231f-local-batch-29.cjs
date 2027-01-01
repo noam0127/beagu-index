@@ -10,6 +10,7 @@
  *  - 서버 게이트: beagu-level-api action promotion_extended (Lv.1 미만 403/401).
  *  - 공지사항 5번 항목 SQL은 work/promo_web_20261228/notice_update_v202231f.sql (정오 배포 뒤 실행).
  *  - v2.02.37e(배치 42차): 2026-12-30 서울 연구 41·교육실습 31 + 대전 지역 8 = 80교 추가 병합(496 → 576).
+ *  - 2027-01-01(로컬 병합): 충북 연구 104(2026 초 68·2027 초 69) + 대구 연구 39·교육실습 대용 5 + 광주 교육실습 5 = 153교 추가 병합(576 → 729).
  */
 const assert = require('node:assert/strict');
 const fs = require('node:fs');
@@ -28,7 +29,7 @@ const PUB = JSON.parse(read('data/promotion-designation-2026-v1.json')).designat
 {
   check('schema', EXT.schema === 'beagu.promotion-designation-extended.v1');
   check('visibility = Lv.1 이상', /Lv\.1/.test(EXT.visibility) && /비회원/.test(EXT.visibility));
-  check('count 576 (496 + 서울 72·대전 8)', EXT.count === 576 && Object.keys(EXT.schools).length === 576, EXT.count);
+  check('count 729 (496 + 서울 72·대전 8 + 2027-01-01 충북 104·대구 44·광주 5)', EXT.count === 729 && Object.keys(EXT.schools).length === 729, EXT.count);
   const ids = Object.keys(EXT.schools);
   check('all ids 7-char & in public.schools directory', ids.every((id) => /^[A-Z0-9]{7}$/.test(id) && dirById.has(id)));
   check('every school has badges + entries + name/region',
@@ -42,30 +43,31 @@ const PUB = JSON.parse(read('data/promotion-designation-2026-v1.json')).designat
   check('no text year badge (2026학년도 etc.) among badges', [...badges].every((b) => !/20\d\d/.test(b)), [...badges]);
   check('only allowed badge kinds', [...badges].every((b) => ['🔬26', '🔬27', '🎓', '농어촌', '준벽지', '인사특구', '한국어학급', '소규모', '농촌지역', '농촌', '벽지'].includes(b)), [...badges]);
   const bothIds = ids.filter((id) => EXT.schools[id].researchMarks.join(',') === '26,27');
-  check('both-year research schools carry both 🔬26 and 🔬27 badges (연도별 이모지 모두)', bothIds.length === 3 && bothIds.every((id) => EXT.schools[id].badges.includes('🔬26') && EXT.schools[id].badges.includes('🔬27')), bothIds);
+  check('both-year research schools carry both 🔬26 and 🔬27 badges (연도별 이모지 모두)', bothIds.length === 36 && bothIds.every((id) => EXT.schools[id].badges.includes('🔬26') && EXT.schools[id].badges.includes('🔬27')), bothIds);
   check('badgeLegend: 🔬26 연구 / 🔬27 연구 / 🎓26 교육실습 / 🎓27 교육실습', EXT.badgeLegend['🔬26 연구'] && EXT.badgeLegend['🔬27 연구'] && EXT.badgeLegend['🎓26 교육실습'] && EXT.badgeLegend['🎓27 교육실습']);
   // 연구학교 판정 요약
   const r26 = ids.filter((id) => EXT.schools[id].researchMarks.join(',') === '26').length;
   const r27 = ids.filter((id) => EXT.schools[id].researchMarks.join(',') === '27').length;
   const both = ids.filter((id) => EXT.schools[id].researchMarks.length > 1).length;
-  check('research mark schools: 26=132 · 27=47 · both=3', r26 === 132 && r27 === 47 && both === 3, { r26, r27, both });
+  check('research mark schools: 26=185 · 27=104 · both=36', r26 === 185 && r27 === 104 && both === 36, { r26, r27, both });
   // 지역 분포(실제 매칭된 학교)
   const byRegion = {};
   for (const id of ids) byRegion[EXT.schools[id].region] = (byRegion[EXT.schools[id].region] || 0) + 1;
   const norm = (o) => JSON.stringify(Object.keys(o).sort().map((k) => [k, o[k]]));
-  check('region distribution', norm(byRegion) === norm({ 서울: 72, 부산: 45, 대구: 3, 인천: 31, 광주: 46, 대전: 8, 강원: 163, 충남: 8, 전북: 61, 경남: 50, 경북: 89 }), byRegion);
+  check('region distribution', norm(byRegion) === norm({ 서울: 72, 부산: 45, 대구: 47, 인천: 31, 광주: 51, 대전: 8, 강원: 163, 충북: 104, 충남: 8, 전북: 61, 경남: 50, 경북: 89 }), byRegion);
   // 유형 분포(항목 수)
   const byLabel = {};
   for (const id of ids) for (const e of EXT.schools[id].entries) byLabel[e.label] = (byLabel[e.label] || 0) + 1;
   check('label distribution',
-    byLabel['연구학교'] === 185 && byLabel['교육실습협력학교'] === 54 && byLabel['교육실습협력학교(보건)'] === 10 && byLabel['교육실습 대용학교'] === 10 &&
+    byLabel['연구학교'] === 361 && byLabel['교육실습협력학교'] === 54 && byLabel['교육실습협력학교(보건)'] === 10 && byLabel['교육실습 대용학교'] === 20 &&
     byLabel['농어촌'] === 31 && byLabel['농어촌(가)'] === 63 && byLabel['농어촌(강원)'] === 158 && byLabel['준벽지'] === 25 &&
     byLabel['인사특구'] === 10 && byLabel['한국어학급'] === 2 && byLabel['소규모'] === 24 && byLabel['농촌지역'] === 10 &&
     byLabel['농촌학교'] === 7 && byLabel['도서·벽지'] === 1, byLabel);
-  // 미확인 시트·챗지피티 조사본 배제: 경기/제주/울산/충북/전남/세종 없음 (서울·대전은 2026-12-30 공개자료 확정분으로 편입)
-  check('no 미확인 regions (경기·제주·울산·충북·전남·세종) included',
-    ['경기', '제주', '울산', '충북', '전남', '세종'].every((r) => !(r in byRegion)));
+  // 미확인 시트·챗지피티 조사본 배제: 경기/제주/울산/전남/세종 없음 (서울·대전은 2026-12-30, 충북은 2027-01-01 공개자료 확정분으로 편입)
+  check('no 미확인 regions (경기·제주·울산·전남·세종) included',
+    ['경기', '제주', '울산', '전남', '세종'].every((r) => !(r in byRegion)));
   check('서울 72(연구 41+실습 31)·대전 8(농촌 7+벽지 1) 확정 편입', byRegion['서울'] === 72 && byRegion['대전'] === 8);
+  check('충북 104(연구 2026 초 68·2027 초 69)·대구 47(연구 39+대용 5+기존 농어촌 3)·광주 51(기존 46+교육실습 5)', byRegion['충북'] === 104 && byRegion['대구'] === 47 && byRegion['광주'] === 51);
   // 연도 표기: 연구학교 title 에 🔬26/🔬27 판정 문구
   const someResearch = EXT.schools[ids.find((id) => EXT.schools[id].researchMarks.join(',') === '27')];
   const reEntry = someResearch.entries.find((e) => e.kind === 'research' && e.badge === '🔬27');
@@ -89,9 +91,9 @@ const PUB = JSON.parse(read('data/promotion-designation-2026-v1.json')).designat
   const src = mjs.replace(/export const /g, 'const ').replace(/export function /g, 'function ') + '\nmodule.exports={PROMOTION_EXTENDED_V1,projectPromotionExtendedV1,projectPromotionExtendedForIds};';
   vm.runInNewContext(src, { module: mod });
   const m = mod.exports;
-  check('mjs data equals JSON', m.PROMOTION_EXTENDED_V1.count === EXT.count && Object.keys(m.PROMOTION_EXTENDED_V1.schools).length === 576);
+  check('mjs data equals JSON', m.PROMOTION_EXTENDED_V1.count === EXT.count && Object.keys(m.PROMOTION_EXTENDED_V1.schools).length === 729);
   check('projectPromotionExtendedV1(0) empty', m.projectPromotionExtendedV1(0).count === 0 && Object.keys(m.projectPromotionExtendedV1(0).schools).length === 0);
-  check('projectPromotionExtendedV1(null/undefined/2.5?) — numeric tier guard', m.projectPromotionExtendedV1(null).count === 0 && m.projectPromotionExtendedV1('1').count === 576);
+  check('projectPromotionExtendedV1(null/undefined/2.5?) — numeric tier guard', m.projectPromotionExtendedV1(null).count === 0 && m.projectPromotionExtendedV1('1').count === 729);
   const one = Object.keys(EXT.schools)[0];
   check('projectPromotionExtendedForIds tier0 {}', Object.keys(m.projectPromotionExtendedForIds(0, [one])).length === 0);
   check('projectPromotionExtendedForIds tier1 picks requested', Object.keys(m.projectPromotionExtendedForIds(1, [one, 'NOPE123'])).join() === one);
@@ -151,7 +153,7 @@ const PUB = JSON.parse(read('data/promotion-designation-2026-v1.json')).designat
   check('topic rows: mixPromotion skips extended/research/practicum shelves too', rows.includes("topicId==='school-promotion-points'||topicId==='school-promotion-extended'||topicId==='school-promotion-research'||topicId==='school-promotion-practicum'") && rows.includes('school-promotion-research · school-promotion-practicum'));
 }
 
-// ── 6b. 주제 행 모델: 연구학교 182 · 교육실습 69 · 전체 576 (Lv.1 전용, Lv.0 숨김) ──────────────
+// ── 6b. 주제 행 모델: 연구학교 325 · 교육실습 79 · 전체 729 (Lv.1 전용, Lv.0 숨김) ──────────────
 {
   const core = require('../js/personal-discovery-v1.js');
   const { schoolTopics } = require('../js/beagu-home-topic-rows-v1.js');
@@ -164,9 +166,9 @@ const PUB = JSON.parse(read('data/promotion-designation-2026-v1.json')).designat
   const args = { directory, basics, historyIndex, history, level: 1, seed: 'x', rows: ids.map((id) => ({ id, name: EXT.schools[id].name, region: EXT.schools[id].region, office: EXT.schools[id].office })), promotionExtended: EXT.schools };
   const lv1 = schoolTopics(args, core);
   const byId = (list, id) => list.find((t) => t.id === id);
-  check('model Lv.1: school-promotion-research 182개교', !!byId(lv1, 'school-promotion-research') && byId(lv1, 'school-promotion-research').entries.length === 182, byId(lv1, 'school-promotion-research')?.entries.length);
-  check('model Lv.1: school-promotion-practicum 69개교', !!byId(lv1, 'school-promotion-practicum') && byId(lv1, 'school-promotion-practicum').entries.length === 69, byId(lv1, 'school-promotion-practicum')?.entries.length);
-  check('model Lv.1: school-promotion-extended 576개교 유지 · 순서 52 → 52.1 → 52.2', byId(lv1, 'school-promotion-extended')?.entries.length === 576 && byId(lv1, 'school-promotion-extended').order < byId(lv1, 'school-promotion-research').order && byId(lv1, 'school-promotion-research').order < byId(lv1, 'school-promotion-practicum').order);
+  check('model Lv.1: school-promotion-research 325개교', !!byId(lv1, 'school-promotion-research') && byId(lv1, 'school-promotion-research').entries.length === 325, byId(lv1, 'school-promotion-research')?.entries.length);
+  check('model Lv.1: school-promotion-practicum 79개교', !!byId(lv1, 'school-promotion-practicum') && byId(lv1, 'school-promotion-practicum').entries.length === 79, byId(lv1, 'school-promotion-practicum')?.entries.length);
+  check('model Lv.1: school-promotion-extended 729개교 유지 · 순서 52 → 52.1 → 52.2', byId(lv1, 'school-promotion-extended')?.entries.length === 729 && byId(lv1, 'school-promotion-extended').order < byId(lv1, 'school-promotion-research').order && byId(lv1, 'school-promotion-research').order < byId(lv1, 'school-promotion-practicum').order);
   check('model Lv.1: 연구학교 행은 연구 entry 있는 학교만, 교육실습 행은 practice entry 있는 학교만', byId(lv1, 'school-promotion-research').entries.every((r) => EXT.schools[r.id].entries.some((e) => e.kind === 'research')) && byId(lv1, 'school-promotion-practicum').entries.every((r) => EXT.schools[r.id].entries.some((e) => e.kind === 'practice')));
   const lv0 = schoolTopics({ ...args, level: 0 }, core).map((t) => t.id);
   check('model Lv.0: research/practicum/extended 행 없음 (Lv.1 전용)', !lv0.includes('school-promotion-research') && !lv0.includes('school-promotion-practicum') && !lv0.includes('school-promotion-extended'));
