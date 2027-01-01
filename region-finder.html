@@ -88,6 +88,7 @@ body.beagu-page-search .beagu-search-hero .beagu-hero-lead{margin:10px 0 0;text-
  body.beagu-page-search #regionPanel>.beagu-search-sort .beagu-sort-controls{flex:1 1 150px;width:auto}
 }
 </style>
+  <link rel="stylesheet" href="styles/mbti-chip.css?v=13106">
   <link rel="stylesheet" href="styles/school-search-card-v1.css?v=13401-readable">
   <link rel="stylesheet" href="styles/school-view-counts-v1.css?v=20261120-mono2">
 <link rel="stylesheet" href="styles/beagu-design-system-v1.css?v=20261118-search-nav2">
@@ -236,10 +237,15 @@ body.beagu-page-search .beagu-search-hero .beagu-hero-lead{margin:10px 0 0;text-
 <script src="js/beagu-first-participation-v1.js?v=20261215-season-r1"></script>
 <script src="js/beagu-school-subscription-v1.js?v=20261227-v202228m"></script>
 <script src="js/school-search-card-v1.js?v=20261230-v202238p"></script>
+<script src="js/promotion-designation-extended-v1.js?v=20270101-regionlevel1"></script>
   <link rel="stylesheet" href="styles/public-metric-compare-v1.css?v=20261216-together-r1">
 <script src="js/public-metric-drilldown-v1.js?v=596-address-only-20261211"></script>
 <script src="js/public-metric-compare-v1.js?v=20261216-together-r1"></script>
 <script src="js/public-school-basics-2026-v1.js?v=20261214-home-integration-r1"></script>
+  <script src="js/mbti-catalog.js?v=12307-r81"></script>
+<script src="js/mbti-chip.js?v=13104-r3"></script>
+<script src="js/mbti-registered-transport-v12307.js?v=13104-r3"></script>
+<script src="js/school-mbti-v1.js?v=20270101-regionlevel1"></script>
   <script src="js/school-game-points-v1.js?v=111181-court1"></script>
   <link rel="stylesheet" href="styles/school-likes-v1.css?v=20261215-season-r1">
 <script src="js/school-likes-v1.js?v=20261228-v202233d"></script>
@@ -443,21 +449,193 @@ body.beagu-page-search .beagu-search-hero .beagu-hero-lead{margin:10px 0 0;text-
   }
 
   let visibleSchools=[], public2026=new Map(), refreshing2026=false;
+  // v2.02.45(2027-01-01): 지역찾기 카드도 서버가 확인한 회원 레벨(viewerTier 1·2)에 맞게 그린다.
+  // Lv.1 이상은 beagu-level-api percentiles(X-Beagu-Session)로 승인된 2026 백분위·Lv.2 자료를 받는다.
+  // Lv.0·비회원은 승인 API를 호출하지 않고 지금까지의 공개 카드 그대로다.
+  let current2026=new Map();
+  let levelBatchGeneration=0, levelDenied={token:'',tier:-1,at:0}, levelPaints={serial:-1}, protectedCleared=false;
   async function readPublic2026(){return new Map();} // Lv0 must not request 2026 survey results.
+  const validPercentile=n=>typeof n==='number'&&Number.isFinite(n)&&n>=0&&n<=100;
+  const recordedYearsFor=id=>['2023','2024','2025'].filter(y=>publicParticipationByYear[y]?.has(String(id)));
+  const hasActiveResultsQuery=()=>mode==='region'?!!regionSelect.value:!!searchInput.value.trim();
   function renderPercentiles(school) {
-    const row=percentileIndex.get(String(school.school_id));
-    const value2026=public2026.get(String(school.school_id))??null;
+    const id=String(school.school_id);
+    const row=percentileIndex.get(id);
+    const recordedYears=recordedYearsFor(id);
+    if(viewerTier<1){
+      const value2026=public2026.get(id)??null;
+      return BeaguSchoolSearchCard.percentiles({
+        publicValues:BeaguPublic.values(row),
+        recordedYears,
+        statuses:row?.statuses || [],
+        publicError:percentileLoadError,
+        value2026,
+        locked:true,viewerTier:0
+      });
+    }
+    const current=current2026.get(id);
     return BeaguSchoolSearchCard.percentiles({
+      schoolId:id,
       publicValues:BeaguPublic.values(row),
-      recordedYears:['2023','2024','2025'].filter(y=>publicParticipationByYear[y]?.has(String(school.school_id))),
+      publicLoading:!percentileStaticLoaded&&!percentileLoadError&&!row,
+      recordedYears,
       statuses:row?.statuses || [],
       publicError:percentileLoadError,
-      value2026,
-      locked:true,viewerTier:0
+      value2026:current?.value ?? null,
+      status2026:current?.status || 'loading',
+      locked:false,viewerTier
     });
   }
+  function sync2026SortPrimary(card,current,tier){
+    const node=card.querySelector('[data-sort-key="beagu_percentile_2026"] .school-sort-primary-value');
+    if(node)node.textContent=tier<1?'Lv.1 전용':validPercentile(current?.value)?current.value.toFixed(1)+'%':
+      BeaguSchoolSearchCard.currentLabel(current?.status||'loading',card.dataset.schoolId);
+  }
+  function repaintCardPercentiles(school){
+    const id=String(school.school_id);
+    const card=results.querySelector(`.school-card[data-school-id="${id}"]`);
+    if(!card)return;
+    const old=card.querySelector('.percentile-panel');
+    if(old)old.replaceWith(renderPercentiles(school));
+    sync2026SortPrimary(card,current2026.get(id),viewerTier);
+    BeaguSchoolSearchCard.updateRecordedYears(card,recordedYearsFor(id));
+  }
+  // Lv.2 전용 값(공시가격·0904 참여율)은 공개 기본정보 다시 그리기 뒤에도 같은 상태로 다시 칠한다.
+  function paintLevelExtras(card){
+    if(!card||viewerTier!==2||Number(card.dataset.accessLevel)!==2)return;
+    const id=String(card.dataset.schoolId||'');
+    const painted=levelPaints.serial===searchSerial&&levelPaints.tier===2?levelPaints:null;
+    const housingFact=card.querySelector('[data-fact-key="housing_price_won"] .glory-fact-value');
+    if(housingFact){
+      if(!painted)housingFact.textContent='확인 중';
+      else if(painted.failed||painted.housingStatus!=='OK')housingFact.textContent='조회 실패';
+      else{
+        const v=Object.prototype.hasOwnProperty.call(painted.housing||{},id)?painted.housing[id]:null;
+        housingFact.textContent=BeaguSchoolSearchCard.formatHousingPrice(typeof v==='number'&&Number.isFinite(v)&&v>0?v:null);
+      }
+    }
+    const row=card.querySelector('[data-beagu-september-participation]');
+    if(row){
+      let label;
+      if(!painted)label='확인 중';
+      else if(painted.failed||painted.septemberStatus!=='OK'||!painted.september)label='조회 실패';
+      else if(Object.prototype.hasOwnProperty.call(painted.september,id)){
+        const n=painted.september[id];
+        label=validPercentile(n)?n.toLocaleString('ko-KR',{maximumFractionDigits:2})+'%':'자료 없음';
+      }else label='자료 미확인';
+      row.querySelector('.glory-context-value')?.remove();
+      const strong=document.createElement('strong');
+      strong.className='glory-fact-value glory-context-value';strong.textContent=label;row.append(strong);
+      row.hidden=false;row.dataset.beaguSeptemberState=painted&&!painted.failed&&painted.septemberStatus==='OK'?'resolved':'unresolved';
+      const section=row.closest('.glory-context');if(section)section.hidden=!section.querySelector('.glory-context-row:not([hidden])');
+    }
+  }
+  function clearProtectedExtras(){
+    if(viewerTier>0)protectedCleared=true;
+    levelPaints={serial:-1};levelBatchGeneration++;
+    for(const card of results.querySelectorAll('.school-card[data-access-level="2"]')){
+      const housing=card.querySelector('[data-fact-key="housing_price_won"] .glory-fact-value');
+      if(housing)housing.textContent='확인 중';
+      const row=card.querySelector('[data-beagu-september-participation]');
+      if(row){
+        const field=row.querySelector('.glory-context-value');if(field)field.textContent='확인 중';
+        row.dataset.beaguSeptemberState='unresolved';
+      }
+    }
+  }
+  // 레벨 판정이 사라졌을 때(만료·거부·확인 불가)는 보호 자료를 버리고 공개 Lv.0 화면으로 되돌린다.
+  function resetLevelView(){
+    levelBatchGeneration++;
+    current2026=new Map();levelPaints={serial:-1};protectedCleared=false;
+    viewerTier=0;syncLevelSortOptions();
+    if(mode==='region'&&!sortAllowedForViewer(publicSort.value)){publicSort.value='address';sortDirection='asc';syncSortDirection();}
+  }
+  function applyViewerLevel(level){
+    if(level===viewerTier)return;
+    levelBatchGeneration++;
+    viewerTier=level;
+    if(level<2)levelPaints={serial:-1};
+    if(level<1){current2026=new Map();protectedCleared=false;}
+    syncLevelSortOptions();
+    if(mode==='region'&&!sortAllowedForViewer(publicSort.value)){publicSort.value='address';sortDirection='asc';syncSortDirection();}
+    if(hasActiveResultsQuery())void loadSchools(true);
+  }
+  function lockProtectedView(session,tier){
+    if(session)levelDenied={token:session,tier,at:Date.now()};
+    resetLevelView();
+    window.dispatchEvent(new Event('beagu:level-state-change'));
+    if(hasActiveResultsQuery())void loadSchools(true);
+  }
+  function loadPromotionExtended(){
+    const helper=window.BeaguPromotionExtended;
+    const session=readLevelSession();
+    if(!helper||viewerTier<1||!session)return;
+    if(helper.isLoaded?.()){helper.decorateCards?.(document);return;}
+    void helper.load(session).then(ok=>{if(ok&&readLevelSession()===session)helper.decorateCards?.(document);}).catch(()=>{});
+  }
+  window.addEventListener('beagu:promotion-extended',()=>window.BeaguPromotionExtended?.decorateCards?.(document));
+  function markLevelDataFailed(list,tier){
+    levelPaints={serial:searchSerial,tier,failed:true};
+    const ids=new Set(list.map(s=>String(s.school_id)));
+    for(const id of ids)current2026.set(id,{status:'error'});
+    for(const school of list){
+      repaintCardPercentiles(school);
+      paintLevelExtras(results.querySelector(`.school-card[data-school-id="${String(school.school_id)}"]`));
+    }
+  }
+  async function loadLevelPercentiles(list){
+    const tier=viewerTier;
+    if(tier<1||!Array.isArray(list)||!list.length)return;
+    const session=readLevelSession();
+    if(!session)return;
+    const ids=[...new Set(list.map(s=>String(s.school_id)).filter(id=>/^[A-Z0-9]{7}$/.test(id)))].slice(0,20);
+    if(!ids.length)return;
+    const requestSerial=searchSerial,generation=++levelBatchGeneration;
+    const current=()=>generation===levelBatchGeneration&&requestSerial===searchSerial&&viewerTier===tier&&readLevelSession()===session;
+    const payload={action:'percentiles',schoolIds:ids,viewLevel:tier};
+    if(tier===2){payload.housingSchoolIds=ids.slice();payload.includeSeptemberParticipation2023=true;}
+    let response,result;
+    try{
+      response=await fetch(LEVEL_API_URL,{method:'POST',cache:'no-store',headers:{'Content-Type':'application/json','X-Beagu-Session':session},body:JSON.stringify(payload)});
+      result=await response.json().catch(()=>({}));
+    }catch(error){
+      if(!current())return;
+      console.warn('레벨별 승인 자료 조회 실패',error);
+      markLevelDataFailed(list,tier);
+      return;
+    }
+    if(!current())return;
+    if(response.status===401||response.status===403||result?.error==='ACCESS_DENIED'||result?.error==='LEVEL2_REQUIRED'){
+      lockProtectedView(session,tier);
+      return;
+    }
+    if(!response.ok||!result||typeof result.values!=='object'||result.values===null||Array.isArray(result.values)){
+      markLevelDataFailed(list,tier);
+      return;
+    }
+    levelPaints={serial:requestSerial,tier,failed:false,
+      housingStatus:result.housingPricesStatus||'UNAVAILABLE',
+      housing:result.housingPrices&&typeof result.housingPrices==='object'&&!Array.isArray(result.housingPrices)?result.housingPrices:{},
+      septemberStatus:result.septemberParticipationStatus||'UNAVAILABLE',
+      september:result.septemberParticipationRate2023&&typeof result.septemberParticipationRate2023==='object'?result.septemberParticipationRate2023:{}};
+    for(const id of ids)current2026.set(id,BeaguSchoolSearchCard.currentResult(result,id,tier));
+    for(const school of list){
+      repaintCardPercentiles(school);
+      paintLevelExtras(results.querySelector(`.school-card[data-school-id="${String(school.school_id)}"]`));
+    }
+    window.BeaguHonorUI?.authorizedCards([...results.querySelectorAll('.school-card')].filter(c=>ids.includes(c.dataset.schoolId)),tier,publicParticipationByYear,tier===2?(result.honorParticipation2026??null):null);
+  }
+  function refreshPublicCardData(list){
+    for(const school of (Array.isArray(list)?list:[])){
+      const id=String(school.school_id);
+      const card=results.querySelector(`.school-card[data-school-id="${id}"]`);
+      if(!card||Number(card.dataset.accessLevel)!==viewerTier)continue;
+      repaintCardPercentiles(school);
+      window.BeaguHonorUI?.historicalCard(card,publicParticipationByYear);
+    }
+  }
   async function refreshVisible2026(){
-    if(refreshing2026||document.visibilityState!=='visible'||!visibleSchools.length)return;
+    if(viewerTier>0||refreshing2026||document.visibilityState!=='visible'||!visibleSchools.length)return;
     const serial=searchSerial;
     refreshing2026=true;
     try{
@@ -475,7 +653,13 @@ body.beagu-page-search .beagu-search-hero .beagu-hero-lead{margin:10px 0 0;text-
     }catch(error){console.warn('2026년 공개 백분위 조회 실패',error);}
     finally{refreshing2026=false}
   }
-  document.addEventListener('visibilitychange',refreshVisible2026);
+  document.addEventListener('visibilitychange',()=>{
+    if(document.hidden){if(viewerTier>0)clearProtectedExtras();}
+    else{
+      refreshVisible2026();
+      if(protectedCleared&&viewerTier>0&&hasActiveResultsQuery()){protectedCleared=false;void loadSchools(false);}
+    }
+  });
   window.setInterval(refreshVisible2026,60000);
 
   function renderSchools(schools,total) {
@@ -503,12 +687,13 @@ body.beagu-page-search .beagu-search-hero .beagu-hero-lead{margin:10px 0 0;text-
     }
     schools.forEach(school => {
       const {card}=BeaguSchoolSearchCard.createCard(school,{
-        level:0,
+        level:viewerTier,
+        directDetail:true,
         percentile:renderPercentiles(school),
         sortBy:mode==='region'?publicSort.value:'school_name'
       });
-      const recorded=['2023','2024','2025'].filter(y=>
-        publicParticipationByYear[y]?.has(String(school.school_id)));
+      sync2026SortPrimary(card,current2026.get(String(school.school_id)),viewerTier);
+      const recorded=recordedYearsFor(school.school_id);
       BeaguSchoolSearchCard.updateRecordedYears(card,recorded);
       window.BeaguHonorUI?.historicalCard(card,publicParticipationByYear);
       const link=card.querySelector('.view-button');
@@ -518,15 +703,34 @@ body.beagu-page-search .beagu-search-hero .beagu-hero-lead{margin:10px 0 0;text-
       results.appendChild(card);
     });
     const generation=searchSerial;
+    const tier=viewerTier;
     const basicsCards=[...results.querySelectorAll('.school-card')];
-    for(const c of basicsCards){const old=c.querySelector('.glory-facts');if(old){const host=document.createElement('section');host.className='public-official-basics';old.replaceWith(host);window.BeaguPublicSchoolBasics2026.render(host,null,false,true);}}
+    // 공개 2026 기본정보 파일로 카드의 기본정보를 그린다. Lv.1 이상은 기본정보 뒤에 승진가산점·0904 참여율·공시가격 칸을 같은 레벨로 다시 붙인다.
+    const paintBasicsCard=(c,profile,failed=false,loading=false)=>{
+      const host=c.querySelector('.public-official-basics');
+      if(!host)return;
+      window.BeaguPublicSchoolBasics2026.render(host,profile,failed,loading);
+      const level=Number(c.dataset.accessLevel)||0;
+      if(level>=1){
+        const facts=host.querySelector('.glory-facts');
+        if(facts&&!facts.querySelector('.glory-context'))BeaguSchoolSearchCard.prependSchoolContext(facts,{},level);
+        paintLevelExtras(c);
+      }
+    };
+    for(const c of basicsCards){const old=c.querySelector('.glory-facts');if(old){const host=document.createElement('section');host.className='public-official-basics';old.replaceWith(host);paintBasicsCard(c,null,false,true);}}
     void window.BeaguPublicSchoolBasics2026.load(schools.map(s=>String(s.school_id))).then(data=>{
       if(generation!==searchSerial)return;
-      for(const c of basicsCards)if(c.isConnected)window.BeaguPublicSchoolBasics2026.render(c.querySelector('.public-official-basics'),data[c.dataset.schoolId]);
-    }).catch(()=>{if(generation===searchSerial)for(const c of basicsCards)if(c.isConnected)window.BeaguPublicSchoolBasics2026.render(c.querySelector('.public-official-basics'),null,true);});
+      for(const c of basicsCards)if(c.isConnected)paintBasicsCard(c,data[c.dataset.schoolId]);
+    }).catch(()=>{if(generation===searchSerial)for(const c of basicsCards)if(c.isConnected)paintBasicsCard(c,null,true);});
     void window.BeaguSchoolLikes?.refreshCards(results);
     void window.BeaguSchoolViewCounts?.refreshCards(results);
     void window.BeaguSchoolGamePoints?.refreshCards(results);
+    if(tier>=1&&generation===searchSerial){
+      void loadLevelPercentiles(schools);
+      loadPromotionExtended();
+      const session=readLevelSession();
+      if(tier===2&&session&&window.BeaguSchoolMBTI)void window.BeaguSchoolMBTI.decorateCards(results,session);
+    }
   }
 
   async function loadSchools(resetPage=true,explicitEnter=false,retryPublicHistory=true) {
@@ -539,6 +743,7 @@ body.beagu-page-search .beagu-search-hero .beagu-hero-lead{margin:10px 0 0;text-
     const office=mode==='region' ? officeSelect.value : '';
     const token=++searchSerial;
     visibleSchools=[];
+    levelBatchGeneration++;current2026=new Map();levelPaints={serial:-1};protectedCleared=false;
     window.BeaguRegionExplore.sync();
     if ((mode==='school' && !keyword) || (mode==='region' && !region)) {
       results.replaceChildren();resultCount.textContent='';pager.hidden=true;return;
@@ -643,6 +848,7 @@ body.beagu-page-search .beagu-search-hero .beagu-hero-lead{margin:10px 0 0;text-
       const list=Array.isArray(data)?data:[];
       visibleSchools=list;
       public2026=new Map();
+      current2026=new Map();levelPaints={serial:-1};
       if(explicitEnter&&keyword&&count===1&&list.length===1)
         window.BeaguSearchTelemetry?.searchConfirmed(String(list[0].school_id),0,'search');
       renderSchools(list,count||0);
@@ -660,13 +866,14 @@ body.beagu-page-search .beagu-search-hero .beagu-hero-lead{margin:10px 0 0;text-
         if(token!==searchSerial)return;
         if(latest.status==='rejected')console.warn('2026년 공개 백분위 조회 실패',latest.reason);
         public2026=latest.status==='fulfilled'?latest.value:new Map();
-        renderSchools(list,count||0);
+        if(viewerTier===0)renderSchools(list,count||0);
+        else refreshPublicCardData(list);
       })().catch(error=>console.warn('검색 카드 보조 자료 업데이트 실패',error));
     } catch (error) {
       pagerScrollPending=false;
       if (token!==searchSerial) return;
       if(error&&error.levelDenied){
-        viewerTier=0;syncLevelSortOptions();
+        viewerTier=0;levelBatchGeneration++;current2026=new Map();levelPaints={serial:-1};protectedCleared=false;syncLevelSortOptions();
         publicSort.value='address';sortDirection='asc';syncSortDirection();
         resultCount.textContent='';pager.hidden=true;
         window.dispatchEvent(new Event('beagu:level-state-change'));
@@ -707,20 +914,47 @@ body.beagu-page-search .beagu-search-hero .beagu-hero-lead{margin:10px 0 0;text-
     syncSortDirection();loadSchools(true);
   });
   window.addEventListener('beagu:level-state-updated',event=>{
-    const level=event.detail&&event.detail.level;
+    const detail=event.detail||{};
+    const level=detail.level;
+    // 확인 중·확인 불가: 앞서 확인한 등급이 있어도 보호 자료를 먼저 거두고 Lv.0으로 되돌린다.
+    if(detail.status==='checking'||detail.status==='error'||level===null||level===undefined){
+      if(viewerTier!==0){resetLevelView();if(hasActiveResultsQuery())void loadSchools(true);}
+      return;
+    }
     if(level!==0&&level!==1&&level!==2)return;
-    if(level===viewerTier)return;
-    viewerTier=level;syncLevelSortOptions();
-    if(mode==='region'&&!sortAllowedForViewer(publicSort.value)){publicSort.value='address';sortDirection='asc';syncSortDirection();}
-    if(mode==='region'&&regionSelect.value)void loadSchools(true);
+    if(level>0){
+      const token=readLevelSession();
+      if(token&&levelDenied.token===token&&Date.now()-levelDenied.at<30000){
+        // 방금 승인 API가 거부한 세션이다. 같은 등급으로 다시 열지 않고 서버가 다른 등급을 확인해 줄 때만 따른다.
+        if(level===levelDenied.tier){
+          if(viewerTier!==0){resetLevelView();if(hasActiveResultsQuery())void loadSchools(true);}
+          return;
+        }
+        levelDenied={token:'',tier:-1,at:0};
+      }
+    }else levelDenied={token:'',tier:-1,at:0};
+    if(level===viewerTier){
+      if(level>0&&protectedCleared){protectedCleared=false;if(hasActiveResultsQuery())void loadSchools(true);}
+      return;
+    }
+    applyViewerLevel(level);
   });
   window.addEventListener('beagu:participation-logged-out',()=>{
     if(viewerTier===0)return;
-    viewerTier=0;syncLevelSortOptions();
-    if(mode==='region'&&!sortAllowedForViewer(publicSort.value)){
-      publicSort.value='address';sortDirection='asc';syncSortDirection();
-      if(regionSelect.value)void loadSchools(true);
-    }
+    resetLevelView();
+    if(hasActiveResultsQuery())void loadSchools(true);
+  });
+  window.addEventListener('beagu:level-state-change',()=>{
+    // 서버 재확인 전까지 보호 자료를 즉시 거둔다. 뒤이은 level-state-updated가 새 등급을 정한다.
+    if(viewerTier>0)clearProtectedExtras();
+  });
+  window.addEventListener('storage',event=>{
+    if(event.storageArea!==localStorage)return;
+    if(!(event.key===null||LEVEL_SESSION_KEYS.includes(event.key)))return;
+    levelDenied={token:'',tier:-1,at:0};
+    if(viewerTier===0)return;
+    resetLevelView();
+    if(hasActiveResultsQuery())void loadSchools(true);
   });
   publicSortDirection.addEventListener('click',()=>{
     if(publicSort.value==='promotion_designation')return;
