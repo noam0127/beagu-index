@@ -63,11 +63,11 @@ const mobileIntegrated=require('./helpers/release-contract.cjs').compare(JSON.pa
 const unifiedMenu=require('./helpers/release-contract.cjs').compare(require('../release-info.json').version,'v1.29.07.02')>=0;
 const unifiedLauncher=require('./helpers/release-contract.cjs').compare(require('../release-info.json').version,'v1.31.01')>=0;
 const desktopCommunity=require('./helpers/release-contract.cjs').compare(require('../release-info.json').version,'v1.29.07.04')>=0;
-const surveyMenuLabel=require('./helpers/release-contract.cjs').hasFeature('surveyParticipationDetail',require('../release-info.json').version)?'통계':'조사 참여';
-const mobileVisible=['index.html','home.html','participate.html','recent-schools.html',...(mergedDiscovery?[]:[links[1]]),'region-finder.html',links[2],links[6],links[5],'member-card.html','store.html','survey.html',links[3],'guide.html',links[9]];
+// Human navigation follows the shared route list. The original static links stay crawlable.
+const mobileVisible=[...homeServiceRoutes,links[9]];
 // v2.02.25: 「나의 기록」은 회원번호로 로그인한 회원에게만 보이므로 비회원 메뉴의 보이는 목록에서는 빠진다.
 const mobileGuestVisible=mobileVisible.filter(x=>x!=='recent-schools.html');
-const mobileLabels=[...(mergedDiscovery?['기본대화','둘러보기','설문참여','나의 기록']:['기본대화','둘러보기','설문참여','학교검색','나의 기록','지역검색']),'지역찾기','지역·학교비교','플레이','챌린지','회원증','스토어',surveyMenuLabel,'리포트','안내','커뮤니티카리브해매너티 · YouTube'];
+const mobileLabels=[...homeServiceLabels,'커뮤니티카리브해매너티 · YouTube'];
 const mobileHidden=minimal=>[...(mergedDiscovery?[links[1]]:[]),links[4],links[7],links[8],...(minimal?['methodology.html','release-policy.html']:[])];
 const mobileHiddenLabels=minimal=>[...(mergedDiscovery?[labels[1]]:[]),labels[5],labels[8],labels[9],...(minimal?['자료 해석','공개 정책']:[])];
 const staticLabels=file=>staticMenuLabels;
@@ -81,15 +81,15 @@ async function checkHomeServiceMenu(page,width){
  strictAssert.equal(await page.locator('#beagu-nav-toggle').isVisible(),false,'legacy home launcher is replaced');
  strictAssert.equal(await page.locator('#homeSchoolSearch').count(),1,'single home search input');
  strictAssert.equal(await page.locator('#beaguHomeHistoryLink').getAttribute('href'),'recent-schools.html');
- strictAssert.equal(await page.locator('#beaguHomeHistoryLink').getAttribute('aria-label'),'나의 기록');
+ strictAssert.equal(await page.locator('#beaguHomeHistoryLink').getAttribute('aria-label'),'내 기록');
  const before=await page.evaluate(()=>({mainWidth:document.querySelector('main').getBoundingClientRect().width,x:document.querySelector('main').getBoundingClientRect().x,y:scrollY}));
  if(mobile){
   const drawer=page.locator('#beaguPocketDrawer');
   await nav.waitFor({state:'hidden'});await drawer.waitFor({state:'hidden'});await toggle.click();await drawer.waitFor({state:'visible'});
   strictAssert.equal(await toggle.getAttribute('aria-expanded'),'true');strictAssert.equal(await drawer.evaluate(e=>e.matches(':modal')),true);
   strictAssert.equal(await toggle.evaluate(e=>getComputedStyle(e).visibility),'hidden','the ☰ 메뉴 button hides itself while the drawer is open');
-  strictAssert.deepEqual(await drawer.locator('nav a').evaluateAll(as=>as.filter(a=>!a.closest('.beagu-subscription-section')).map(a=>a.getAttribute('href'))),homeServiceRoutes);
-  strictAssert.equal(await drawer.locator('[data-pocket-route="recent"]').innerText(),'나의 기록');
+  strictAssert.deepEqual(await drawer.locator('nav a[data-school-route]').evaluateAll(as=>as.map(a=>a.getAttribute('href'))),homeServiceRoutes);
+  strictAssert.equal(await drawer.locator('[data-pocket-route="recent"] .bsm-label').textContent(),'내 기록');
   strictAssert.equal(await drawer.locator('[aria-current="page"]').getAttribute('data-pocket-route'),'home');
   strictAssert.equal(await drawer.locator('nav a svg').count(),homeServiceRoutes.length);
   await drawer.locator('.beagu-pocket-panel').evaluate(el=>Promise.all(el.getAnimations().map(a=>a.finished)));
@@ -115,11 +115,11 @@ async function checkHomeServiceMenu(page,width){
  }else{
   await nav.waitFor({state:'visible'});
   const primary=nav.locator('a[data-home-service]');
-  strictAssert.deepEqual(await primary.allTextContents(),homeServiceLabels);
+  strictAssert.deepEqual(await primary.locator('.bsm-label').allTextContents(),homeServiceLabels);
   strictAssert.deepEqual(await primary.evaluateAll(as=>as.map(a=>a.getAttribute('href'))),homeServiceRoutes);
   strictAssert.equal(await page.locator('#beaguHomeSidebarToggle:visible').count(),0,'the Bolly sidebar has no desktop toggle');
   strictAssert.equal(Math.round((await nav.boundingBox()).width),232,'Bolly sidebar width');
-  strictAssert.equal(await nav.locator(':scope > a.beagu-menu-brand, :scope > a.beagu-unified-brand').count(),1,'sidebar brand');
+  strictAssert.equal(await nav.locator('.bsm-head .bsm-brand').count(),1,'sidebar brand');
   strictAssert.ok(Math.abs(await page.evaluate(()=>scrollY)-before.y)<=1,'sidebar keeps document scroll');
   const region=await nav.boundingBox(),main=await page.locator('main').boundingBox();
   strictAssert.ok(region.x>=-1&&region.x+region.width<=main.x+1&&main.x+main.width<=width+1,'sidebar and feed do not overlap');
@@ -411,18 +411,19 @@ const server=http.createServer((req,res)=>{
     if(!robot&&['home.html','release-policy.html'].includes(file)){await page.waitForFunction(()=>[localStorage,sessionStorage].every(s=>s.getItem('beagu-public-visit-aggregate-v11405')===null));strictAssert.equal(await page.evaluate(()=>localStorage.getItem('beagu-visitor-v1')),'11111111-1111-4111-8111-111111111111','existing visitor identity preserved');}
    }
    assert.equal(await nav.count(),1,file+' single semantic nav');
-   const wordmark=page.locator('.beagu-unified-brand.beagu-wordmark');
+   const desktopMenu=!robot&&width>768;
+   const wordmark=page.locator(desktopMenu?'#beagu-primary-nav .bsm-brand':'.beagu-unified-brand.beagu-wordmark');
    assert.equal(await wordmark.count(),1,file+' one wordmark');
-   assert.equal(await wordmark.innerText(),'BAEGUINDEX',file+' English wordmark');
+   assert.equal(await wordmark.innerText(),desktopMenu?'배구지수':'BAEGUINDEX',file+' wordmark');
    assert.equal(await wordmark.getAttribute('href'),'index.html',file+' home link');
    assert.ok((await wordmark.getAttribute('aria-label')).includes('배구지수'),file+' Korean accessible label');
-   const brandBounds=await wordmark.evaluate(a=>{const b=a.getBoundingClientRect(),s=a.querySelector('.beagu-unified-name').getBoundingClientRect();return {left:b.left,right:b.right,height:b.height,textLeft:s.left,textRight:s.right};});
+   const brandBounds=await wordmark.evaluate(a=>{const b=a.getBoundingClientRect(),s=(a.querySelector('.beagu-unified-name')||a).getBoundingClientRect();return {left:b.left,right:b.right,height:b.height,textLeft:s.left,textRight:s.right};});
    assert.ok(brandBounds.left>=-1&&brandBounds.right<=width+1&&Math.round(brandBounds.height*100)/100>=44&&brandBounds.textLeft>=brandBounds.left-1&&brandBounds.textRight<=brandBounds.right+1,file+' readable wordmark '+JSON.stringify(brandBounds));
-   const desktopMenu=!robot&&width>768;
+
    if(desktopMenu){
     assert.deepEqual(await nav.locator('a[data-home-service]').evaluateAll(as=>as.map(a=>a.getAttribute('href'))),homeServiceRoutes,file+' desktop routes');
-    assert.deepEqual(await nav.locator('a[data-home-service]').allTextContents(),homeServiceLabels,file+' desktop labels');
-    assert.ok(await nav.locator('a[data-home-service]').evaluateAll(as=>as.every(a=>a.getAttribute('aria-label')?.trim()&&a.title)),file+' service icon labels');
+    assert.deepEqual(await nav.locator('a[data-home-service] .bsm-label').allTextContents(),homeServiceLabels,file+' desktop labels');
+    assert.ok(await nav.locator('a[data-home-service]').evaluateAll(as=>as.every(a=>a.querySelector('.bsm-label')?.textContent.trim()===a.title&&a.title)),file+' service icon labels');
    }else if(singleMenu){
     assert.deepEqual(await nav.locator('.beagu-home-service-link').evaluateAll(as=>as.map(a=>a.getAttribute('href'))),[...homeServiceRoutes,'search.html','faq.html','about.html','ai-guide.html','methodology.html','release-policy.html',links[9]],'home services retain all prior destinations');
     assert.ok(await nav.locator('.beagu-home-service-link').evaluateAll(as=>as.every(a=>a.getAttribute('aria-label')?.trim()&&a.title)),'every service icon has an accessible label');

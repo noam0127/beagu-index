@@ -72,7 +72,16 @@
         title.textContent = '안내';
         body.textContent = popup.body;
       }
-      if (!dialog.open) dialog.showModal();
+      // A slow public notice must not cover the menu or the first-visit tour.
+      const showWhenReady = () => {
+        const active = document.querySelector('.beagu-tour-layer[open],#beaguPocketDrawer[open]');
+        if (active) {
+          active.addEventListener('close', showWhenReady, {once:true});
+          return;
+        }
+        if (dialog.isConnected && !dialog.open && !dismissedToday(revision)) dialog.showModal();
+      };
+      showWhenReady();
     } catch { /* 안내 팝업은 실패 시 조용히 표시하지 않는다. */ }
   };
   // v2.02.05: 홈 팝업 2단 — 회원증 오류 해결 안내(beaguMemberFixPopup)가 닫힌 뒤에 이 팝업을 띄운다.

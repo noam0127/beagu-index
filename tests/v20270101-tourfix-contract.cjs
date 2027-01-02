@@ -17,9 +17,9 @@ const check = (name, cond, extra) => {
   passed += 1;
 };
 
-const TOUR_KEY = '20270101-tour2';
+const TOUR_KEY = '20270102-menu1';
 const DWELL_KEY = '20270101-dwell4';
-const WIDGET_KEY = '20270101-copy1';
+const WIDGET_KEY = '20270102-menu1';
 const SKINS_KEY = '20261231-v202243';
 
 const htmlFiles = fs.readdirSync(root).filter((f) => f.endsWith('.html')).sort();
@@ -83,22 +83,22 @@ const memberCss = read('styles/beagu-member-card-v1.css');
 // ── C. 첫 방문 둘러보기 ────────────────────────────────────────────────────────
 {
   check('레이어는 top layer <dialog> (모바일 메뉴 서랍 위로 올라간다)', tourJs.includes("var layer=document.createElement('dialog');layer.className='beagu-tour-layer';") && tourJs.includes('layer.showModal()') && tourCss.includes('.beagu-tour-layer::backdrop{background:transparent}'));
-  check('모바일: 실제 「☰ 메뉴」 버튼(pocket toggle)을 눌러 서랍을 연 뒤 레이어를 다시 top layer 로', tourJs.includes("function openPocket(){") && tourJs.includes('try{t.click();}') && tourJs.includes("if(layer.open)layer.close();") && tourJs.includes("var ok=openPocket();") && tourJs.includes("try{layer.showModal();}"));
-  check('메뉴 서랍(#beaguPocketDrawer)이 열려 있을 때만 그 안의 항목을 대상으로 삼는다', tourJs.includes("if(dlg&&dlg.open){var d=dlg.querySelectorAll('a[href]');") && tourJs.includes("if(!isBrand(a)&&a.getAttribute('href')===step.href&&visible(a))return a;"));
-  check('브랜드 로고 링크(href=index.html)는 메뉴 항목으로 짚지 않는다', tourJs.includes('beagu-unified-brand') && tourJs.includes('beagu-menu-brand') && tourJs.includes('beagu-pocket-brand') && tourJs.includes('!isBrand(b)&&b.getAttribute(\'href\')===step.href'));
-  check('데스크탑: #beagu-primary-nav 의 보이는 메뉴 링크를 짚는다', tourJs.includes("var nav=document.getElementById('beagu-primary-nav');") && tourJs.includes('function findMenuLink(step)'));
-  check('메뉴 없는 화면(index·school-qa)은 보이는 제목(h1)을 짚는다', tourJs.includes('function findPageElement()') && tourJs.includes("document.querySelectorAll('main h1, h1')"));
-  check('대상이 보이지 않으면 서랍 안 항목을 화면 가운데로 스크롤해 짚는다', tourJs.includes("t.scrollIntoView({block:'center',inline:'nearest'})"));
-  check('스포트라이트 + 화살표(카드에서 대상을 향해 회전)', tourJs.includes("var arrow=document.createElement('div');arrow.className='beagu-tour-arrow';") && tourJs.includes('function placeArrow(r,cr)') && tourJs.includes("arrow.style.transform='rotate('+rot+'deg)'") && tourJs.includes('목표 좌표로 화살표 방향') && tourCss.includes('.beagu-tour-arrow{') && tourCss.includes('@keyframes beaguTourArrowPulse'));
-  check('단계가 넘어가면 필요 없는 열어 둔 메뉴는 닫는다 + 마치면 연 메뉴를 닫는다', tourJs.includes('if(state.openedDrawer&&state.phase!==\'menu\'){') && tourJs.includes('!findMenuLink(STEPS[n]))closePocket();') && tourJs.includes('closePocket();'));
-  check('중지 안내 문구 — 모바일 「화면을 탭하면 안내를 멈춰요」·데스크탑 「Esc 또는 화면을 클릭하면 안내를 멈춰요」', tourJs.includes("'화면을 탭하면 안내를 멈춰요':'Esc 또는 화면을 클릭하면 안내를 멈춰요'") && tourCss.includes('.beagu-tour-stop{'));
+  check('모바일: 실제 「☰ 메뉴」 버튼(pocket toggle)을 눌러 서랍을 연 뒤 레이어를 다시 top layer 로', tourJs.includes("function openPocket(){") && tourJs.includes('try{t.click();}') && tourJs.includes("if(layer.open)layer.close();") && tourJs.includes('if(!openPocket())') && tourJs.includes('layer.showModal();'));
+  check('열린 모바일 메뉴 안에서 대상 찾기',tourJs.includes('#beaguPocketDrawer[open] [data-school-menu]'));
+  check('주소가 같은 브랜드 대신 경로 키 사용',tourJs.includes("nav.querySelector('[data-school-route="));
+  check('일반 페이지 사이드바',tourJs.includes('#beagu-primary-nav[data-school-menu]'));
+  check('볼리 메뉴를 직접 가리키기',tourJs.includes('#bollySideMenu[data-school-menu]')&&!tourJs.includes('findPageElement'));
+  check('메뉴 안에서만 스크롤',tourJs.includes('scroll.scrollTop+=')&&!tourJs.includes('scrollIntoView('));
+  check('스포트라이트 + 화살표(카드에서 대상을 향해 회전)', tourJs.includes("var arrow=document.createElement('div');arrow.className='beagu-tour-arrow';") && tourJs.includes('function placeArrow(r,cr)') && tourJs.includes("arrow.style.transform='rotate('+rot+'deg)'") && tourJs.includes('placeArrow(r,{l:cl') && tourCss.includes('.beagu-tour-arrow{') && tourCss.includes('@keyframes beaguTourArrowPulse'));
+  check('메뉴 펼침과 스크롤 복원',tourJs.includes('saved.scroll.scrollTop=saved.top')&&tourJs.includes('closePocket();')&&tourJs.includes('state.openedDrawer&&dlg&&dlg.open'));
+  check('안내창 바깥 탭과 Esc 안내',tourJs.includes('안내창 바깥을 누르면 안내가 끝나요')&&tourJs.includes('Esc를 누르거나 안내창 바깥을 클릭하면 끝나요'));
   check('매 단계 중지 안내를 카드 안에 표시(el.stop 를 build·paint)', tourJs.includes("var stop=document.createElement('p');stop.className='beagu-tour-stop';") && tourJs.includes('el.stop.textContent='));
   check('Esc·화면 탭(바깥 클릭)·×·건너뛰기 어느 것이든 즉시 닫고 기억', tourJs.includes("if(e.key==='Escape'){e.preventDefault();e.stopPropagation();finish('escape');return;}") && tourJs.includes("finish('backdrop')") && tourJs.includes("finish('close')") && tourJs.includes("finish('skip')") && tourJs.includes("remember(reason)"));
-  check('첫 접속에만 자동 — localStorage 열쇠 그대로, 저장돼 있으면 자동 안 뜸, 「다시 보기」 수동 유지', tourJs.includes("var KEY='beagu_first_visit_tour_v1';") && tourJs.includes('if(stored())return;') && tourJs.includes("closest('[data-beagu-tour-open]')") && read('guide.html').includes('data-beagu-tour-open'));
-  check('단계 7개(chat·region·compare·stats·report·guide·play)와 지역찾기 문구 「시·도 또는 소속 교육지원청」', ['chat','region','compare','stats','report','guide','play'].every((k) => tourJs.includes("key:'" + k + "'")) && tourJs.includes('시·도 또는 소속 교육지원청으로 찾는 학교') && tourJs.includes('시·도 또는 소속 교육지원청을 고르면'));
-  check('모바일 카드: 서랍 슬라이드(0.22s) 뒤에 좌표를 잰다', tourJs.includes('var settle=reduced()?40:260;'));
+  check('첫 접속에만 자동 — localStorage 열쇠 그대로, 저장돼 있으면 자동 안 뜸, 「다시 보기」 수동 유지', tourJs.includes("var KEY='beagu_first_visit_tour_v1';") && tourJs.includes('if(stored())return;') && tourJs.includes("closest('button[data-beagu-tour-open]')") && read('guide.html').includes('data-beagu-tour-open'));
+  check('핵심 동선과 전체 메뉴 다시 보기',tourJs.includes("['home','region','compare','chat','ask','stats','report']")&&tourJs.includes("keys.push('guide','more')")&&tourJs.includes('keys.push(...menu.extra)'));
+  check('좌표를 재는 동안 서랍 이동 없음',read('styles/beagu-pocket-court-v2.css').includes('html[data-beagu-tour-open] #beaguPocketDrawer .beagu-pocket-panel{animation:none}'));
   check('하단 버튼 한 줄: 그리드 + 버튼 flex:0 0 auto·width:auto·white-space:nowrap (home.html 전역 button{width:100%} 차단)', tourCss.includes('.beagu-tour-foot{display:grid;grid-template-columns:auto minmax(0,1fr) auto;') && /\.beagu-tour-btn\{[^}]*flex:0 0 auto;width:auto;/.test(tourCss) && /\.beagu-tour-btn\{[^}]*white-space:nowrap;word-break:keep-all/.test(tourCss));
-  check('모바일 카드가 대상을 가리면 위로 올라간다 + prefers-reduced-motion 존중', tourJs.includes("el.card.style.bottom='auto';el.card.style.top='max(10px, env(safe-area-inset-top))';") && tourCss.includes('@media(prefers-reduced-motion:reduce){') && tourCss.includes('.beagu-tour-arrow{animation:none}'));
+  check('대상 위치에 따라 위아래 전환과 동작 줄이기',tourJs.includes('var below=vh-r.bottom>=r.top')&&tourCss.includes('prefers-reduced-motion:reduce'));
   check('안내 멈춤 시 문서 표식 정리(data-beagu-tour-open) 유지', tourJs.includes("document.documentElement.removeAttribute('data-beagu-tour-open')"));
 }
 

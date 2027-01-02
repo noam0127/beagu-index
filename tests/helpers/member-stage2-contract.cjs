@@ -84,6 +84,7 @@ function beforeUnified(read){
  return current;
 }
 function beforeAuthCache(path,html){
+ if(path.endsWith('.html'))html=require('./school-menu-contract.cjs').beforeMenu(html);
  // 2027-01-02 member-card·포인트 위젯 초대 링크 힌트(Lv.0부터 발급): 포인트 위젯을 20270102-invitehint1로 올렸다(뒤 단계 역순 적용).
  if(path.endsWith('.html')){
   html=html.split('js/beagu-points-widget-v1.js?v=20270102-invitehint1"').join('js/beagu-points-widget-v1.js?v=20270101-label1"');
