@@ -8921,6 +8921,29 @@
         "v121-ai-mcp-publication.yml",
         "v121-games-challenge.yml"
       ]
+    },
+    {
+      "order": 395,
+      "version": "v2.02.48",
+      "name": "학교를 펼쳐 읽는 코트",
+      "scope": "학교를 펼쳐 읽는 코트 · 상세조회 데스크탑을 개편했습니다. 우측 연관학교를 덜고 3열을 넓혔으며, 분야별 지수는 2026~2023 네 해를 골라 보고 기준·분야 문항으로 걸러 볼 수 있습니다. 2026 3기준 공개 표는 전국 평균 기준 매우높음~매우낮음 5단계 배지로 바꾸고 기존 점수와 응답 수는 ⓘ 팝오버에 담았습니다. 메뉴는 학교 찾기 중심으로 통일하고 첫 방문 투어 9단계와 「메뉴 안내 다시 보기」를 실제 메뉴에 연결했으며, 전보 급지는 2023~2027 다섯 해 5,668개교·32,475항목으로 넓히고 빈 값은 「미확인」으로 표시합니다. 회원증에 「카톡 나에게 저장」 버튼을 더하고, 안내 하단에 「제작자 응원하기」를 붙였으며, 교직문화 리포트 상세의 목록 숨김을 고쳤습니다. 트윗 v4는 공식 배지(🤖 볼리·📌 에디터) 글 읽기 전용으로 열고 쓰기는 잠갔습니다. Edge beagu-level-api v135·볼리 v381과 함께 올립니다.",
+      "scope_type": "menu-tour-report-ui2-criteria5-tiers-2027-tweets4-kakao-save",
+      "status": "CANDIDATE_CI_PENDING",
+      "branch": "release/v2.02.48",
+      "baseline_sha": "02f7bcbf4f0bdda5d4cccb61172044fe826c2beb",
+      "dependencies": [
+        "v2.02.47"
+      ],
+      "admin_registration": "NOT_REGISTERED",
+      "production": "NOT_APPROVED",
+      "tests": [
+        "clean-release-validation.yml",
+        "v121-authorization-privacy.yml",
+        "v121-school-data.yml",
+        "v121-browser-ui.yml",
+        "v121-ai-mcp-publication.yml",
+        "v121-games-challenge.yml"
+      ]
     }
   ],
   "source_manifest": {
