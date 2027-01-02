@@ -62,7 +62,7 @@ const check = (name, cond) => { assert.ok(cond, name); passed += 1; };
 // ── 3. 학교 상세 하단 웹 UI ─────────────────────────────────────────────────
 {
   const html = read('school-report.html');
-  check('school-report: 열람 전용 css/js 로드(캐시 키 20261230-v202238p) + discovery 캐시 키 갱신', html.includes('styles/school-subjective-notes-v1.css?v=20261230-v202238p') && html.includes('js/school-subjective-notes-v1.js?v=20261230-v202238p') && html.includes('js/school-discovery-v1.js?v=20261228-v202233d') && html.includes('styles/school-discovery-v1.css?v=nearby-lv3a1'));
+  check('school-report: 열람 전용 css/js 로드(캐시 키 20261230-v202238p) + discovery 캐시 키 갱신', html.includes('styles/school-subjective-notes-v1.css?v=20261230-v202238p') && html.includes('js/school-subjective-notes-v1.js?v=20261230-v202238p') && html.includes('js/school-discovery-v1.js?v=20261228-v202233d') && html.includes('styles/school-discovery-v1.css?v=20270103-reportdesk1'));
   check('search: discovery 캐시 키 갱신', read('search.html').includes('js/school-discovery-v1.js?v=20261228-v202233d') && read('search-lv1.html').includes('js/school-discovery-v1.js?v=20261228-v202233d'));
   const js = read('js/school-subjective-notes-v1.js');
   const css = read('styles/school-subjective-notes-v1.css');

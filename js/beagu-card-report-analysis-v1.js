@@ -186,16 +186,16 @@ function scoreLine(r,year,columns){
   chip('학교규모',columns.size&&columns.size===c.size?c.similar:null)+'</span></span>';
 }
 function rankNote(){
- return '<p class="beagu-analysis-note">%는 비교 집단 내 백분위입니다. 점수 옆에는 전국 백분위를 표시합니다.</p>'+
-  '<p class="beagu-analysis-note db-legend">0%부터 매우 낮음 · 20%부터 낮음 · 40%부터 중간 · 60%부터 높음 · 80%부터 매우 높음</p>'+
-  '<p class="beagu-analysis-note">— 는 자료가 없거나 미공개인 경우입니다. 연도별 문항과 산식이 달라 점수를 직접 비교할 수 없습니다.</p>';
+ // #140(석담님 2027-01-02 20:44): 「%는 비교 집단 내 백분위…」·「0%부터 매우 낮음…」·「— 는 자료가 없거나…」
+ // 작은 안내문 3줄은 화면에 늘어놓지 않고, js/beagu-report-a1-layout-v1.js 의 ⓘ 정보 팝오버로 옮겼다.
+ return '';
 }
 function domainMarkup(rows){
  if(!Array.isArray(rows)||!rows.length)return '';
  const byLabel=new Map(rows.filter(r=>domainIndex(r?.label)>=0&&valid(r.value)).map(r=>[DOMAIN_LABELS[domainIndex(r.label)],r]));
  if(!byLabel.size)return '';
  const cols=comparisonColumns([...byLabel.values()],2025);
- return '<section class="beagu-report-domain-chart db-layout" aria-label="2025년 교직문화 영역별 진단"><h5>2025년 분야별 지수</h5><p class="beagu-analysis-note">100점 기준 · 점수가 높을수록 교사 부담이 큽니다.</p>'+
+ return '<section class="beagu-report-domain-chart db-layout" aria-label="2025년 교직문화 영역별 진단"><h5>분야별 지수</h5>'+
  cols.heading+DOMAIN_LABELS.map(label=>'<div class="db-topic">'+domainTitle(label)+scoreLine(byLabel.get(label)||{label},2025,cols)+'</div>').join('')+cols.sizeNote+rankNote()+'</section>';
 }
 const outcomeRows=Object.freeze(['전반적으로 현재 학교에서 근무하는 데 만족한다','개인적인 이동 사정을 제외하면 현재 학교에서 계속 근무하고 싶다']);

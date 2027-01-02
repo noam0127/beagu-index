@@ -134,10 +134,21 @@ async function open(browser, width, tier) {
   return { page, errors };
 }
 
+// #142(2027-01-02 22:23): #140의 연도별 접힘 4개는 가운데 연도 드롭다운(#reportA1CenterYear)으로 바뀌었다.
+// 측정 전에 드롭다운으로 그 연도를 고른다(고른 해 패널 하나만 보인다).
+const openYear = async (page, year) => {
+  if (await page.locator('#reportA1CenterYear').inputValue() !== String(year)) await page.selectOption('#reportA1CenterYear', String(year));
+  await page.waitForFunction(y => document.querySelector('#reportA1CenterCharts > .a1-year-panel[data-a1-year="' + y + '"]')?.hidden === false, year);
+  await page.waitForTimeout(400);
+};
 const cardState = page => page.evaluate(() => {
   const vis = el => !!(el && el.getClientRects().length && getComputedStyle(el).display !== 'none');
   const R = el => { const r = el.getBoundingClientRect(); return { l: Math.round(r.left * 10) / 10, r: Math.round(r.right * 10) / 10, w: Math.round(r.width * 10) / 10, t: Math.round(r.top * 10) / 10, h: Math.round(r.height * 10) / 10 }; };
   const cardOf = y => document.querySelector('#reportA1CenterCharts .a1-chart-card[data-a1-year="' + y + '"]');
+  // #142: 연도 드롭다운은 한 해 패널만 보여 준다 — 2026·2025를 함께 재는 동안만 둘을 펼쳐 재고 되돌린다.
+  const hostC = document.getElementById('reportA1CenterCharts');
+  const wasHidden = [...hostC.querySelectorAll(':scope > .a1-year-panel[hidden]')];
+  wasHidden.forEach(p => { p.hidden = false; });
   const out = { cards: document.querySelectorAll('#reportA1CenterCharts .a1-chart-card').length };
   for (const y of [2026, 2025]) {
     const card = cardOf(y);
@@ -177,6 +188,7 @@ const cardState = page => page.evaluate(() => {
       cardRect: R(card), sw: document.documentElement.scrollWidth, vw: innerWidth
     };
   }
+  wasHidden.forEach(p => { p.hidden = true; });
   return out;
 });
 
@@ -211,14 +223,15 @@ function checkLegend(label, card, { source, notePart, noNote }) {
       const { page, errors } = await open(browser, 390, 2);
       await page.locator('#reportA1TabMeasures').click();
       await page.waitForFunction(() => document.getElementById('reportA1Grid').dataset.a1Tab === 'measures');
-      await page.waitForFunction(() => document.querySelectorAll('#reportA1CenterCharts .a1-chart-card').length === 2, null, { timeout: 20000 });
+      await page.waitForFunction(() => document.querySelectorAll('#reportA1CenterCharts .a1-chart-card').length === 4, null, { timeout: 20000 });
       await page.waitForFunction(() => document.querySelectorAll('#reportA1CenterCharts .a1-chart-card[data-a1-year="2026"] .db-topic .a1-avg-line').length === 8, null, { timeout: 20000 });
+      await openYear(page, 2025);
       await page.waitForTimeout(300);
       const s = await cardState(page);
       const c26 = s[2026], c25 = s[2025];
 
       // ① 헤더
-      ok('390/Lv2 2026 카드 = 2026 R4 분야별 지수(data-kr3x8 없음) · 2025 카드 존재', c26 && c26.map === 'r4' && c25 && c25.map === '2025' && s.cards === 2, [c26 && c26.map, c25 && c25.map, s.cards]);
+      ok('390/Lv2 2026 카드 = 2026 R4 분야별 지수(data-kr3x8 없음) · 2025 카드 존재 · 연도 패널 4개(#140)', c26 && c26.map === 'r4' && c25 && c25.map === '2025' && s.cards === 4, [c26 && c26.map, c25 && c25.map, s.cards]);
       checkHeader('390/Lv2 2026 R4', c26, '서울');
       checkHeader('390/Lv2 2025 분야별', c25, '서울');
 
@@ -235,23 +248,32 @@ function checkLegend(label, card, { source, notePart, noNote }) {
         c26.rows[0].label === '전국 평균 36.6점 (n 1085)' && c26.rows[1].label === '전국 평균 26.4점 (n 989)' && c26.rows[2].label === '전국 평균 14.2점 (n 880)' &&
         c26.rows[0].labelTitle.includes('2026 R4 전국 학교 평균') && c26.rows[0].aria === '교직 자율성과 역할 25.0점, 전국 평균 36.6점 (유효 학교 1085곳), 평균 이하' &&
         c26.rows.every(r => r.n === String(R4_N[r.key]) && r.label === '전국 평균 ' + R4_AVG[r.key].toFixed(1) + '점 (n ' + R4_N[r.key] + ')'), c26.rows.map(r => [r.key, r.label, r.n, r.title]));
-      ok('390/Lv2 2026 R4 행에는 B안 문항 연결용 data-a1-key 없음 · R4 key(D01~D08)만', c26.rows.every(r => r.a1Key === null && r.r4key), c26.rows.map(r => [r.key, r.a1Key, r.r4key]));
+      // #142(2027-01-02 22:23 석담님 「해당 기준이나 분야를 클릭하면 역대 설문결과에서 해당되는 문항이 나타나도록」):
+      // 2026 공개 8분야는 R4(D26R4_01~08)와 B안(D01~D08)이 같은 분야 이름·같은 키 순서다 → R4 행도 data-a1-key로 연결 문항을 연다.
+      ok('390/Lv2 2026 R4 행에도 data-a1-key(D01~D08) = R4 key — 클릭하면 연결 문항 필터', c26.rows.every(r => r.a1Key === r.r4key && r.r4key), c26.rows.map(r => [r.key, r.a1Key, r.r4key]));
       ok('390/Lv2 2025 분야별 8행에도 세로선·주황/초록 그대로(회귀 없음)',
         c25.rows.length === 8 && c25.rows.every((r, i) => r.key === 'D0' + (i + 1) && Math.abs(r.lineLeft - AVG_2025[r.key]) < 0.06 && r.lineBg === LINE && r.lineOver) &&
         JSON.stringify(c25.rows.filter(r => r.above).map(r => r.key)) === JSON.stringify(ABOVE_2025) &&
         JSON.stringify(c25.rows.filter(r => r.below).map(r => r.key)) === JSON.stringify(BELOW_2025) &&
         c25.rows.every(r => r.fillBg === (r.above ? ORANGE : TEAL) && r.scoreColor === (r.above ? WARM : TEAL) && r.n === null && !r.labelTitle.includes('유효 학교 수 n')), c25.rows.map(r => [r.key, r.lineLeft, r.cmp]));
 
-      // 탭 전환 없음 확인: R4 분야 행은 필터가 없으므로 눌러도 역대 설문 탭으로 넘어가지 않고 details만 열린다.
+      // #142: R4 분야 행을 누르면 그 분야의 연결 문항만 남기고(모바일은 역대 설문 탭으로 자동 전환) 해석도 펼친다.
+      await openYear(page, 2026); // 드롭다운을 2026년으로 되돌려 2026 패널을 보이게 한다(한 번에 한 해만 보임)
       await page.locator('#reportA1CenterCharts .a1-chart-card[data-a1-year="2026"] .db-topic summary').first().click();
+      await page.waitForFunction(() => document.getElementById('reportA1Grid').dataset.a1Tab === 'history' && !document.getElementById('reportA1FilterBar').hidden);
       await page.waitForTimeout(200);
       const afterClick = await page.evaluate(() => ({
         tab: document.getElementById('reportA1Grid').dataset.a1Tab, filterHidden: document.getElementById('reportA1FilterBar').hidden,
-        filterEmpty: document.getElementById('reportA1FilterBar').textContent.trim() === '', open: document.querySelector('#reportA1CenterCharts .a1-chart-card[data-a1-year="2026"] .db-topic').open
+        filterText: (document.getElementById('reportA1FilterBar').innerText || '').replace(/\s+/g, ' ').trim(),
+        open: document.querySelector('#reportA1CenterCharts .a1-chart-card[data-a1-year="2026"] .db-topic').open
       }));
-      ok('390/Lv2 2026 R4 행 클릭 → 해석만 펼침(details open) · 연결 문항 필터/탭 이동 없음', afterClick.tab === 'measures' && afterClick.filterHidden === true && afterClick.filterEmpty === true && afterClick.open === true, afterClick);
-      await page.locator('#reportA1CenterCharts .a1-chart-card[data-a1-year="2026"] .db-topic summary').first().click();
-      await page.waitForTimeout(150);
+      ok('390/Lv2 2026 R4 행 클릭 → 역대 설문 탭 전환 + 「교직 자율성과 역할」 연결 문항 필터(5문항) + 해석 펼침',
+        afterClick.tab === 'history' && afterClick.filterHidden === false && afterClick.filterText.includes('‘교직 자율성과 역할’ 연결 문항 · 2026년 · 5문항') && afterClick.open === true, afterClick);
+      await page.locator('#reportA1FilterBar button').click();
+      await page.waitForFunction(() => document.getElementById('reportA1FilterBar').hidden);
+      await page.locator('#reportA1TabMeasures').click();
+      await page.waitForFunction(() => document.getElementById('reportA1Grid').dataset.a1Tab === 'measures');
+      await page.waitForTimeout(250);
 
       // ③ 작은 안내 텍스트 접힘 토글
       checkLegend('390/Lv2 2026 R4', c26, { source: '2026 R4 전국 학교 평균', notePart: '괄호 안 n은 그 분야의 전국 평균에 쓰인 유효 학교 수입니다' });
@@ -295,8 +317,9 @@ function checkLegend(label, card, { source, notePart, noNote }) {
     /* ── 1440px Lv.2 ────────────────────────────────────────────── */
     {
       const { page, errors } = await open(browser, 1440, 2);
-      await page.waitForFunction(() => document.querySelectorAll('#reportA1CenterCharts .a1-chart-card').length === 2, null, { timeout: 20000 });
+      await page.waitForFunction(() => document.querySelectorAll('#reportA1CenterCharts .a1-chart-card').length === 4, null, { timeout: 20000 });
       await page.waitForFunction(() => document.querySelectorAll('#reportA1CenterCharts .a1-chart-card[data-a1-year="2026"] .db-topic .a1-avg-line').length === 8, null, { timeout: 20000 });
+      await openYear(page, 2025);
       await page.waitForTimeout(300);
       const s = await cardState(page);
       const c26 = s[2026], c25 = s[2025];

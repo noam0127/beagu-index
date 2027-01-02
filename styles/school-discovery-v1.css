@@ -41,16 +41,18 @@ body.beagu-page-report #reportSimilarSchools .discovery-card-grid>.school-card.b
 @media(min-width:1320px){.discovery-card-grid{grid-template-columns:repeat(4,minmax(0,1fr))}}
 
 /* One recommendation list, with its existing observer and keyboard controls. */
+/* #140(석담님 2027-01-02 20:44 「데스크탑 상세조회에서 우측 연관학교를 없애고 기존 3열을 더 확장해」):
+   데스크탑(≥1024px) 학교 상세에서는 오른쪽 ‘연관 학교’ 레일을 감추고, 본문(3열)이 그 너비를
+   모두 쓴다. 모바일(<1024px)의 본문 아래 연관 학교 목록(order:11)은 그대로 둔다.
+   지역 상세(.region-detail-layout)는 --detail-columns 를 공유하지만 이 규칙의 대상이 아니다. */
 @media(min-width:1024px){
+ body.beagu-page-report .school-detail-layout,
  body.beagu-page-report .school-detail-layout:has(#mainContent:not([hidden])):has(>#reportSimilarSchools:not([hidden])){
-  display:grid;grid-template-columns:var(--detail-columns,minmax(0,1fr) clamp(300px,32%,390px));
-  column-gap:16px;align-items:start
+  display:block;min-width:0;max-width:100%
  }
- body.beagu-page-report .school-detail-layout>#reportSimilarSchools{
-  grid-column:2;grid-row:1;margin:0;padding:0
- }
- body.beagu-page-report .school-detail-layout:has(>#reportSimilarSchools:not([hidden]))>.school-report-column{
-  display:flow-root;grid-column:1;grid-row:1;min-width:0
+ body.beagu-page-report .school-detail-layout>#reportSimilarSchools{display:none!important}
+ body.beagu-page-report .school-detail-layout>.school-report-column{
+  display:flow-root;min-width:0
  }
  #reportSimilarSchools .discovery-card-grid{grid-template-columns:minmax(0,1fr)}
 }

@@ -26,7 +26,7 @@ const check = (name, cond, extra) => {
   passed += 1;
 };
 
-const KEY = '20270101-dwell4';
+const KEY = '20270103-dwell5';
 const TOUR_KEY = '20270101-tour2';
 const WIDGET_KEY = '20270101-copy1';
 const SCRIPT = 'js/beagu-dwell-ball-v1.js';
