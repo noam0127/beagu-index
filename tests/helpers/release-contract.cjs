@@ -181,6 +181,16 @@ function priorGameLayout(html, file, version) {
   ['styles/beagu-wordmark-v11509.css?v=20261216-together-r5"','styles/beagu-wordmark-v11509.css?v=11509"']
  ]);
  html = require('./pocket-court-contract.cjs').restoreRecentMenuRevision(html);
+ // v2.02.48 메뉴 개편: pocket-court 로더가 communication 로더 뒤로 옮겨졌다 — 역사 비교 전에 게임 화면의 원래 자리(pocket CSS 바로 뒤)로 되돌린다.
+ {
+  const pocketJs=(html.match(/<script defer src="js\/beagu-pocket-court-v2\.js\?v=[^"]+"><\/script>\n/)||[])[0];
+  const pocketCss=(html.match(/<link rel="stylesheet" href="styles\/beagu-pocket-court-v2\.css\?v=[^"]+">\n/)||[])[0];
+  const harmon='<link rel="stylesheet" href="styles/beagu-harmonious-court-v11500.css?v=13115-light">\n';
+  if(pocketJs&&pocketCss&&html.includes(pocketCss+harmon)&&!html.includes(pocketCss+pocketJs)){
+   assert.equal(html.split(pocketJs).length,2,'one reviewed pocket loader line');
+   html=html.replace(pocketJs,'').replace(pocketCss+harmon,pocketCss+pocketJs+harmon);
+  }
+ }
  const root = path.resolve(__dirname, '../..');
  const reference = require('node:child_process').execFileSync('git', ['show', '425dff532fe09adf293f4c9695e8de4ca9ef65aa:'+file], {cwd: root, encoding: 'utf8', maxBuffer: 4*1024*1024});
  const header = /<header class="beagu-unified-header">[\s\S]*?<\/header>/;

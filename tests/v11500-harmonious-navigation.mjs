@@ -313,6 +313,7 @@ if(releaseContract.compare(JSON.parse(read('release-info.json')).version,'v2.00.
 const tweetSources = new Set();
 for (const [path,digest] of [
   ['supabase/candidates/anonymous-tweets-v1.sql','dfd12356e8b58ff92656d18dece68b3928cccc0cf4e996275000a04875536904'],
+  ['supabase/candidates/anonymous-tweets-v1-seed-official.sql','01a18e0ccf509ac873a2de6118355738a028d5a3ea2b12859ef1813335884096'],
   ['supabase/functions/beagu-tweet-v1/index.ts','1fca0055125b0ac68a969ea1db0068549a22bddac8da98b8ec3ca52b3256ed5a'],
   ['supabase/functions/beagu-tweet-v1/handler.ts','093a227a421470e7630d7dea10bc3053de883aa45daed7078f2a43b3817cb29f'],
   ['supabase/functions/beagu-tweet-v1/policy.mjs','e431b11c2a6607a6be608548e87a6941d36f5e048dfc97830f8ce7adf3a701db'],
