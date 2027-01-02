@@ -162,6 +162,12 @@ async function waitCount(page, text) {
         ok(tag + 'national labels 17', await page.locator('#beaguRegionMapSvg [data-map-label-sido]').count() === 17);
         ok(tag + 'chips = 17 sido buttons', await page.locator('#beaguRegionMapChips button').count() === 17);
         ok(tag + 'details open by default', await page.evaluate(() => document.getElementById('beaguRegionMapSection').open === true));
+        // 2027-01-02 #73796: 전국(깊이 0) 화면에서는 머리 오른쪽 보기 알약과 겹치는 「전국」 경로 줄을 숨긴다.
+        const crumbNat = await page.evaluate(() => { const nav = document.getElementById('beaguRegionMapBreadcrumb'), bar = nav.parentElement, view = document.getElementById('beaguRegionMapView'); return { navHidden: nav.hidden, navText: nav.innerText.trim(), barDisplay: getComputedStyle(bar).display, barH: Math.round(bar.getBoundingClientRect().height), view: view.textContent.trim(), viewVisible: !!(view.offsetWidth || view.offsetHeight) }; });
+        ok(tag + 'national: 경로 줄 「전국」 숨김(중복 제거)', crumbNat.navHidden && crumbNat.navText === '' && crumbNat.barDisplay === 'none' && crumbNat.barH === 0, crumbNat);
+        ok(tag + 'national: 머리 오른쪽 「전국」 보기 알약 유지', crumbNat.view === '전국' && crumbNat.viewVisible, crumbNat);
+        const visibleNat = await page.evaluate(() => [...document.querySelectorAll('#beaguRegionMapSection *')].filter(n => n.children.length === 0 && n.offsetParent !== null && n.textContent.trim() === '전국').length);
+        ok(tag + 'national: 지도 카드 안 보이는 「전국」 텍스트는 보기 알약 1개뿐', visibleNat === 1, visibleNat);
         ok(tag + 'no horizontal overflow (national)', await overflow(page) <= 0, await overflow(page));
 
         // 호버 툴팁 (마우스 환경만)
@@ -185,6 +191,7 @@ async function waitCount(page, text) {
         const officeButtons = await page.evaluate(() => [...document.querySelectorAll('#beaguRegionMapSvg [data-map-layer="office"]')].filter(g => getComputedStyle(g).display !== 'none').flatMap(g => [...g.querySelectorAll('.beagu-region-map-office')].map(p => ({ role: p.getAttribute('role'), tab: p.getAttribute('tabindex'), aria: p.getAttribute('aria-label'), pressed: p.getAttribute('aria-pressed') }))));
         ok(tag + '강원 office buttons 17 · role/tabindex/aria', officeButtons.length === 17 && officeButtons.every(b => b.role === 'button' && b.tab === '0' && b.aria.endsWith('교육지원청') && b.pressed === 'false'), officeButtons.slice(0, 2));
         const crumb = () => page.locator('#beaguRegionMapBreadcrumb').innerText();
+        ok(tag + 'zoom: 경로 줄 보임', await page.locator('#beaguRegionMapBreadcrumb').isVisible() && !(await page.evaluate(() => document.getElementById('beaguRegionMapBreadcrumb').hidden)));
         ok(tag + 'breadcrumb 전국 › 강원특별자치도 › 전체', (await crumb()).replace(/\s+/g, '') === '전국›강원특별자치도›전체', await crumb());
         ok(tag + 'status says 강원특별자치도 전체 · 17곳', (await page.locator('#beaguRegionMapStatus').innerText()).includes('강원특별자치도 전체 · 교육지원청 17곳'));
         ok(tag + 'outline shown as whole-region selection', await page.evaluate(() => { const o = [...document.querySelectorAll('.beagu-region-map-outline')].find(x => getComputedStyle(x.parentElement).display !== 'none'); return !!o && !o.classList.contains('is-muted'); }));
@@ -243,7 +250,8 @@ async function waitCount(page, text) {
         ok(tag + 'back → national state & layer', (await mapState(page)).mode === 'national' && await visibleLayer(page, 'national') === 'national' && await visibleLayer(page, 'office') === null);
         ok(tag + 'back → selects cleared', await page.evaluate(() => document.getElementById('regionSelect').value === '' && document.getElementById('officeSelect').value === '' && document.getElementById('officeSelect').disabled === true));
         ok(tag + 'back → viewBox national', near(await viewBox(page), [0, 0, 1000, 1060], 0.02), await viewBox(page));
-        ok(tag + 'back → breadcrumb 전국 · back hidden', (await crumb()).trim() === '전국' && await page.locator('#beaguRegionMapBack').isHidden());
+        ok(tag + 'back → 경로 줄 다시 숨김(전국) · back hidden', (await crumb()).trim() === '' && await page.evaluate(() => { const n = document.getElementById('beaguRegionMapBreadcrumb'); return n.hidden && getComputedStyle(n.parentElement).display === 'none'; }) && await page.locator('#beaguRegionMapBack').isHidden());
+        ok(tag + 'back → 머리 보기 알약은 「전국」 그대로', (await page.locator('#beaguRegionMapView').innerText()).trim() === '전국');
         ok(tag + 'back → results cleared', await page.evaluate(() => document.getElementById('resultCount').textContent === '' && document.querySelectorAll('#results .school-card').length === 0));
         ok(tag + 'no horizontal overflow (national again)', await overflow(page) <= 0);
 
@@ -259,7 +267,7 @@ async function waitCount(page, text) {
         // ── G. 지도에서 시도 선택 → 기본 전체(이미 시도 선택됨) · 초기화 버튼 ──────
         await page.evaluate(() => document.getElementById('beaguRegionReset').click());
         await page.waitForTimeout(400);
-        ok(tag + 'reset button → national & selects cleared', (await mapState(page)).mode === 'national' && await page.evaluate(() => document.getElementById('regionSelect').value === '') && (await crumb()).trim() === '전국');
+        ok(tag + 'reset button → national & selects cleared', (await mapState(page)).mode === 'national' && await page.evaluate(() => document.getElementById('regionSelect').value === '') && (await crumb()).trim() === '' && await page.evaluate(() => document.getElementById('beaguRegionMapBreadcrumb').hidden && getComputedStyle(document.querySelector('.beagu-region-map-toolbar')).display === 'none'));
 
         // ── H. 재외한국학교 (지도 밖) 안내 ─────────────────────────────────────
         await page.selectOption('#regionSelect', '재외한국학교');

@@ -49,10 +49,17 @@ check('학교를 고르면 그 학교 훈장 카드로 고정·선택', explorer
 check('검색의 지역·교육지원청·대한민국 결과는 지역 명예의 전당 페이지로', explorer.includes('function suggestionHref(r)') && explorer.includes('R.hallHref(r.type,id)'));
 check('로그인 회원이면 「내 학교」 먼저(검증된 회원 게이트 + 기기 저장 학교)', explorer.includes('gate.isMember()===true') && explorer.includes('beagu-arcade-school-id') && explorer.includes('beagu-recent-views-v1') && explorer.includes('beagu-liked-schools-v1') && explorer.includes('"내 학교"'));
 
+// 7-2) 2027-01-02 #73796 학교 명예의 전당 첫 화면 중복 «대한민국» 제거 — 범위=전국일 때만 숨기고 다른 범위·학교 선택은 유지
+check('explorer: 범위=전국이면 범위 소제목·경로 줄 숨김', explorer.includes('nav.hidden=s.type==="national"&&!s.school;if(nav.hidden)return;') && explorer.includes('const root=s.type==="national";heading.hidden=root;heading.textContent=root?"":scopeName();'));
+check('explorer: 숨김은 범위=전국뿐 — 지역·교육지원청·학교 선택 경로는 그대로', explorer.includes('else if(s.type==="office")nav.append(link(s.region+" 전체"') && explorer.includes('nav.append(link(s.school.region+" 전체"') && explorer.includes('paintScopeHeading();buildNav();'));
+check('explorer css: 숨긴 경로 줄·소제목 display:none', read('styles/beagu-honor-explorer-v1.css').includes('.hex-nav[hidden],#honor-explorer h3[hidden]{display:none}'));
+
 // 8) 캐시 키 20270101-honor1 — 수정한 CSS/JS 참조 페이지 모두
+// 2027-01-02 #73796 로컬 후보에서 explorer JS/CSS만 새 키(20270102-redundant1)로 갱신했다.
+const EXPLORER_KEY = '20270102-redundant1';
 for (const [page, asset, pattern] of [
-  ['honor-hall.html', 'js/beagu-honor-explorer-v1.js', `js/beagu-honor-explorer-v1.js?v=${KEY}`],
-  ['honor-hall.html', 'styles/beagu-honor-explorer-v1.css', `styles/beagu-honor-explorer-v1.css?v=${KEY}`],
+  ['honor-hall.html', 'js/beagu-honor-explorer-v1.js', `js/beagu-honor-explorer-v1.js?v=${EXPLORER_KEY}`],
+  ['honor-hall.html', 'styles/beagu-honor-explorer-v1.css', `styles/beagu-honor-explorer-v1.css?v=${EXPLORER_KEY}`],
   ['honor-hall.html', 'js/beagu-honor-item-guide-v12603.js', `js/beagu-honor-item-guide-v12603.js?v=${KEY}`],
 ]) check(`cache ${page} ${asset}`, read(page).includes(pattern));
 for (const [asset, pages] of [

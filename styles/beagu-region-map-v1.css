@@ -50,6 +50,10 @@
 .beagu-region-map-body { display: grid; gap: 8px; min-width: 0; padding: 0 12px 12px; }
 
 .beagu-region-map-toolbar { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 8px; min-width: 0; }
+/* v20270102(#73796): 전국 화면의 경로 줄(「전국」)은 머리 오른쪽 보기 알약(#beaguRegionMapView)과 겹쳐 숨긴다.
+   시·도를 고른 뒤(depth 1+)에만 「전국 › 시도 › 지원청」 경로와 돌아가기 버튼을 보여 준다. */
+.beagu-region-map[data-map-mode="national"] .beagu-region-map-toolbar { display: none; }
+.beagu-region-map-breadcrumb[hidden] { display: none !important; }
 .beagu-region-map-breadcrumb { display: flex; flex-wrap: wrap; align-items: center; gap: 3px; min-width: 0; margin: 0; padding: 0; font-size: 12.5px; line-height: 1.4; color: #475569; }
 .beagu-region-map-crumb-btn {
   min-height: 28px;

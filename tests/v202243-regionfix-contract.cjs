@@ -21,6 +21,8 @@ const check = (name, cond, extra) => {
 };
 
 const KEY = '20270101-v202243regionfix';
+// 2027-01-02 #73796: 지도(경로 줄)만 새 캐시 키로 갱신했다 — discovery·navigator 자산은 기존 KEY 그대로다.
+const MAP_KEY = '20270102-redundant1';
 const html = read('region-finder.html');
 const mapJs = read('js/beagu-region-map-v1.js');
 const mapCss = read('styles/beagu-region-map-v1.css');
@@ -48,8 +50,9 @@ check('2 js: 전국 → 시도 → 시도 · 지원청', mapJs.includes("if (el.
 check('2 js: updateUI(상태 갱신) 안에서 호출', /function updateUI\(\)[\s\S]*?beaguRegionMapView|function updateUI\(\)[\s\S]*?el\.view\.textContent/.test(mapJs));
 check('2 css: 보기 알약 스타일 + 접기 버튼은 오른쪽 끝', mapCss.includes('.beagu-region-map-view {') && /\.beagu-region-map-view \{[^}]*margin-left: auto;[^}]*white-space: nowrap;[^}]*text-overflow: ellipsis;/.test(mapCss) && /content: '접기';\s*margin-left: 0;/.test(mapCss));
 check('2 html: 접기/펼치기 details 유지', /<details id="beaguRegionMapSection" class="beagu-region-map" open\b/.test(html));
-check('2 js: 캐시 키·버전', mapJs.includes("version: '" + KEY + "'") && mapJs.includes("data/region-map-v1.json?v=" + KEY));
-check('2 html: 지도 CSS·JS 캐시 키', html.includes('styles/beagu-region-map-v1.css?v=' + KEY) && html.includes('js/beagu-region-map-v1.js?v=' + KEY));
+check('2 js: 캐시 키·버전', mapJs.includes("version: '" + MAP_KEY + "'") && mapJs.includes("data/region-map-v1.json?v=" + MAP_KEY));
+check('2 html: 지도 CSS·JS 캐시 키', html.includes('styles/beagu-region-map-v1.css?v=' + MAP_KEY) && html.includes('js/beagu-region-map-v1.js?v=' + MAP_KEY));
+check('2 js: 전국 화면 경로 줄 숨김(#73796)', mapJs.includes('nav.hidden = true; return;') && mapJs.includes('nav.hidden = false;') && mapCss.includes('.beagu-region-map[data-map-mode="national"] .beagu-region-map-toolbar { display: none; }'));
 
 // ── 3. 정렬 레벨별 동작 ─────────────────────────────────────────────────────────
 check('3 html: 정렬 옵션 13종 그대로(주소·학교명·승진·좋아요 + LV.1 7 + Lv.2 2 + 0904)', (html.match(/<option value="(address|school_name|promotion_designation|like_count|beagu_percentile_2026|beagu_percentile_mean|student_count|junior_teacher_ratio|male_teacher_ratio|september_participation_rate|game_points|view_count|housing_price_won)"/g) || []).length === 13);

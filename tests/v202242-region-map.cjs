@@ -24,8 +24,8 @@ const check = (name, cond, extra) => {
   passed += 1;
 };
 
-// 2027-01-01 v2.02.43 지역찾기 정리(지도 머리 보기 표시)와 함께 캐시 키를 갱신했다.
-const KEY = '20270101-v202243regionfix';
+// 2027-01-02 #73796 전국 화면 중복 「전국」 경로 줄 숨김(로컬 후보)과 함께 캐시 키를 갱신했다.
+const KEY = '20270102-redundant1';
 const html = read('region-finder.html');
 const js = read('js/beagu-region-map-v1.js');
 const css = read('styles/beagu-region-map-v1.css');
@@ -58,6 +58,7 @@ check('html: 지도 섹션은 두 텍스트 선택(시도·교육지원청) 바�
 check('html: 기존 텍스트 선택 요소 그대로', html.includes('id="regionSelect"') && html.includes('id="officeSelect"') && html.includes('id="beaguRegionReset"') && html.includes('id="resultCount"') && html.includes('id="results"'));
 check('html: 지도 SVG·툴팁·상태·칩·돌아가기 버튼 요소', ['beaguRegionMapSvg', 'beaguRegionMapTip', 'beaguRegionMapStatus', 'beaguRegionMapChips', 'beaguRegionMapBack', 'beaguRegionMapBreadcrumb'].every(id => html.includes('id="' + id + '"')));
 check('html: 상태 영역 role=status aria-live=polite', /id="beaguRegionMapStatus"[^>]*role="status"[^>]*aria-live="polite"/.test(html));
+check('html: 머리 오른쪽 보기 알약 「전국」 유지', html.includes('id="beaguRegionMapView">전국<'));
 check('html: 전국으로 돌아가기 버튼', html.includes('id="beaguRegionMapBack"') && html.includes('← 전국으로 돌아가기'));
 check('html: SVG 는 group · aria-label · 초기 viewBox(1000 1060)', html.includes('id="beaguRegionMapSvg" class="beagu-region-map-svg" viewBox="0 0 1000 1060" role="group" aria-label="대한민국 시·도 지도"'));
 // 2027-01-01 석담님 지시(04:32): 지도 카드 아래 KOSTAT 경계 안내(beagu-region-map-credit)를 삭제했다.
@@ -76,6 +77,9 @@ check('js: 텍스트 선택(change) 감지 양방향 동기화', js.includes("rs
 check('js: 지도 클릭 → 기존 select 값 변경 + change 이벤트 발행', js.includes("rs.value = key; rs.dispatchEvent(new Event('change', { bubbles: true }));") && js.includes("os.value = value; os.dispatchEvent(new Event('change', { bubbles: true }));"));
 check('js: 초기화 버튼 변경도 반영', js.includes("$('beaguRegionReset')") );
 check('js: 브레드크럼 구분자 ›와 전국 버튼', js.includes("s.textContent = '›'") && js.includes("all.textContent = '전국'"));
+// 2027-01-02 #73796: 전국 화면(깊이 0)에서는 머리 오른쪽 보기 알약과 겹치는 「전국」 경로 줄을 비우고 숨긴다.
+check('js: 전국 화면(깊이 0) 경로 줄 비움·숨김, 시도 선택 뒤 되살림', js.includes('nav.hidden = true; return;') && js.includes('nav.hidden = false;') && js.includes("const cur = document.createElement('span'); cur.className = 'beagu-region-map-crumb-current'"));
+check('css: 전국 화면 툴바(경로 줄) 숨김 + 경로 줄 hidden 규칙', css.includes('.beagu-region-map[data-map-mode="national"] .beagu-region-map-toolbar { display: none; }') && css.includes('.beagu-region-map-breadcrumb[hidden] { display: none !important; }'));
 check('js: aria-pressed 로 선택 상태 노출', js.includes("p.setAttribute('aria-pressed', sel ? 'true' : 'false')") && js.includes("b.setAttribute('aria-pressed', pressed ? 'true' : 'false')"));
 check('js: 재외한국학교는 지도 밖 안내', js.includes('재외한국학교는 지도에 표시하지 않아요'));
 check('js: 자료 실패 시 텍스트 선택 안내 폴백', js.includes('지도 자료를 불러오지 못했어요. 위 선택 목록에서 시·도와 교육지원청을 고를 수 있어요.'));

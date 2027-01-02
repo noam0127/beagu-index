@@ -5,7 +5,7 @@
 (() => {
   'use strict';
   const NS = 'http://www.w3.org/2000/svg';
-  const DATA_URL = 'data/region-map-v1.json?v=20270101-v202243regionfix';
+  const DATA_URL = 'data/region-map-v1.json?v=20270102-redundant1';
   const ZOOM_MS = 340;
   const state = {
     data: null, ready: false, mode: 'national', sido: '', office: '', external: false,
@@ -287,9 +287,11 @@
   function renderBreadcrumb(sido) {
     const nav = el.crumb; nav.replaceChildren();
     if (state.mode !== 'zoom' || !sido) {
-      const cur = document.createElement('span'); cur.className = 'beagu-region-map-crumb-current'; cur.setAttribute('aria-current', 'location'); cur.textContent = '전국';
-      nav.append(cur); return;
+      // v20270102(#73796): 전국 화면에서는 머리 오른쪽 「전국」 보기 알약(#beaguRegionMapView)과 겹치는
+      // 중복 텍스트라 경로 줄을 비운다. 경로 줄 자체는 CSS([data-map-mode="national"])가 숨긴다.
+      nav.hidden = true; return;
     }
+    nav.hidden = false;
     const all = document.createElement('button'); all.type = 'button'; all.className = 'beagu-region-map-crumb-btn';
     all.textContent = '전국'; all.setAttribute('aria-label', '전국 지도로 돌아가기'); all.addEventListener('click', () => requestNational(true));
     const sBtn = document.createElement('button'); sBtn.type = 'button'; sBtn.className = 'beagu-region-map-crumb-btn';
@@ -444,7 +446,7 @@
   }
 
   window.BeaguRegionMap = Object.freeze({
-    version: '20270101-v202243regionfix',
+    version: '20270102-redundant1',
     state: () => ({ ready: state.ready, mode: state.mode, sido: state.sido, office: state.office, external: state.external })
   });
 
