@@ -31,8 +31,8 @@ const EXT = JSON.parse(read('data/promotion-designation-extended-v1.json'));
 
 // ── 1. 데이터 ──────────────────────────────────────────────────────────────────
 {
-  check('data: schema beagu.transfer-tiers.v1 · count 5611 (13,455행 정규화 후보)', TT.schema === 'beagu.transfer-tiers.v1' && TT.count === 5611 && Object.keys(TT.schools).length === 5611, [TT.schema, TT.count]);
-  check('data: years [2025,2026,2027] · 2027 현행 값 아님 문구', JSON.stringify(TT.years) === '[2025,2026,2027]' && /2027학년도 현행 값이 아니다/.test(TT.basis));
+  check('data: schema beagu.transfer-tiers.v1 · count 5668 (35,592행 정규화 후보)', TT.schema === 'beagu.transfer-tiers.v1' && TT.count === 5668 && Object.keys(TT.schools).length === 5668, [TT.schema, TT.count]);
+  check('data: years [2023,2024,2025,2026,2027] · 2027 현행 값 아님 문구', JSON.stringify(TT.years) === '[2023,2024,2025,2026,2027]' && /2027학년도 현행 값이 아니다/.test(TT.basis));
   check('data: visibility Lv.1 이상 · 비회원·Lv.0 비공개', /Lv\.1 이상/.test(TT.visibility) && /Lv\.0/.test(TT.visibility));
   check('data: 승진가산점·도서벽지와 별개 명시', /승진가산점/.test(TT.basis) && /별개|다른 제도/.test(TT.basis) && /도서·벽지/.test(TT.basis));
   const grade = {};
@@ -40,15 +40,15 @@ const EXT = JSON.parse(read('data/promotion-designation-extended-v1.json'));
   check('data: 부산 2025 가53·나103·다99·라42 (연결 297, 후보에서도 보존)', grade['가'] === 53 && grade['나'] === 103 && grade['다'] === 99 && grade['라'] === 42 && Object.keys(grade).length === 4, grade);
   const cov = TT.coverage['부산']['2025'];
   check('coverage: matched 297 · unmatched 1 · grade_count 일치', cov.matched === 297 && cov.unmatched === 1 && cov.grade_count['가'] === 53 && cov.grade_count['나'] === 103 && cov.grade_count['다'] === 99 && cov.grade_count['라'] === 42, cov);
-  const gasan = TT.unmatched.find((u) => u.name === '가산초등학교');
-  check('unmatched: 12건 · 가산초등학교(부산2025 라)는 학교로 넣지 않음', TT.unmatched.length === 12 && !!gasan && gasan.tier === '라' && gasan.school_year === 2025 && gasan.mapping_status === 'unmatched' && !Object.values(TT.schools).some((s) => s.name === '가산초등학교' && s.region === '부산'));
+  const gasan = TT.unmatched.find((u) => u.name === '가산초등학교' && u.school_year === 2025);
+  check('unmatched: 57건(기존 12 + 신규 45) · 가산초등학교(부산2025 라)는 학교로 넣지 않음', TT.unmatched.length === 57 && !!gasan && gasan.tier === '라' && gasan.school_year === 2025 && gasan.mapping_status === 'unmatched' && !Object.values(TT.schools).some((s) => s.name === '가산초등학교' && s.region === '부산'));
   check('schools: 모든 id·이름이 공개 명부와 정확 일치(5611)', Object.entries(TT.schools).every(([id, rec]) => dirById.get(id) && dirById.get(id)[1] === rec.name && dirById.get(id)[2] === rec.region && dirById.get(id)[3] === rec.office));
   const busan2025 = []; for (const rec of Object.values(TT.schools)) for (const e of rec.entries) if (e.source_region === '부산' && e.school_year === 2025) busan2025.push(e);
   check('schools: 부산 2025 entries 297건 · 별표3·근거 url·record_id·source_title 포함', busan2025.length === 297 && busan2025.every((e) => e.source_section === '제7조·별표3' && e.source_title === '2025학년도 유·초등교원 인사관리세부기준' && /^https:\/\/www\.pen\.go\.kr\//.test(e.source_url) && /^[a-f0-9]{32}$/.test(e.record_id) && Number.isInteger(e.source_pdf_page) && e.scope === 'local' && e.tier_text === e.tier + '급지'));
   const reg = TT.regulations['부산'];
   check('regulations.부산.transfer: 2027 공식 원문 · max_years_by_tier(가4·나4·다3·라3)·status verified_official', !!reg && !!reg.transfer && reg.transfer.title === '2027학년도 유·초등교원 인사관리세부기준' && /^https:\/\/www\.pen\.go\.kr\/.+\.pdf$/.test(reg.transfer.url) && JSON.stringify(reg.transfer.max_years_by_tier) === JSON.stringify({ '가': 4, '나': 4, '다': 3, '라': 3 }) && reg.transfer.effective_year === 2027 && reg.transfer.status === 'verified_official');
   check('regulations.부산.promotion: 2027 승진규정 원문 verified_official', !!reg.promotion && reg.promotion.status === 'verified_official' && /^https:\/\/www\.pen\.go\.kr\//.test(reg.promotion.url));
-  check('data: 규정은 17개 시도+국가 공통 · 세종은 전보 규정 없음(null) · 나머지 16시도는 바이럴/verified 또는 후보', Object.keys(TT.regulations).length === 18 && TT.regulations['세종'].transfer == null && !!TT.regulations._national && Object.keys(TT.regulations).filter((k) => k !== '_national' && TT.regulations[k].transfer).length === 16);
+  check('data: 규정은 17개 시도+국가 공통 · 세종 전보 규정 verified_official · 나머지 16시도는 바이럴/verified 또는 후보', Object.keys(TT.regulations).length === 18 && !!TT.regulations['세종'].transfer && TT.regulations['세종'].transfer.status === 'verified_official' && !!TT.regulations._national && Object.keys(TT.regulations).filter((k) => k !== '_national' && TT.regulations[k].transfer).length === 17);
   check('data: 전보 급지 tier 값에 승진가산점·연구학교·교육실습 혼입 0 (강원·경남 원문의 벽지·준벽지 급지 라벨은 원문 표기 그대로)', !Object.values(TT.schools).some((rec) => rec.entries.some((e) => /승진|연구학교|교육실습/.test(String(e.tier_text || e.tier) + ''))));
   check('data: scope 범례·coverage·unmatched 최상위 키 보존', !!TT.scope_legend && !!TT.scope_legend.local && !!TT.coverage['강원']['2027'] && Array.isArray(TT.unmatched));
 }
@@ -65,8 +65,8 @@ function loadMjs(src, names) {
   check('mjs: TRANSFER_TIERS_V1 · projectTransferTiersV1/ForIds export', /export const TRANSFER_TIERS_V1=Object\.freeze\(/.test(ttSrc) && /export function projectTransferTiersV1\(tier\)/.test(ttSrc) && /export function projectTransferTiersForIds\(tier,ids\)/.test(ttSrc));
   check('mjs: Lv.1+ 게이트([1,2,3]) · Lv.0·비회원 빈 객체', ttSrc.includes('if(![1,2,3].includes(Number(tier)))return {schools:{},count:0,regulations:{},coverage:{},years:[]};') && ttSrc.includes("if(![1,2,3].includes(Number(tier))||!Array.isArray(ids))return {};"));
   const m = loadMjs(ttSrc, ['TRANSFER_TIERS_V1', 'projectTransferTiersV1', 'projectTransferTiersForIds']);
-  check('mjs: 데이터 = JSON (5611교)', m.TRANSFER_TIERS_V1.count === 5611 && Object.keys(m.TRANSFER_TIERS_V1.schools).length === 5611 && JSON.stringify(m.TRANSFER_TIERS_V1.regulations) === JSON.stringify(TT.regulations));
-  check('mjs: tier 0/null → 빈 객체 · tier 1/"1" → 5611교 · tier2 → 5611교', m.projectTransferTiersV1(0).count === 0 && Object.keys(m.projectTransferTiersV1(null).schools).length === 0 && m.projectTransferTiersV1(1).count === 5611 && m.projectTransferTiersV1('1').count === 5611 && m.projectTransferTiersV1(2).count === 5611);
+  check('mjs: 데이터 = JSON (5668교)', m.TRANSFER_TIERS_V1.count === 5668 && Object.keys(m.TRANSFER_TIERS_V1.schools).length === 5668 && JSON.stringify(m.TRANSFER_TIERS_V1.regulations) === JSON.stringify(TT.regulations));
+  check('mjs: tier 0/null → 빈 객체 · tier 1/"1" → 5668교 · tier2 → 5668교', m.projectTransferTiersV1(0).count === 0 && Object.keys(m.projectTransferTiersV1(null).schools).length === 0 && m.projectTransferTiersV1(1).count === 5668 && m.projectTransferTiersV1('1').count === 5668 && m.projectTransferTiersV1(2).count === 5668);
   const one = Object.keys(TT.schools)[0];
   check('mjs: ForIds tier0 {} · tier1 요청 학교만', Object.keys(m.projectTransferTiersForIds(0, [one])).length === 0 && Object.keys(m.projectTransferTiersForIds(1, [one, 'NOPE123'])).join() === one);
 
@@ -114,12 +114,12 @@ function loadMjs(src, names) {
   const H = win.BeaguTransferTier;
   check('client VM: 초기 미로딩 · count 0', !!H && H.isLoaded() === false && H.count === 0);
   const ok = await H.load(TOKEN);
-  check('client VM: load(token) → transfer_tiers 요청 · 세션 헤더 · 5611교', ok === true && fetchBody && fetchBody.action === 'transfer_tiers' && fetchAction === TOKEN && H.isLoaded() && H.count === 5611);
+  check('client VM: load(token) → transfer_tiers 요청 · 세션 헤더 · 5668교', ok === true && fetchBody && fetchBody.action === 'transfer_tiers' && fetchAction === TOKEN && H.isLoaded() && H.count === 5668);
   const sampleId = Object.keys(TT.schools).find((id) => H.latestEntry(TT.schools[id])?.tier_text === '가급지' && H.latestEntry(TT.schools[id])?.school_year === 2027);
   const lab = H.badges(sampleId);
   check('client VM: 가급지 학교 배지 [📍 가급지 · 2027]', JSON.stringify(lab) === JSON.stringify(['📍 가급지 · 2027']), lab);
   check('client VM: titleFor — 학년도·급지·근거·PDF쪽·현행값 아님', /2027학년도 부산 초등교사 전보 급지 — 가급지/.test(H.titleFor(H.get(sampleId), H.latestEntry(H.get(sampleId)))) && /제7조·제8조·별표3/.test(H.titleFor(H.get(sampleId), H.latestEntry(H.get(sampleId)))) && /2027학년도 현행 값이 아님/.test(H.titleFor(H.get(sampleId), H.latestEntry(H.get(sampleId)))));
-  check('client VM: regulation(부산, transfer/promotion) url · 없는 시도(세종) null', H.regulation('부산', 'transfer')?.url === TT.regulations['부산'].transfer.url && H.regulation('부산', 'promotion')?.url === TT.regulations['부산'].promotion.url && H.regulation('세종', 'transfer') === null);
+  check('client VM: regulation(부산, transfer/promotion) url · 세종 transfer 신규 규정', H.regulation('부산', 'transfer')?.url === TT.regulations['부산'].transfer.url && H.regulation('부산', 'promotion')?.url === TT.regulations['부산'].promotion.url && H.regulation('세종', 'transfer')?.url === TT.regulations['세종'].transfer.url);
   check('client VM: regLink(부산, transfer) → 전보 규정 → · 후보(울산)는 비활성 null', H.regLink('부산', 'transfer')?.label === '전보 규정 →' && H.regLink('울산', 'transfer') === null && H.regLink('서울', 'transfer')?.verified === true);
   check('client VM: 없는 학교 → 빈 배지·get null', H.get('NOPE000') === null && H.badges('NOPE000').length === 0);
   H.clear();
