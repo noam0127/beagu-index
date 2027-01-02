@@ -11,7 +11,7 @@ const exists=p=>fs.existsSync(path.join(root,p));
 const mode=process.argv[2]||'--integrated';
 assert.ok(['--layout','--integrated','--ci'].includes(mode),'explicit test mode');
 const html=read('home.html');
-const shared=['js/beagu-communication-court-v11406.js','js/beagu-pocket-court-v2.js','js/personal-discovery-v1.js','js/school-search-card-v1.js','js/unified-discovery-v1.js','js/beagu-home-navigation-v1.js'];
+const shared=['js/beagu-school-menu-v1.js','js/beagu-communication-court-v11406.js','js/beagu-pocket-court-v2.js','js/personal-discovery-v1.js','js/school-search-card-v1.js','js/unified-discovery-v1.js','js/beagu-home-navigation-v1.js'];
 const additions=['js/beagu-recent-views-v1.js','js/beagu-mixed-home-feed-v1.js'];
 const featureFiles=[...additions,'styles/beagu-mixed-home-feed-v1.css','tests/card-design-system-v1.test.cjs'];
 const integrated=featureFiles.every(exists)&&html.includes('id="beaguHomeHistoryLink"')&&!html.includes('id="beaguRecentViews"')&&additions.every(p=>html.includes(p))&&read('js/school-search-card-v1.js').includes('yearChange');
