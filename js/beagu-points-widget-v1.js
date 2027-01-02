@@ -209,7 +209,8 @@
       }
       currentReferralCode = typeof data.referral_code === 'string' ? data.referral_code : '';
       if (copyBtn) {
-        copyBtn.hidden = currentLevel < 1;
+        // 2027-01-02: 회원번호가 있으면 Lv.0부터 초대 링크를 만들 수 있다(서버 RPC 기준) — 레벨로 버튼을 숨기지 않는다.
+        copyBtn.hidden = false;
         copyBtn.textContent = currentReferralCode ? '내 초대 링크 복사' : '내 초대 링크 만들기';
       }
       renderLedger(data.ledger || data.entries || []);
@@ -245,7 +246,7 @@
     copyBtn.addEventListener('click', async () => {
       const code = await ensureReferralCode();
       if (!code) {
-        copyBtn.textContent = 'Lv.1부터 초대 링크를 만들 수 있어요';
+        copyBtn.textContent = '초대 링크를 만들지 못했어요. 잠시 후 다시 시도해 주세요.';
         setTimeout(() => { copyBtn.textContent = currentReferralCode ? '내 초대 링크 복사' : '내 초대 링크 만들기'; }, 2200);
         return;
       }

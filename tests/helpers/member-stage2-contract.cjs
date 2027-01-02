@@ -84,6 +84,10 @@ function beforeUnified(read){
  return current;
 }
 function beforeAuthCache(path,html){
+ // 2027-01-02 member-card·포인트 위젯 초대 링크 힌트(Lv.0부터 발급): 포인트 위젯을 20270102-invitehint1로 올렸다(뒤 단계 역순 적용).
+ if(path.endsWith('.html')){
+  html=html.split('js/beagu-points-widget-v1.js?v=20270102-invitehint1"').join('js/beagu-points-widget-v1.js?v=20270101-label1"');
+ }
  // 2027-01-01 v2.02.45(전보 급지 · 3단계 열람 규칙): 바뀐 로더 키를 20270101-tiers2로 올리고 transfer-tier-v1.js 를 새로 넣었다(뒤 단계 역순 적용).
  if(path.endsWith('.html')){
   html=html.split('js/region-personal-feed-v1.js?v=20270101-tiers2"').join('js/region-personal-feed-v1.js?v=0f740b320c84"');
