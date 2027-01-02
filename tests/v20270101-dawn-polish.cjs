@@ -71,9 +71,9 @@ const REV = '20270101-polish1';
   const levels = read('levels.html');
   const pw = read('js/beagu-points-widget-v1.js');
   const helper = read('tests/helpers/member-stage2-contract.cjs');
-  // 2027-01-01 「체류 배구공」→「배구공」 통일로 위젯 키가 20270101-label1로 올라갔다(헬퍼가 label1 → polish1 → v202238p로 역순 복원).
-  const key = 'js/beagu-points-widget-v1.js?v=20270101-label1';
-  check('levels points widget key 20270101-label1 single', levels.includes(key + '"') && levels.split(key).length === 2);
+  // 2027-01-02 member-card·포인트 위젯 초대 링크 힌트(Lv.0부터 발급) 수정으로 위젯 키가 20270102-invitehint1로 올라갔다(헬퍼가 invitehint1 → label1 → polish1 → v202238p로 역순 복원).
+  const key = 'js/beagu-points-widget-v1.js?v=20270102-invitehint1';
+  check('levels points widget key 20270102-invitehint1 single', levels.includes(key + '"') && levels.split(key).length === 2);
   check('levels points widget old keys gone', !levels.includes('js/beagu-points-widget-v1.js?v=20261230-v202238p') && !levels.includes('js/beagu-points-widget-v1.js?v=' + REV));
   check('helper reverses points widget key', helper.includes(`js/beagu-points-widget-v1.js?v=${REV}"`) && helper.includes('js/beagu-points-widget-v1.js?v=20261230-v202238p"') && helper.includes('js/beagu-points-widget-v1.js?v=20270101-label1"'));
   check('levels progress aria-valuemax 400', levels.includes('id="beaguPointsProgressBar" class="beagu-points-progress-track" role="progressbar" aria-valuemin="0" aria-valuemax="400"'));

@@ -298,9 +298,52 @@ html[data-report-a1="on"] #reportA1CenterCharts .a1-sw-line {
   background: #0c2245;
 }
 html[data-report-a1="on"] #reportA1CenterCharts .a1-avg-source {
+  margin: 0;
   font-size: 10.5px;
+  line-height: 1.5;
   color: #5b6f8a;
-  white-space: nowrap;
+  white-space: normal;
+  overflow-wrap: anywhere;
+}
+/* v2.02.45c: 긴 안내 텍스트(평균 출처·n 설명)는 기본 접힘 토글 안에 원문 그대로 둔다. */
+html[data-report-a1="on"] #reportA1CenterCharts .a1-avg-legend-more {
+  margin-top: 2px;
+  min-width: 0;
+}
+html[data-report-a1="on"] #reportA1CenterCharts .a1-avg-legend-toggle {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  min-height: 28px;
+  padding: 1px 0;
+  cursor: pointer;
+  list-style: none;
+  font-size: 11px;
+  line-height: 1.4;
+  font-weight: 750;
+  color: #2f63d1;
+}
+html[data-report-a1="on"] #reportA1CenterCharts .a1-avg-legend-toggle::-webkit-details-marker { display: none; }
+html[data-report-a1="on"] #reportA1CenterCharts .a1-avg-legend-toggle::after {
+  content: "▾";
+  font-size: 10px;
+  line-height: 1;
+}
+html[data-report-a1="on"] #reportA1CenterCharts .a1-avg-legend-more[open] > .a1-avg-legend-toggle::after { content: "▴"; }
+html[data-report-a1="on"] #reportA1CenterCharts .a1-avg-legend-toggle:focus-visible {
+  outline: 2px solid #2f63d1;
+  outline-offset: 1px;
+  border-radius: 4px;
+}
+html[data-report-a1="on"] #reportA1CenterCharts .a1-avg-legend-detail {
+  display: grid;
+  gap: 2px;
+  padding: 3px 0 1px;
+  min-width: 0;
+}
+html[data-report-a1="on"] #reportA1CenterCharts .a1-avg-source b {
+  font-weight: 800;
+  color: #3d5574;
 }
 /* 세로선이 막대 트랙 위아래로 살짝 튀어나오도록 넘침을 허용한다. */
 html[data-report-a1="on"] #reportA1CenterCharts .a1-bar-above .beagu-domain-track,
@@ -382,8 +425,61 @@ html[data-report-a1="on"] #reportA1ColCenter.a1-jump-flash {
   border-color: #2f63d1;
   box-shadow: 0 0 0 3px #2f63d1, 0 10px 22px rgba(24, 49, 90, .18);
 }
+/* v2.02.45c(석담님 2027-01-02 01:26 「상세조회 우측 세 값이 뭐인지 상단에 항목이 없어」):
+   칩 3열(전국 · 시도 · 학교규모) 위에 같은 3열 그리드로 세로 정렬되는 열 헤더를 또렷하게 보여 준다.
+   기존에는 A1에서 통째로 숨겼다(display:none). */
 html[data-report-a1="on"] #reportA1CenterCharts .db-layout .db-header {
-  display: none;
+  display: grid;
+  align-items: center;
+  width: auto;
+  margin: 8px 1px 2px;
+  padding: 5px 0;
+  min-height: 0;
+  line-height: 1.3;
+  background: #eaf2ff;
+  border: 0;
+  /* 테두리는 안쪽 그림자로 그려서 칩(.db-refs)과 같은 안쪽 폭(그리드 열)을 그대로 쓴다. */
+  box-shadow: inset 0 0 0 1px #c9dcf6;
+  border-radius: 8px;
+  font-size: 11.5px;
+  font-weight: 800;
+  color: #1d4173;
+  letter-spacing: -.02em;
+}
+html[data-report-a1="on"] #reportA1CenterCharts .db-layout .db-header > span:first-child {
+  padding-left: 8px;
+  color: #3d5574;
+  font-weight: 750;
+  white-space: nowrap;
+}
+html[data-report-a1="on"] #reportA1CenterCharts .db-layout .db-header .db-refs {
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  align-items: center;
+  text-align: center;
+  column-gap: 0;
+}
+html[data-report-a1="on"] #reportA1CenterCharts .db-layout .db-header .db-refs > span,
+html[data-report-a1="on"] #reportA1CenterCharts .db-layout .db-header .db-refs > .db-size-tip {
+  min-width: 0;
+  padding: 0 2px;
+  text-align: center;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  font-size: 11.5px;
+  line-height: 1.4;
+  font-weight: 800;
+  color: #1d4173;
+  letter-spacing: -.02em;
+}
+html[data-report-a1="on"] #reportA1CenterCharts .db-layout .db-header .db-refs > .db-size-tip {
+  text-decoration: underline dotted;
+  text-underline-offset: 2px;
+}
+/* 2025 카드의 분야 행(div.db-topic)은 좌우 8px 패딩 안에서 칩이 놓이므로 헤더도 같은 안쪽 폭을 쓴다. */
+html[data-report-a1="on"] #reportA1CenterCharts .a1-chart-card[data-a1-year="2025"] .db-layout .db-header {
+  margin-left: 8px;
+  margin-right: 8px;
 }
 html[data-report-a1="on"] #reportA1CenterCharts div.db-topic {
   padding: 10px 8px;

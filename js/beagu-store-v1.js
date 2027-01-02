@@ -271,7 +271,7 @@
     state.token = getToken();
     if (!/^[a-f0-9]{64}$/.test(state.token)) {
       state.summary = null;
-      renderAccount(); renderDesigns(); renderBolly(); renderExtras(); renderInventory();
+      renderAll();
       return;
     }
     const res = await api('store_summary');
@@ -281,6 +281,10 @@
       state.summary = null;
       if (res.status === 401) setFeedback('로그인 상태가 만료되었어요. 회원증에서 다시 로그인해 주세요.', true);
     }
+    renderAll();
+  }
+
+  function renderAll() {
     renderAccount(); renderDesigns(); renderBolly(); renderExtras(); renderInventory();
   }
 
@@ -316,7 +320,7 @@
       setFeedback('구매하지 못했어요. 연결을 확인하고 다시 시도해 주세요.', true);
     } finally {
       state.busy = false;
-      renderDesigns();
+      renderAll();
     }
   }
 
@@ -347,7 +351,7 @@
       setFeedback('적용하지 못했어요. 연결을 확인하고 다시 시도해 주세요.', true);
     } finally {
       state.busy = false;
-      renderDesigns(); renderInventory();
+      renderAll();
     }
   }
 
@@ -543,7 +547,7 @@
         setFeedback('볼리 캐릭터를 적용하지 못했어요. 서버 반영 후 다시 시도해 주세요.', true);
       }
     } catch (_) { setFeedback('볼리 캐릭터를 적용하지 못했어요. 연결을 확인해 주세요.', true); }
-    finally { state.busy = false; renderBolly(); renderInventory(); }
+    finally { state.busy = false; renderAll(); }
   }
   if (bollyGrid) bollyGrid.addEventListener('click', (event) => {
     const btn = event.target.closest('button[data-store-bolly-action]');
@@ -562,7 +566,7 @@
         } else if (res.data?.error === 'INSUFFICIENT_POINTS') setFeedback('배구공이 부족해요. 보유 ' + fmt(res.data.total_points ?? 0) + '개', true);
         else setFeedback('볼리 캐릭터를 구매하지 못했어요. 잠시 후 다시 시도해 주세요.', true);
       } catch (_) { setFeedback('볼리 캐릭터를 구매하지 못했어요. 연결을 확인해 주세요.', true); }
-      finally { state.busy = false; renderBolly(); }
+      finally { state.busy = false; renderAll(); }
     })();
   });
 
@@ -668,7 +672,7 @@
       setFeedback('구매하지 못했어요. 연결을 확인하고 다시 시도해 주세요.', true);
     } finally {
       state.busy = false;
-      renderExtras(); renderInventory();
+      renderAll();
     }
   }
 
@@ -700,7 +704,7 @@
       setFeedback('볼리 질문권을 사용하지 못했어요. 연결을 확인해 주세요.', true);
     } finally {
       state.busy = false;
-      renderExtras(); renderInventory();
+      renderAll();
     }
   }
 
@@ -793,7 +797,7 @@
       setFeedback('꾸미기를 적용하지 못했어요. 연결을 확인해 주세요.', true);
     } finally {
       state.busy = false;
-      renderExtras(); renderInventory();
+      renderAll();
     }
   }
 
