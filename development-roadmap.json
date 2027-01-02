@@ -8898,6 +8898,29 @@
         "v121-ai-mcp-publication.yml",
         "v121-games-challenge.yml"
       ]
+    },
+    {
+      "order": 394,
+      "version": "v2.02.47",
+      "name": "교직문화 연구를 읽는 코트",
+      "scope": "교직문화 연구를 읽는 코트 · 공개 리포트와 국내외 연구 39편의 제목과 문장을 정리하고, 기존 자체발행 글 30편의 호 기준일을 11월에 고루 배치했습니다. 실제 첫 공개일은 별도로 유지합니다. 공개 CMS 리포트가 목록에서 빠지던 문제를 고쳤고, 글 목록에 확인된 조회수와 좋아요를 표시합니다. 국내외 연구에는 핵심 결론과 공식 원문 링크를 배치했습니다. 발행 기록, 검색, 글 상세 연결을 정비했습니다. SQL·Edge·권한 변경 없음.",
+      "scope_type": "culture-report-magazine-editorial",
+      "status": "CANDIDATE_CI_PENDING",
+      "branch": "release/v2.02.47",
+      "baseline_sha": "de2f8710d6ff90d8631c061b4a3585d93de9b58e",
+      "dependencies": [
+        "v2.02.46"
+      ],
+      "admin_registration": "NOT_REGISTERED",
+      "production": "NOT_APPROVED",
+      "tests": [
+        "clean-release-validation.yml",
+        "v121-authorization-privacy.yml",
+        "v121-school-data.yml",
+        "v121-browser-ui.yml",
+        "v121-ai-mcp-publication.yml",
+        "v121-games-challenge.yml"
+      ]
     }
   ],
   "source_manifest": {

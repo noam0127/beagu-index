@@ -157,6 +157,34 @@ if(releaseContract.hasFeature('trustAndPrivateVisitCache',JSON.parse(read('relea
     assert.equal(doc.category,'analysis2026');
     continue;
    }
+   // v2.02.47: the owner explicitly approved revision of the 30 existing public reports.
+   // Pin the reviewed bytes and verify all prior metadata, public policy, source and
+   // limitations remain unchanged. Q&A and agent editorials retain the old strict lock.
+   const reviewedReports=releaseContract.compare(JSON.parse(read('release-info.json')).version,'v2.02.47')>=0
+      ? JSON.parse(read('tests/helpers/culture-report-editorial-v202247.json')):{};
+   if(dir==='publications/human'&&Object.hasOwn(reviewedReports,file)){
+    assert.equal(Object.keys(reviewedReports).length,31,'only index and 30 reviewed reports');
+    assert.equal(createHash('sha256').update(read(file)).digest('hex'),reviewedReports[file],file+' reviewed revised content');
+    const current=JSON.parse(read(file)),original=JSON.parse(old(file));
+    if(p.name==='index.json'){
+     assert.equal(current.items.length,original.items.length,'no new disclosures');
+     const restored=current.items.map((x,i)=>{
+      const o=original.items[i];
+      if(x.category==='report'&&/^r\d{3}$/.test(x.slug)){
+       assert.equal(x.slug,o.slug);assert.equal(x.updated_at,'2027-01-02');
+       assert.equal(x.title,JSON.parse(read('publications/human/'+x.slug+'.json')).title);
+       return {...x,title:o.title,updated_at:o.updated_at};
+      }
+      return x;
+     });
+     assert.deepEqual({...current,items:restored},original,'unchanged index except reviewed report titles and edit dates');
+    }else{
+     assert.match(p.name,/^r0(?:0[1-9]|[12]\d|30)\.json$/);
+     assert.equal(current.updated_at,'2027-01-02');
+     assert.deepEqual({...current,title:original.title,body:original.body,updated_at:original.updated_at},original,file+' unchanged sources/limitations/publication scope');
+    }
+    continue;
+   }
    assert.equal(read(file),old(file),file+' unchanged');
   }
  }
@@ -237,6 +265,8 @@ if(releaseContract.hasFeature('trustAndPrivateVisitCache',JSON.parse(read('relea
   assert.equal(reviewedHomeMeanFiles.has('supabase/functions/unrelated/index.ts'),false);
  }
  const reviewedEditorialFiles=new Set(['agents/editorials/index.json',...reviewedBriefs.map(slug=>'agents/editorials/'+slug+'.json')]);
+ // The separately validated and digest-pinned public-report revisions above may pass the file-scope gate.
+ const reviewedPublicReportPaths=new Set(releaseContract.compare(JSON.parse(read('release-info.json')).version,'v2.02.47')>=0?['publications/human/index.json',...Array.from({length:30},(_,i)=>'publications/human/r'+String(i+1).padStart(3,'0')+'.json')]:[]);
  // DEV-0604: precisely scoped, human-public culture magazine data + engagement backend.
  // Retain the broad ban on unrelated data/DB/auth and robots mutations.
  const reviewedCultureBackend=new Set([
@@ -279,7 +309,7 @@ if(releaseContract.compare(JSON.parse(read('release-info.json')).version,'v2.00.
   reviewedNoticePopupFiles.add(path);
  }
 }
-assert.doesNotMatch(diff.split('\n').filter(p=>p!=='data/guide-index-v1.json'&&!reviewedReferralFiles.has(p)&&!reviewedAdminLevelFiles.has(p)&&!reviewedNoticePopupFiles.has(p)&&!memberStage2Files.has(p)&&!memberStage1Files.has(p)&&p!=='supabase/migrations/20261227104000_exp_split_stay_ball_legacy_recover_v1.sql'&&p!=='supabase/migrations/20261227110000_level3_exp_400_school_subjective_v1.sql'&&p!=='supabase/functions/beagu-school-subjective-v1/index.ts'&&p!=='supabase/functions/_shared/school-subjective-summary-v1.mjs'&&p!==dailyHearts.sql&&!reviewedHomeMeanFiles.has(p)&&!publicComparePilotFiles.has(p)&&!reviewedEditorialFiles.has(p)&&!noticeManuscripts.has(p)&&!reviewedCultureBackend.has(p)&&!cmsServerFiles.has(p)&&!openCourtFiles.has(p)&&!historyFiles.has(p)&&!regionalStoryFiles.has(p)&&!researchStoryFiles.has(p)&&!linkFiles.has(p)&&!releaseContract.boundedSchoolReadServerSource(p,JSON.parse(read('release-info.json')).version)&&!releaseContract.editionGeographySource(p,JSON.parse(read('release-info.json')).version)&&!releaseContract.schoolTrophyServerSource(p,JSON.parse(read('release-info.json')).version)&&!releaseContract.schoolRankServerSource(p,JSON.parse(read('release-info.json')).version)&&!releaseContract.schoolDiscoveryServerSource(p,JSON.parse(read('release-info.json')).version)&&!releaseContract.registeredMbtiServerSource(p,JSON.parse(read('release-info.json')).version)&&!releaseContract.surveyDetailServerSource(p,JSON.parse(read('release-info.json')).version)&&!releaseContract.participationHonorServerSource(p,JSON.parse(read('release-info.json')).version)&&!(retired&&(p==='.github/workflows/beagu-release-controller.yml'||p==='data/class-diary-art-manifest-v1.json'||/^supabase\/(?:functions\/class-diary-[^/]+\/index\.ts|migrations\/20261120_class_diary_[^/]+\.sql)$/.test(p)))&&p!=='data/bolly-home-examples-v1.json'&&p!=='data/public-compare-region-directory-v1.json'&&p!=='data/public-compare-region-questions-v1.json'&&p!=='data/promotion-designation-2026-v1.json'&&p!=='data/promotion-designation-extended-v1.json'&&p!=='data/public-school-vice-principals-2026-v1.json'&&p!=='supabase/functions/_shared/promotion-designation-extended-v1.mjs'&&p!=='supabase/functions/_shared/vice-principals-2026-v1.mjs'&&!/^supabase\/functions\/beagu-survey-api\//.test(p)&&p!=='supabase/functions/_shared/survey-integrity-v1.mjs'&&p!=='supabase/functions/_shared/survey-integrity-adapter-v1.mjs'&&p!=='supabase/functions/_shared/questionnaire-2026.mjs'&&p!=='supabase/functions/beagu-challenge-identity/index.ts'&&p!=='supabase/migrations/20261230150000_batch45_challenge_seq_and_attendance_v1.sql'&&p!=='data/region-map-v1.json'&&p!=='data/transfer-tiers-v1.json'&&p!=='data/research-axis-cards-v1.json'&&p!=='data/survey-region-domains-2026-v1.json'&&p!=='supabase/functions/_shared/transfer-tiers-v1.mjs').join('\n'),/^(?:supabase\/|data\/|ai\/|publications\/|agents\/editorials\/|vercel\.json|\.github\/workflows\/beagu-release-controller\.yml)/m);
+assert.doesNotMatch(diff.split('\n').filter(p=>p!=='data/guide-index-v1.json'&&!reviewedReferralFiles.has(p)&&!reviewedAdminLevelFiles.has(p)&&!reviewedNoticePopupFiles.has(p)&&!memberStage2Files.has(p)&&!memberStage1Files.has(p)&&p!=='supabase/migrations/20261227104000_exp_split_stay_ball_legacy_recover_v1.sql'&&p!=='supabase/migrations/20261227110000_level3_exp_400_school_subjective_v1.sql'&&p!=='supabase/functions/beagu-school-subjective-v1/index.ts'&&p!=='supabase/functions/_shared/school-subjective-summary-v1.mjs'&&p!==dailyHearts.sql&&!reviewedHomeMeanFiles.has(p)&&!publicComparePilotFiles.has(p)&&!reviewedEditorialFiles.has(p)&&!reviewedPublicReportPaths.has(p)&&!noticeManuscripts.has(p)&&!reviewedCultureBackend.has(p)&&!cmsServerFiles.has(p)&&!openCourtFiles.has(p)&&!historyFiles.has(p)&&!regionalStoryFiles.has(p)&&!researchStoryFiles.has(p)&&!linkFiles.has(p)&&!releaseContract.boundedSchoolReadServerSource(p,JSON.parse(read('release-info.json')).version)&&!releaseContract.editionGeographySource(p,JSON.parse(read('release-info.json')).version)&&!releaseContract.schoolTrophyServerSource(p,JSON.parse(read('release-info.json')).version)&&!releaseContract.schoolRankServerSource(p,JSON.parse(read('release-info.json')).version)&&!releaseContract.schoolDiscoveryServerSource(p,JSON.parse(read('release-info.json')).version)&&!releaseContract.registeredMbtiServerSource(p,JSON.parse(read('release-info.json')).version)&&!releaseContract.surveyDetailServerSource(p,JSON.parse(read('release-info.json')).version)&&!releaseContract.participationHonorServerSource(p,JSON.parse(read('release-info.json')).version)&&!(retired&&(p==='.github/workflows/beagu-release-controller.yml'||p==='data/class-diary-art-manifest-v1.json'||/^supabase\/(?:functions\/class-diary-[^/]+\/index\.ts|migrations\/20261120_class_diary_[^/]+\.sql)$/.test(p)))&&p!=='data/bolly-home-examples-v1.json'&&p!=='data/public-compare-region-directory-v1.json'&&p!=='data/public-compare-region-questions-v1.json'&&p!=='data/promotion-designation-2026-v1.json'&&p!=='data/promotion-designation-extended-v1.json'&&p!=='data/public-school-vice-principals-2026-v1.json'&&p!=='supabase/functions/_shared/promotion-designation-extended-v1.mjs'&&p!=='supabase/functions/_shared/vice-principals-2026-v1.mjs'&&!/^supabase\/functions\/beagu-survey-api\//.test(p)&&p!=='supabase/functions/_shared/survey-integrity-v1.mjs'&&p!=='supabase/functions/_shared/survey-integrity-adapter-v1.mjs'&&p!=='supabase/functions/_shared/questionnaire-2026.mjs'&&p!=='supabase/functions/beagu-challenge-identity/index.ts'&&p!=='supabase/migrations/20261230150000_batch45_challenge_seq_and_attendance_v1.sql'&&p!=='data/region-map-v1.json'&&p!=='data/transfer-tiers-v1.json'&&p!=='data/research-axis-cards-v1.json'&&p!=='data/survey-region-domains-2026-v1.json'&&p!=='supabase/functions/_shared/transfer-tiers-v1.mjs').join('\n'),/^(?:supabase\/|data\/|ai\/|publications\/|agents\/editorials\/|vercel\.json|\.github\/workflows\/beagu-release-controller\.yml)/m);
  const report=read('research.html'),q50=report.match(/<section id="q50-2026-11-27">[\s\S]*?<\/section>/)?.[0];
  assert.equal(q50,old('research.html').match(/<section id="q50-2026-11-27">[\s\S]*?<\/section>/)?.[0]);
  const rows=[...q50.matchAll(/<li>[^<]*?: (\d+)건 \(([\d.]+)%\)<\/li>/g)].map(x=>[Number(x[1]),Number(x[2])]);

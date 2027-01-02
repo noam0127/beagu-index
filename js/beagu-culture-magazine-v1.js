@@ -6,7 +6,7 @@ if(!board||!boardCount)return;
 const search=$('culture-search'),kindButtons=[...document.querySelectorAll('[data-culture-kind]')];
 let selectedKind='all';
 const normalizeQuery=value=>String(value||'').normalize('NFKC').toLocaleLowerCase('ko-KR').trim();
-const matchesQuery=(item,q)=>normalizeQuery([item.title,item.teaser,item.publisher,item.type,item.posted_at,item.description].filter(Boolean).join(' ')).includes(normalizeQuery(q));
+const matchesQuery=(item,q)=>normalizeQuery([item.title,item.teaser,item.publisher,item.type,item.posted_at,item.description,item.conclusion,item.source_date,item.editorial_date,item.issue_date].filter(Boolean).join(' ')).includes(normalizeQuery(q));
 const detail=$('culture-detail'),toolbar=$('culture-toolbar'),hero=document.querySelector('.culture-hero'),sort=$('culture-sort'),status=$('culture-live-status');
 const canonical='https://baeguindex.com/culture-reports.html';
 const lounge='https://indischool.com/';
@@ -20,7 +20,15 @@ const reportUrl=id=>canonical+'?article='+encodeURIComponent(id);
 const sourceUrl=id=>canonical+'?source='+encodeURIComponent(id);
 const postUrl=item=>item.kind==='cms'?canonical+'?issue='+encodeURIComponent(item.issue):item.kind==='report'?reportUrl(item.id):sourceUrl(item.id);
 const localPostUrl=item=>item.kind==='cms'?'culture-reports.html?issue='+item.issue:'culture-reports.html?'+(item.kind==='report'?'article=':'source=')+encodeURIComponent(item.id);
-const countText=(item,key)=>{const v=state.counts[item.id]?.[key];return Number.isSafeInteger(v)?new Intl.NumberFormat('ko-KR').format(v):'—';};
+const countValue=(item,key)=>{const v=state.counts[item.id]?.[key];return Number.isSafeInteger(v)&&v>=0?v:null;};
+const countText=(item,key)=>{const v=countValue(item,key);return v===null?'미확인':new Intl.NumberFormat('ko-KR').format(v);};
+function metricCompare(a,b,key){const av=countValue(a,key),bv=countValue(b,key);if(av===null)return bv===null?0:1;if(bv===null)return -1;return bv-av;}
+const exactDate=value=>{if(typeof value!=='string'||!/^\d{4}-\d\d-\d\d$/.test(value))return '';const t=Date.parse(value+'T00:00:00Z');return Number.isFinite(t)&&new Date(t).toISOString().slice(0,10)===value?value:'';};
+const editorialDate=item=>{const d=exactDate(item.editorial_date);return d&&d!==item.posted_at?d:'';};
+const safeSource=raw=>{try{const url=new URL(raw);return url.protocol==='https:'&&!url.username&&!url.password?url.href:'';}catch{return '';}};
+function sourceLink(raw,label='공식 원문 보기'){const url=safeSource(raw);if(!url)return null;const a=link(label,url,'culture-source-link');a.target='_blank';a.rel='noopener noreferrer';return a;}
+function engagementLine(item){const box=el('span',undefined,'culture-row-counts');box.append(el('span','조회 '+countText(item,'views')),el('span','좋아요 '+countText(item,'hearts')));return box;}
+function validatedMetrics(keys,counts){const result={};if(!counts||typeof counts!=='object')return result;for(const key of keys){const c=counts[key];if(Number.isSafeInteger(c?.views)&&c.views>=0&&Number.isSafeInteger(c?.hearts)&&c.hearts>=0)result[key]={views:c.views,hearts:c.hearts,liked:Boolean(c.liked)};}return result;}
 function browserVisitor(){
  try{let v=localStorage.getItem('beagu_culture_reader_v1');if(!/^[0-9a-f-]{36}$/i.test(v||'')){v=crypto.randomUUID();localStorage.setItem('beagu_culture_reader_v1',v);}return v;}
  catch{try{let v=sessionStorage.getItem('beagu_culture_reader_v1');if(!v){v=crypto.randomUUID();sessionStorage.setItem('beagu_culture_reader_v1',v);}return v;}catch{return '';}}
@@ -47,7 +55,7 @@ async function refreshMetrics(){
  try{
   const data=await metrics('GET',{keys});
   if(!data||typeof data.counts!=='object'||!data.counts)throw Error('format');
-  Object.assign(state.counts,data.counts);state.available=true;
+  Object.assign(state.counts,validatedMetrics(keys,data.counts));state.available=true;
  }catch{state.available=false;}
  render();
 }
@@ -57,7 +65,7 @@ async function act(item,action){
  if(cms){state.cmsBusy=true;updateDetailMetrics(item);}
  try{
   const result=await metrics('POST',{key:item.id,action},cms);
-  if(!result||!Number.isSafeInteger(result.views)||!Number.isSafeInteger(result.hearts)||(cms&&(result.views<0||result.hearts<0)))throw Error('format');
+  if(!result||!Number.isSafeInteger(result.views)||!Number.isSafeInteger(result.hearts)||result.views<0||result.hearts<0)throw Error('format');
   state.counts[item.id]={views:result.views,hearts:result.hearts,liked:Boolean(result.liked)};
   if(action!=='view')safeStatus('공감이 반영되었습니다.');
   if(detail&&!detail.hidden)updateDetailMetrics(item);
@@ -77,7 +85,7 @@ function likeButton(item){
  const c=state.counts[item.id]||{};
  const b=button((c.liked?'♥ ':'♡ ')+'하트 '+countText(item,'hearts'),'culture-action culture-like',()=>act(item,c.liked?'unheart':'heart'));
  const ready=item.listed?state.cmsAvailable:state.available;
- b.disabled=!ready||!state.visitor||(item.kind==='cms'&&state.cmsBusy);
+ b.disabled=!ready||countValue(item,'hearts')===null||!state.visitor||(item.kind==='cms'&&state.cmsBusy);
  b.setAttribute('aria-pressed',c.liked?'true':'false');
  b.setAttribute('aria-label',item.title+' 하트 '+(c.liked?'취소':'누르기'));
  if(ready)b.title='이 브라우저에서 한 번씩 공감할 수 있어요';
@@ -97,8 +105,9 @@ function rowHref(item){
 }
 function metaText(item){
  if(item.boardKind==='guide')return '가이드';
- if(item.boardKind==='report')return item.kind==='cms'?('제 '+item.issue+'편 · '+publicDate(item.posted_at)):publicDate(item.posted_at);
- if(item.kind==='study')return (item.publisher?item.publisher+' · ':'')+publicDate(item.posted_at||'');
+ if(item.kind==='cms')return '제 '+item.issue+'편 · 발행 '+publicDate(item.posted_at);
+ if(item.boardKind==='report')return item.issue_date?'호 기준일 '+publicDate(item.issue_date)+' · 첫 공개 '+publicDate(item.posted_at):'발행 '+publicDate(item.posted_at);
+ if(item.kind==='study')return [item.publisher,item.source_date&&'원자료 발표 '+publicDate(item.source_date),item.posted_at&&'소개 '+publicDate(item.posted_at)].filter(Boolean).join(' · ');
  return '';
 }
 function renderRow(item){
@@ -107,9 +116,14 @@ function renderRow(item){
  row.dataset.cultureKind=kind;
  const head=el('div',undefined,'culture-row-head');
  head.append(el('span',kindLabel(kind),'culture-row-badge culture-row-badge-'+kind),link(item.title,rowHref(item),'culture-row-title'));
- const teaser=item.teaser||item.description||'';
+ const conclusion=kind==='study'&&typeof item.conclusion==='string'?item.conclusion.trim():'';
+ const teaser=conclusion||item.teaser||item.description||'';
  const summary=el('p',teaser,'culture-row-teaser');
- const meta=el('span',metaText(item),'culture-row-meta');
+ const meta=el('div',undefined,'culture-row-meta');
+ meta.append(el('span',metaText(item),'culture-row-date'));
+ if(editorialDate(item))meta.append(el('span','편집 기준 '+publicDate(editorialDate(item)),'culture-row-date'));
+ if(kind!=='guide')meta.append(engagementLine(item));
+ if(kind==='study'&&item.kind==='study'&&safeSource(item.source_url))head.append(sourceLink(item.source_url,'원문 보기'));
  row.append(head,summary,meta);
  return row;
 }
@@ -123,11 +137,12 @@ function sorted(items){
  const order=sort?.value||'published';
  return items.slice().sort((a,b)=>{
   if(order==='views'||order==='hearts'){
-   const diff=(state.counts[b.id]?.[order]||0)-(state.counts[a.id]?.[order]||0);
+   const diff=metricCompare(a,b,order);
    if(diff)return diff;
   }
   if(a.boardKind==='guide'&&b.boardKind==='guide')return (a.order||0)-(b.order||0);
-  const d=(b.posted_at||'').localeCompare(a.posted_at||'');if(d)return d;
+  // Assigned issue dates organize the series; publication receipts remain unchanged.
+  const d=(b.issue_date||b.posted_at||'').localeCompare(a.issue_date||a.posted_at||'');if(d)return d;
   if(a.boardKind==='report'&&b.boardKind==='report'){const f=featuredRank(a.id)-featuredRank(b.id);if(f)return f;}
   else if(a.boardKind==='study'&&b.boardKind==='study'){const o=(b.source_date||'').localeCompare(a.source_date||'');if(o)return o;}
   return String(b.id||'').localeCompare(String(a.id||''),'en');
@@ -262,8 +277,9 @@ function openDetailBase(item){
  const back=link('← 교직문화 리포트 목록','culture-reports.html','culture-back');
  const meta=el('div',undefined,'culture-meta');
  meta.append(el('span',item.kind==='report'?'배구지수 자체발행':item.type,'culture-type'));
- meta.append(el('span',item.kind==='report'?'발행 '+publicDate(item.posted_at):'소개 '+publicDate(item.posted_at)));
+ meta.append(el('span',item.kind==='report'?(item.issue_date?'호 기준일 '+publicDate(item.issue_date)+' · 첫 공개 '+publicDate(item.posted_at):'발행 '+publicDate(item.posted_at)):'소개 '+publicDate(item.posted_at)));
  if(item.publisher)meta.append(el('span',item.publisher));
+ if(editorialDate(item))meta.append(el('span','편집 기준 '+publicDate(editorialDate(item))));
  append(article,back,meta,el('h1',item.title),el('p',item.teaser||'','culture-summary'));
  detail.append(article);document.title=item.title+' | 교직문화 리포트 · 배구지수';
  return article;
@@ -289,11 +305,14 @@ async function ownDetail(id){
 async function studyDetail(id){
  const item=state.study.find(x=>x.id===id);if(!item)throw Error('missing');
  const a=openDetailBase(item),body=el('div',undefined,'culture-article-body');
+ const source=el('div',undefined,'culture-source culture-source-top');
+ append(source,el('p','원문: '+item.source_title),el('p','원자료 발표: '+publicDate(item.source_date)));
+ const original=sourceLink(item.source_url);if(original)source.append(original);
+ const result=el('section',undefined,'culture-research-conclusion');
+ result.append(el('h2',item.conclusion_label==='공개 요약에서 확인한 연구 내용'?item.conclusion_label:'연구의 핵심 결론'),el('p',typeof item.conclusion==='string'&&item.conclusion.trim()?item.conclusion:'공식 원문에서 확인한 결론은 아직 등록되지 않았습니다.'));
+ if(typeof item.conclusion==='string'&&item.conclusion.trim()&&typeof item.conclusion_basis==='string'&&item.conclusion_basis.trim())result.append(el('p','근거: '+item.conclusion_basis,'culture-meta'));
  append(body,el('h2','이 연구를 소개하는 이유'),el('p',item.teaser),el('h2','함께 읽을 때 기억할 점'),el('p',item.reading_note));
- const source=el('div',undefined,'culture-source');
- append(source,el('p','원문: '+item.source_title),el('p','발행기관·학술지: '+item.publisher),el('p','원자료 발표: '+publicDate(item.source_date)));
- if(/^https:\/\//.test(item.source_url)){const a0=link('원문·발행기관에서 살펴보기',item.source_url,'culture-source-link');a0.target='_blank';a0.rel='noopener noreferrer';source.append(a0);}
- append(a,body,source);detailActions(a,item);
+ append(a,source,result,body);detailActions(a,item);
  await visitDetail(item);
 }
 async function visitDetail(item){
@@ -304,13 +323,27 @@ async function fetchJson(url){
  const r=await fetch(url,{cache:'no-cache',credentials:'omit',signal:AbortSignal.timeout(9000)});
  if(!r.ok)throw Error('load_failed');return r.json();
 }
-// Only explicitly categorized public CMS entries join the two editorial lists.
+// All published CMS entries are discoverable; only the explicit external-study prefix selects that category.
 function cmsCategory(row){
  if(row.title.startsWith('[외부 연구] '))return 'study';
- if(row.title.startsWith('[연구 리포트] '))return 'report';
- return '';
+ return 'report';
 }
 function cmsType(row){return cmsCategory(row)==='study'?'외부 연구':'배구지수 자체발행';}
+function cmsOriginalUrls(source){return String(source||'').split(/\r?\n/).map(field=>/^원문 (https:\/\/\S+)$/.exec(field.trim())).filter(Boolean).map(m=>safeSource(m[1])).filter(Boolean);}
+function cmsConclusion(body){
+ // Only explicit conclusions already in the public CMS article are shown; never infer from the teaser.
+ const chunks=String(body||'').split(/\r?\n/);
+ let active=false,level=0,result=[];
+ for(const line of chunks){
+  const heading=/^(#{2,4})\s+(.+?)\s*$/.exec(line.trim());
+  if(heading){
+   if(active&&heading[1].length<=level)break;
+   if(!active&&/^(?:(?:[0-9]+[.)]|[ⅠⅡⅢⅣⅤⅥⅦⅧⅨⅩ]+[.])\s*)?(?:연구의\s*)?(?:핵심\s*)?(?:결론(?:\s*(?:및\s*제언|요약))?|핵심 결과|주요 연구 결과|연구 결과 요약)$/.test(heading[2])){active=true;level=heading[1].length;continue;}
+  }
+  if(active)result.push(line);
+ }
+ return result.join('\n').trim();
+}
 function cmsSources(section,source){
  for(const field of source.split(/\r?\n/)){
   const original=/^원문 (https:\/\/\S+)$/.exec(field);
@@ -340,7 +373,7 @@ function cmsRoute(params){
 function cmsNormalize(r,issue,full){
  if(!r||!Number.isSafeInteger(r.issue)||r.issue<31||r.issue>999999||(issue!==null&&r.issue!==issue)||typeof r.title!=='string'||!r.title.trim()||r.title.length>150||!cmsDate(r.published_at))throw Error('invalid_public_report');
  if(full&&(['body','source','limitations'].some(k=>typeof r[k]!=='string'||!r[k].trim())||r.body.length>30000||r.source.length>2000||r.limitations.length>2000))throw Error('invalid_public_report');
- return {issue:r.issue,title:r.title,posted_at:cmsDate(r.published_at),...(full?{body:r.body,source:r.source,limitations:r.limitations}:{})};
+ return {issue:r.issue,title:r.title,posted_at:cmsDate(r.published_at),editorial_date:exactDate(r.editorial_date),...(full?{body:r.body,source:r.source,limitations:r.limitations,conclusion:typeof r.conclusion==='string'&&r.conclusion.length<=8000?r.conclusion.trim():''}:{})};
 }
 const cmsKey=issue=>'r'+String(issue).padStart(3,'0');
 async function cmsMetrics(rows,listed=false){
@@ -348,11 +381,12 @@ async function cmsMetrics(rows,listed=false){
  if(!keys.length)return;
  try{
   const data=await metrics('GET',{keys},true);
-  if(!data?.counts||keys.some(key=>!Number.isSafeInteger(data.counts[key]?.views)||data.counts[key].views<0||!Number.isSafeInteger(data.counts[key]?.hearts)||data.counts[key].hearts<0))throw Error('format');
-  Object.assign(state.counts,data.counts);
-  if(listed){state.cmsAvailable=true;return;}
-  state.available=true;
- }catch{if(!listed)state.available=false;}
+  if(!data?.counts||typeof data.counts!=='object')throw Error('format');
+  const valid=validatedMetrics(keys,data.counts);Object.assign(state.counts,valid);
+  const allValid=keys.every(key=>Object.hasOwn(valid,key));
+  if(listed){state.cmsAvailable=allValid;return;}
+  state.available=allValid;
+ }catch{if(listed)state.cmsAvailable=false;else state.available=false;}
 }
 function cmsSetCanonical(query){
  const tag=document.querySelector('link[rel="canonical"]');if(tag)tag.href=canonical+query;
@@ -377,11 +411,25 @@ async function cmsRender(route){
   const doc=cmsNormalize(data?.item,route.issue,true),a=cmsShell(doc.title);
   const back=cmsCategory(doc)?link('← 목록으로 돌아가기','culture-reports.html','culture-back'):link('← 발행 기록으로 돌아가기','culture-reports.html?archive=1','culture-back');a.prepend(back);
   const meta=el('div',undefined,'culture-meta');append(meta,el('span',cmsType(doc),'culture-type'),el('span','제 '+doc.issue+'편'),el('span','발행 '+publicDate(doc.posted_at)));
+  if(editorialDate(doc))meta.append(el('span','편집 기준 '+publicDate(editorialDate(doc))));
   const body=el('div',undefined,'culture-article-body');markdown(body,doc.body);
   const sources=el('section',undefined,'culture-source');sources.append(el('h2','자료와 해석의 한계'));
   cmsSources(sources,doc.source);
   sources.append(el('p','해석 안내: '+doc.limitations));
-  append(a,meta,body,sources);
+  a.append(meta);
+  if(cmsCategory(doc)==='study'){
+   const top=el('div',undefined,'culture-source culture-source-top');
+   for(const url of [...new Set(cmsOriginalUrls(doc.source))])top.append(sourceLink(url));
+   if(top.childElementCount) a.append(top);
+   else a.append(el('p','공식 원문 링크 미등록','culture-meta'));
+   const box=el('section',undefined,'culture-research-conclusion');
+   box.append(el('h2','연구의 핵심 결론'));
+   const conclusion=doc.conclusion||cmsConclusion(doc.body);
+   if(conclusion){const result=el('div',undefined,'culture-article-body');markdown(result,conclusion);box.append(result);}
+   else box.append(el('p','공식 원문에서 확인한 결론은 아직 별도로 등록되지 않았습니다.'));
+   a.append(box);
+  }
+  append(a,body,sources);
   const statNotes=statisticsNotes([body,sources.lastElementChild],doc.body);if(statNotes)a.append(statNotes);
   cmsSetCanonical('?issue='+doc.issue);
   const item={id:cmsKey(doc.issue),issue:doc.issue,title:doc.title,kind:'cms'};
@@ -404,14 +452,15 @@ async function cmsRender(route){
  const list=el('div',undefined,'culture-archive-list');
  function paintArchive(){
   const filtered=rows.filter(row=>matchesQuery(row,field.value)).slice();
-  filtered.sort((a,b)=>{if(state.available&&order.value!=='published'){const k=order.value;const d=state.counts[cmsKey(b.issue)][k]-state.counts[cmsKey(a.issue)][k];if(d)return d;}return b.posted_at.localeCompare(a.posted_at)||b.issue-a.issue;});
+  filtered.sort((a,b)=>{if(state.available&&order.value!=='published'){const k=order.value;const d=metricCompare({id:cmsKey(a.issue)},{id:cmsKey(b.issue)},k);if(d)return d;}return b.posted_at.localeCompare(a.posted_at)||b.issue-a.issue;});
   result.textContent=''+(route.page+1)+'페이지 · '+filtered.length+'편 (현재 페이지 '+rows.length+'편)';
   list.replaceChildren();
   for(const row of filtered){
    const item={id:cmsKey(row.issue)},card=el('article',undefined,'culture-archive-item');
    const meta=el('div',undefined,'culture-meta');append(meta,el('span',cmsType(row),'culture-type'),el('span','제 '+row.issue+'편'),el('span',publicDate(row.posted_at)));
+   if(editorialDate(row))meta.append(el('span','편집 기준 '+publicDate(editorialDate(row))));
    const title=el('h2');title.append(link(row.title,'culture-reports.html?issue='+row.issue,'culture-item-title'));
-   const foot=el('div',undefined,'culture-archive-foot'),counts=el('div',undefined,'culture-engagement');append(counts,el('span','조회 '+countText(item,'views')),el('span','♡ '+countText(item,'hearts')));
+   const foot=el('div',undefined,'culture-archive-foot'),counts=el('div',undefined,'culture-engagement');append(counts,el('span','조회 '+countText(item,'views')),el('span','좋아요 '+countText(item,'hearts')));
    append(foot,counts,link('리포트 읽기 →','culture-reports.html?issue='+row.issue,'culture-read-link'));
    append(card,meta,title,foot);list.append(card);
   }
@@ -435,19 +484,24 @@ function cmsError(error){
 }
 
 async function addCmsHeadlines(){
- // A single public batch supplies titles. Fetch bodies only on the detail route.
+ // The public API exposes at most 30 headlines per page; fetch all ordinary batches without private data.
+ const seen=new Set();
  try{
-  const data=await cmsRead('reports',{page:0});
-  if(!Array.isArray(data?.items)||data.items.length>30)throw Error('invalid_public_report');
-  const rows=data.items.filter(r=>r?.issue>=31).map(r=>cmsNormalize(r,null,false)).filter(cmsCategory);
-  if(!rows.length)return;
-  for(const row of rows){
-   const category=cmsCategory(row);
-   state[category].push({...row,id:cmsKey(row.issue),kind:'cms',type:cmsType(row),category,listed:true});
+  for(let page=0;page<10;page++){
+   const data=await cmsRead('reports',{page});
+   if(!Array.isArray(data?.items)||data.items.length>30)throw Error('invalid_public_report');
+   const rows=data.items.filter(r=>Number.isSafeInteger(r?.issue)&&r.issue>=31).map(r=>cmsNormalize(r,null,false)).filter(row=>!seen.has(row.issue));
+   if(!rows.length)break;
+   for(const row of rows){
+    if(seen.has(row.issue))continue;
+    seen.add(row.issue);const category=cmsCategory(row);
+    state[category].push({...row,id:cmsKey(row.issue),kind:'cms',type:cmsType(row),category,listed:true});
+   }
+   render();
+   await cmsMetrics(rows,true);render();
+   if(data.items.length<30)break;
   }
-  render();
-  await cmsMetrics(rows,true);render();
- }catch{/* 자동 진단 문구는 표시하지 않는다. */}
+ }catch{/* Previous successfully loaded public rows remain available. */}
 }
 
 async function loadGuideItems(){
@@ -468,8 +522,8 @@ async function init(){
   const catalog=catalogResult.status==='fulfilled'&&catalogResult.value?.visibility==='human-public-only'&&Array.isArray(catalogResult.value.studies)?catalogResult.value:null;
   if(!index&&!catalog)throw Error('invalid');
   state.teasers=catalog?.teasers||{};state.featured=catalog?.featured||[];
-  state.report=(index?.items||[]).filter(i=>i.audience==='human'&&i.category==='report'&&/^r\d{3}$/.test(i.slug)).map(i=>({id:i.slug,kind:'report',title:i.title,teaser:state.teasers[i.slug]||'선생님들의 하루에 남은 기록을 함께 읽어 봅니다.',posted_at:i.published_at}));
-  state.study=(catalog?.studies||[]).filter(i=>safeId(i.id)&&/^https:\/\//.test(i.source_url)).map(i=>({...i,kind:'study'}));
+  state.report=(index?.items||[]).filter(i=>i.audience==='human'&&i.category==='report'&&(!Object.hasOwn(i,'visibility')||i.visibility==='public')&&/^r\d{3}$/.test(i.slug)).map(i=>({id:i.slug,kind:'report',title:i.title,teaser:state.teasers[i.slug]||'선생님들의 하루에 남은 기록을 함께 읽어 봅니다.',posted_at:i.published_at,issue_date:exactDate(catalog?.issue_dates?.[i.slug]),editorial_date:exactDate(catalog?.editorial_dates?.[i.slug])||exactDate(i.editorial_date)||(i.updated_at!==i.published_at?exactDate(i.updated_at):'')}));
+  state.study=(catalog?.studies||[]).filter(i=>safeId(i.id)&&safeSource(i.source_url)).map(i=>({...i,kind:'study'}));
   render();
   const article=params.get('article'),source=params.get('source');
   if(article===null&&source===null){
