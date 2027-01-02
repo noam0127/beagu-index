@@ -63,11 +63,12 @@ const OLD = '체류 배구공';
   const mcHtml = read('member-card.html');
   const lvHtml = read('levels.html');
   const mcKey = 'js/beagu-member-card-v1.js?v=' + KEY;
-  const pwKey = 'js/beagu-points-widget-v1.js?v=' + KEY;
+  // 2027-01-02: 포인트 위젯 초대 힌트(Lv.0부터 발급) 수정으로 위젯 키가 20270102-invitehint1로 올라갔다.
+  const pwKey = 'js/beagu-points-widget-v1.js?v=20270102-invitehint1';
   check('member-card.html 회원증 JS 키 ' + KEY + ' 정확히 1번', mcHtml.includes(mcKey + '"') && mcHtml.split(mcKey).length === 2);
   check('member-card.html 옛 회원증 JS 키(20261230-v202238p) 잔존 0', !mcHtml.includes('js/beagu-member-card-v1.js?v=20261230-v202238p'));
-  check('levels.html 포인트 위젯 키 ' + KEY + ' 정확히 1번', lvHtml.includes(pwKey + '"') && lvHtml.split(pwKey).length === 2);
-  check('levels.html 옛 포인트 위젯 키(polish1·v202238p) 잔존 0', !lvHtml.includes('js/beagu-points-widget-v1.js?v=20270101-polish1') && !lvHtml.includes('js/beagu-points-widget-v1.js?v=20261230-v202238p'));
+  check('levels.html 포인트 위젯 키 20270102-invitehint1 정확히 1번', lvHtml.includes(pwKey + '"') && lvHtml.split(pwKey).length === 2);
+  check('levels.html 옛 포인트 위젯 키(label1·polish1·v202238p) 잔존 0', !lvHtml.includes('js/beagu-points-widget-v1.js?v=20270101-label1') && !lvHtml.includes('js/beagu-points-widget-v1.js?v=20270101-polish1') && !lvHtml.includes('js/beagu-points-widget-v1.js?v=20261230-v202238p'));
   const helper = read('tests/helpers/member-stage2-contract.cjs');
   check('헬퍼: label1 → 이전 키 역매핑(회원증·포인트 위젯)', helper.includes('js/beagu-member-card-v1.js?v=20270101-label1"') && helper.includes('js/beagu-points-widget-v1.js?v=20270101-label1"') && helper.includes('js/beagu-points-widget-v1.js?v=20270101-polish1"'));
   check('다른 파일 키 변경 없음(위젯·레벨 상태·참여 인증 키 유지)', mcHtml.includes('js/beagu-participation-auth-v2.js?v=20261230-v202238p') && lvHtml.includes('js/beagu-level-state-v1.js?v=20261230-v202238p'));
