@@ -717,7 +717,7 @@ html body.beagu-page-report #mainContent #reportSchoolBasics #reportReferenceFac
 <script src="js/beagu-school-subscription-v1.js?v=20270102-menu2"></script>
 <script src="js/school-search-card-v1.js?v=20270101-tiers2"></script>
 <script src="js/promotion-designation-extended-v1.js?v=20270101-tiers2"></script>
-<script src="js/transfer-tier-v1.js?v=20270102-reportfix1"></script>
+<script src="js/transfer-tier-v1.js?v=20270102-tierlabel1"></script>
 <script src="js/school-view-counts-v1.js?v=20261220-owner1"></script>
 <script src="js/percentile-chart.js?v=20261031-independent5b"></script>
 <script src="js/beagu-school-stars-v1.js?v=20261231-v202243stars1"></script>
@@ -2928,7 +2928,7 @@ html body.beagu-page-report #mainContent #reportSchoolBasics #reportReferenceFac
     if(state.tier<1)return {value:'🔒 LV.1',note:''};
     if(!helper||!helper.isLoaded?.())return {value:'확인 중',note:''};
     const rec=helper.get?.(schoolId),entry=rec&&Array.isArray(rec.entries)&&rec.entries.length?(helper.latestEntry?helper.latestEntry(rec):rec.entries[0]):null;
-    if(!entry)return {value:'확인된 자료 없음',note:''};
+    if(!entry)return {value:'미확인',note:''};
     return {value:helper.labelFor?helper.labelFor(entry):('📍 '+entry.tier+'급지 · '+entry.school_year),note:String(entry.school_year||'')+'학년도 기준 · 2027 현행 값 아님 · 승진가산점과 별개',title:helper.titleFor?helper.titleFor(rec,entry):'',trigger:{schoolId:String(schoolId||''),badge:String(entry.tier||'')+'|'+String(entry.school_year||'')}};
   }
   // v2.02.45b(추가 예방): regulations[sido].promotion 은 status==='verified_official'(강원·경남·경북·대구·부산)만 공식 원문 링크로 활성화.

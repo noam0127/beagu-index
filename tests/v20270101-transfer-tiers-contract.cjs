@@ -22,7 +22,8 @@ const check = (name, cond, extra) => { if (!cond) { console.error('FAIL ' + name
 
 const KEY = '20270101-tiers2';
 // v2.02.45c(2027-01-02): transfer-tier-v1.js만 「자료 없는 학교도 전보 급지 행을 표시」로 고쳐 별도 키로 올렸다.
-const TT_KEY = '20270102-reportfix1';
+// v2.02.47 후보(석담님 2027-01-02 12:53·12:55 지시): 빈 값 문구를 「확인된 자료 없음」→「미확인」으로 줄여 transfer-tier-v1.js 키를 다시 올렸다.
+const TT_KEY = '20270102-tierlabel1';
 const TT = JSON.parse(read('data/transfer-tiers-v1.json'));
 const DIR = JSON.parse(read('data/public-compare-school-directory-v1.json')).rows;
 const dirById = new Map(DIR.map((r) => [r[0], r]));
@@ -225,11 +226,13 @@ function loadMjs(src, names) {
   check('지역찾기: 승진 가산점 정렬 min 2', rf.includes('promotion_designation:2') && !rf.includes('promotion_designation:0'));
 }
 
-// ── 4b. v2.02.45c: 급지 자료 없는 학교의 「전보 급지 · 확인된 자료 없음」 행 ──────────────
+// ── 4b. v2.02.45c→v2.02.47 후보: 급지 자료 없는 학교의 「전보 급지 · 미확인」 행 ──────────────
 {
   const js = read('js/transfer-tier-v1.js');
   check('클라이언트 v2.02.45c: 자료 로드 전에는 단정하지 않는다(if(!isLoaded()) return false)', js.includes('if(!isLoaded())return false;') && js.includes('if(level<1||!id)return false;'));
-  check('클라이언트 v2.02.45c: 급지 자료가 없으면 승진 행 옆에 「전보 급지」 행 + 「확인된 자료 없음」(툴팁)', js.includes("s.className='glory-fact-value glory-context-value beagu-transfer-tier-empty';") && js.includes("s.textContent=text||'확인된 자료 없음';") && js.includes('공개된 전보 급지 자료가 없는 학교입니다'));
+  check('클라이언트 v2.02.47 후보: 급지 자료가 없으면 승진 행 옆에 「전보 급지」 행 + 「미확인」 (툴팁 원문 유지)', js.includes("s.className='glory-fact-value glory-context-value beagu-transfer-tier-empty';") && js.includes("s.textContent=text||'미확인';") && js.includes('공개된 전보 급지 자료가 없는 학교입니다') && !js.includes("text||'확인된 자료 없음'"));
+  const srReport = read('school-report.html');
+  check('상세 v2.02.47 후보: 전보 급지 자료 없음 = 「미확인」 · 학교알리미 기본정보의 「확인된 자료 없음」은 유지', srReport.includes("if(!entry)return {value:'미확인',note:''};") && srReport.includes("lines.push(label+': 확인된 자료 없음')"));
   check('클라이언트 v2.02.45c: 자료 없는 행은 data-beaguTransferTierEmpty=1 · 버튼 없음(강조 텍스트) · 승진 행 앞 삽입', js.includes("row.className='glory-fact glory-context-row beagu-transfer-tier-meta'+(entry?'':' beagu-transfer-tier-meta-empty');") && js.includes("row.dataset.beaguTransferTierEmpty='1';") && js.includes('promoRow.parentNode.insertBefore(row,promoRow);'));
   check('클라이언트 v2.02.45c: 압축 피드 소속 줄 배지는 자료가 있을 때만(if(aff&&entry))', js.includes('if(aff&&entry){'));
 }
@@ -248,7 +251,7 @@ function loadMjs(src, names) {
     const h = read(file);
     check('캐시 키 ' + KEY + ' — ' + file + ' (' + tags.length + ')', tags.every((t) => h.includes(t) && h.split(t).length === 2), tags.filter((t) => !h.includes(t)));
   }
-  const olds = ['js/school-search-card-v1.js?v=20261230-v202238p', 'js/promotion-designation-extended-v1.js?v=20261230-v202238p', 'js/personal-discovery-ui-v1.js?v=20261230-v202238p', 'js/beagu-home-topic-rows-v1.js?v=20261230-v202238p', 'js/level-search.js?v=20270101-rename38', 'js/region-personal-feed-v1.js?v=0f740b320c84', 'js/school-search-card-v1.js?v=20270101-tiers1', 'js/promotion-designation-extended-v1.js?v=20270101-tiers1', 'js/personal-discovery-ui-v1.js?v=20270101-tiers1', 'js/beagu-home-topic-rows-v1.js?v=20270101-tiers1', 'js/level-search.js?v=20270101-tiers1', 'js/region-personal-feed-v1.js?v=20270101-tiers1', 'js/transfer-tier-v1.js?v=20270101-tiers1', 'js/transfer-tier-v1.js?v=20270101-tiers2'];
+  const olds = ['js/school-search-card-v1.js?v=20261230-v202238p', 'js/promotion-designation-extended-v1.js?v=20261230-v202238p', 'js/personal-discovery-ui-v1.js?v=20261230-v202238p', 'js/beagu-home-topic-rows-v1.js?v=20261230-v202238p', 'js/level-search.js?v=20270101-rename38', 'js/region-personal-feed-v1.js?v=0f740b320c84', 'js/school-search-card-v1.js?v=20270101-tiers1', 'js/promotion-designation-extended-v1.js?v=20270101-tiers1', 'js/personal-discovery-ui-v1.js?v=20270101-tiers1', 'js/beagu-home-topic-rows-v1.js?v=20270101-tiers1', 'js/level-search.js?v=20270101-tiers1', 'js/region-personal-feed-v1.js?v=20270101-tiers1', 'js/transfer-tier-v1.js?v=20270101-tiers1', 'js/transfer-tier-v1.js?v=20270101-tiers2', 'js/transfer-tier-v1.js?v=20270102-reportfix1'];
   const htmlFiles = fs.readdirSync(root).filter((f) => f.endsWith('.html'));
   check('옛 캐시 키 잔존 0', !htmlFiles.some((f) => olds.some((o) => read(f).includes(o))), htmlFiles.filter((f) => olds.some((o) => read(f).includes(o))));
 
