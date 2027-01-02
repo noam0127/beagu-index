@@ -5,7 +5,7 @@ const code=fs.readFileSync('js/beagu-culture-magazine-v1.js','utf8');
 new Function(code);
 const start=code.indexOf('const cmsIssue='),end=code.indexOf('function cmsSetCanonical',start);
 assert.ok(start>=0&&end>start);
-const {cmsRoute,cmsDate,cmsNormalize}=new Function(code.slice(start,end)+'\nreturn {cmsRoute,cmsDate,cmsNormalize}')();
+const {cmsRoute,cmsDate,cmsNormalize}=new Function(code.slice(code.indexOf('const exactDate='),code.indexOf('const editorialDate='))+code.slice(start,end)+'\nreturn {cmsRoute,cmsDate,cmsNormalize}')();
 const route=s=>cmsRoute(new URLSearchParams(s));
 assert.deepEqual(route('issue=31'),{kind:'detail',issue:31});
 assert.deepEqual(route('article=r031'),{kind:'detail',issue:31});
