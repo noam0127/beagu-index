@@ -17,9 +17,9 @@ const check = (name, cond, extra) => {
   passed += 1;
 };
 
-const TOUR_KEY = '20270102-menu1';
+const TOUR_KEY = '20270102-menu2';
 const DWELL_KEY = '20270101-dwell4';
-const WIDGET_KEY = '20270102-menu1';
+const WIDGET_KEY = '20270102-menu2';
 const SKINS_KEY = '20261231-v202243';
 
 const htmlFiles = fs.readdirSync(root).filter((f) => f.endsWith('.html')).sort();
@@ -33,6 +33,7 @@ const withWidget = htmlFiles.filter((f) => read(f).includes(widgetTag));
 
 const tourJs = read('js/beagu-first-visit-tour-v1.js');
 const tourCss = read('styles/beagu-first-visit-tour-v1.css');
+const pocketCss = read('styles/beagu-pocket-court-v2.css');
 const dwellJs = read('js/beagu-dwell-ball-v1.js');
 const widgetJs = read('js/beagu-bolly-widget-v1.js');
 const widgetCss = read('styles/beagu-bolly-widget-v1.css');
@@ -100,6 +101,8 @@ const memberCss = read('styles/beagu-member-card-v1.css');
   check('하단 버튼 한 줄: 그리드 + 버튼 flex:0 0 auto·width:auto·white-space:nowrap (home.html 전역 button{width:100%} 차단)', tourCss.includes('.beagu-tour-foot{display:grid;grid-template-columns:auto minmax(0,1fr) auto;') && /\.beagu-tour-btn\{[^}]*flex:0 0 auto;width:auto;/.test(tourCss) && /\.beagu-tour-btn\{[^}]*white-space:nowrap;word-break:keep-all/.test(tourCss));
   check('대상 위치에 따라 위아래 전환과 동작 줄이기',tourJs.includes('var below=vh-r.bottom>=r.top')&&tourCss.includes('prefers-reduced-motion:reduce'));
   check('안내 멈춤 시 문서 표식 정리(data-beagu-tour-open) 유지', tourJs.includes("document.documentElement.removeAttribute('data-beagu-tour-open')"));
+  check('데스크탑 카드는 모바일 배치로 떨어지지 않는다(모바일 판정 = 서랍 + 메뉴 모바일 배치, 대상이 오른쪽이면 왼쪽에)', tourJs.includes("if(!pocketDialog())return false;") && tourJs.includes("window.BeaguMobileLayout||window.matchMedia('(max-width: 768px)')") && tourJs.includes('var left=!side&&state.phase!==') && tourJs.includes("classList.toggle('is-mobile',!side&&!left)"));
+  check('서랍 헤더: 브랜드·회원증·닫기 줄지도 늘지도 않음(「배구지수」가 회원증 밑에 깔리던 문제)', pocketCss.includes('.bsm-brand{flex:0 0 auto;') && /:is\([^)]*\) \.bsm-member\{\n flex:0 0 auto;/.test(pocketCss) && pocketCss.includes('.bsm-close{flex:0 0 44px;width:44px;max-width:44px;min-width:44px;'));
 }
 
 console.log('PASS: v2.02.44 tourfix contract (' + passed + ' checks)');

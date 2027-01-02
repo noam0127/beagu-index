@@ -4,7 +4,7 @@ const fs=require('node:fs'),path=require('node:path');
 const root=path.resolve(__dirname,'../..');
 const routes=['member-card.html','home.html','region-finder.html','statistics.html','index.html','participate.html','survey.html','culture-reports.html','recent-schools.html','guide.html','challenge.html','games.html','honor-hall.html','school-mbti.html','store.html'];
 const labels=['회원증','학교 찾기','지역별 학교 목록','학교·지역 비교','볼리에게 묻기','설문 참여','설문 결과·참여 현황','교직문화 리포트','내 기록','이용 안내','참여 인증·동료 초대','미니게임','학교 훈장·게임 순위','재미로 보는 학교 유형','배구공 상점'];
-const rev='20270102-menu1';
+const rev='20270102-menu2';
 const modelTag='<script defer src="js/beagu-school-menu-v1.js?v='+rev+'"></script>';
 function checkModel(){
  const src=fs.readFileSync(path.join(root,'js/beagu-school-menu-v1.js'),'utf8');

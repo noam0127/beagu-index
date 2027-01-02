@@ -43,7 +43,12 @@ async function check({name,width,height=width<600?596:780,login=false,level=2,re
     hidden:rows.filter(a=>a.offsetHeight===0).map(a=>a.dataset.schoolRoute),active:n.querySelector('[aria-current=page]')?.dataset.schoolRoute,
     overflow:panel.scrollWidth-panel.clientWidth,width:panel.getBoundingClientRect().width,more:n.querySelector('details').open,
     sections:n.querySelectorAll('.beagu-subscription-section').length,
-    moreBottom:n.querySelector('summary').getBoundingClientRect().bottom};
+    moreBottom:n.querySelector('summary').getBoundingClientRect().bottom,
+    // 헤더 줄: 「배구지수」 글자가 회원증 알약 밑으로 깔리지 않고, 닫기 버튼이 늘어나지 않는다.
+    brandRight:(()=>{const b=n.querySelector('.bsm-brand');if(!b)return null;const rg=document.createRange();rg.selectNodeContents(b);return rg.getBoundingClientRect().right;})(),
+    memberLeft:n.querySelector('.bsm-member')?.getBoundingClientRect().left??null,
+    memberOverflow:(()=>{const m=n.querySelector('.bsm-member');return m?m.scrollWidth-m.clientWidth:0;})(),
+    closeW:n.querySelector('.bsm-close')?.getBoundingClientRect().width??null};
   });
   assert.deepEqual(data.keys,keys);assert.deepEqual(data.labels,labels);assert.deepEqual(data.paths,targets.map(t=>t&&t+'.html'));
   assert.equal(data.sections,0);assert.equal(data.recent,!login,'member gate');
@@ -51,6 +56,9 @@ async function check({name,width,height=width<600?596:780,login=false,level=2,re
   const expected=keys[targets.indexOf(name)]||(name==='school-qa'?'chat':undefined);
   if(expected)assert.equal(data.active,expected,'active');
   assert.ok(data.overflow<2,'horizontal overflow '+data.overflow);
+  assert.ok(data.brandRight==null||data.memberLeft==null||data.brandRight<=data.memberLeft+0.5,'brand overlaps member '+data.brandRight+' '+data.memberLeft);
+  assert.ok(data.memberOverflow<1,'member label clipped '+data.memberOverflow);
+  if(mobile)assert.ok(Math.abs(data.closeW-44)<1,'close button width '+data.closeW);
   assert.ok(Math.abs(data.width-(mobile?Math.min(width*.82,320):232))<1,'panel width '+data.width);
   if(width===360&&!data.more)assert.ok(data.moreBottom<=height,'more offscreen '+data.moreBottom);
   if(replay)await shot(page,id);
@@ -151,12 +159,13 @@ async function lateNotice(){
 
 (async()=>{
  await new Promise(r=>server.listen(0,'127.0.0.1',r));origin='http://127.0.0.1:'+server.address().port;
- browser=await chromium.launch({args:['--no-sandbox','--disable-gpu'],executablePath:process.env.BEAGU_CHROMIUM_PATH||undefined});
+ browser=await chromium.launch({args:['--no-sandbox','--disable-gpu','--disable-dev-shm-usage'],executablePath:process.env.BEAGU_CHROMIUM_PATH||undefined});
  const queue=[{name:'guide',width:360,login:true,replay:true},{name:'index',width:360,replay:true},
   {name:'school-qa',width:1280,login:true,replay:true},{name:'about',width:1152,height:560,replay:true},
   {name:'survey',width:360,login:true,level:0,replay:true,rotate:true},{name:'home',width:320,height:568,replay:true}];
  if(process.env.BEAGU_ALL_MENU_PAGES)for(const name of pages)for(const width of [360,1280])queue.push({name,width});
- await Promise.all(Array.from({length:4},async()=>{while(queue.length)await check(queue.shift());}));
+ // 4 동시 Chromium 에서 렌더러가 메모리로 죽는 환경(about 1152×560)이 있어 2개씩 돈다.
+ await Promise.all(Array.from({length:2},async()=>{while(queue.length)await check(queue.shift());}));
  await lateNotice();
  console.log('School menu & tour:',passes,'passed,',errors.length,'failed.',pages.length,'root pages.');
  if(errors.length)process.exitCode=1;

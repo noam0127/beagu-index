@@ -44,7 +44,9 @@ function stepsFor(nav,replay){
 }
 function stored(){try{return localStorage.getItem(KEY);}catch(e){return null;}}
 function remember(reason){try{localStorage.setItem(KEY,JSON.stringify({done:true,closedAt:new Date().toISOString(),step:state.index,reason:reason||'done'}));}catch(e){}}
-function isMobile(){return !!pocketDialog();}
+/* 모바일 안내는 서랍이 실제로 있고 메뉴가 모바일 배치일 때만이다 — 데스크탑에서 남은 서랍 하나로
+   카드가 모바일 배치(하단 중앙)로 떨어지지 않도록 메뉴와 같은 판정(BeaguMobileLayout)을 함께 본다. */
+function isMobile(){if(!pocketDialog())return false;try{return (window.BeaguMobileLayout||window.matchMedia('(max-width: 768px)')).matches;}catch(e){return true;}}
 function reduced(){try{return window.matchMedia('(prefers-reduced-motion: reduce)').matches;}catch(e){return false;}}
 function svg(path){var ns='http://www.w3.org/2000/svg',s=document.createElementNS(ns,'svg');s.setAttribute('viewBox','0 0 24 24');s.setAttribute('fill','none');s.setAttribute('stroke','currentColor');s.setAttribute('stroke-width','2');s.setAttribute('stroke-linecap','round');s.setAttribute('stroke-linejoin','round');s.setAttribute('aria-hidden','true');var p=document.createElementNS(ns,'path');p.setAttribute('d',path);s.appendChild(p);return s;}
 function visible(el){if(!el||!el.getBoundingClientRect)return false;var r=el.getBoundingClientRect();if(r.width<=0||r.height<=0)return false;try{var cs=window.getComputedStyle(el);if(cs.display==='none'||cs.visibility==='hidden')return false;}catch(e){}return true;}
@@ -128,14 +130,15 @@ function place(){
  el.spot.style.width=Math.round(r.width+pad*2)+'px';el.spot.style.height=Math.round(r.height+pad*2)+'px';
  el.card.classList.add('has-spot');
  var side=vw-r.right>=346&&state.phase!=='menu';
- var cw=Math.min(360,side?vw-r.right-58:vw-24);
- var cl=side?r.right+46:(vw-cw)/2,ct=0;
+ var left=!side&&state.phase!=='menu'&&r.left>=346; /* 데스크탑에서 대상이 오른쪽에 있어도 모바일 카드로 떨어뜨리지 않고 왼쪽에 둔다 */
+ var cw=Math.min(360,side?vw-r.right-58:left?r.left-58:vw-24);
+ var cl=side?r.right+46:left?r.left-cw-46:(vw-cw)/2,ct=0;
  var below=vh-r.bottom>=r.top;
- el.card.classList.toggle('is-mobile',!side);
+ el.card.classList.toggle('is-mobile',!side&&!left);
  el.card.style.width=cw+'px';
- el.card.style.maxHeight=Math.max(80,side?vh-24:Math.max(r.top,vh-r.bottom)-56)+'px';
+ el.card.style.maxHeight=Math.max(80,(side||left)?vh-24:Math.max(r.top,vh-r.bottom)-56)+'px';
  var ch=el.card.offsetHeight;
- if(side)ct=Math.max(12,Math.min(vh-ch-12,r.top+r.height/2-ch/2));
+ if(side||left)ct=Math.max(12,Math.min(vh-ch-12,r.top+r.height/2-ch/2));
  else ct=below?Math.max(r.bottom+44,vh-12-ch):Math.min(12,r.top-ch-44);
  el.card.style.left=Math.round(cl)+'px';
  el.card.style.top=Math.max(0,Math.round(ct))+'px';
