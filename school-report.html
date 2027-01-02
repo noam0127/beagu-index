@@ -522,7 +522,7 @@ body.beagu-page-report .approved-summary .d50 .d50-end{padding-top:12px;border-t
 html body.beagu-page-report #mainContent #reportSchoolBasics #reportReferenceFacts .report-reference-grid{grid-template-columns:repeat(2,minmax(0,1fr))!important}
 html body.beagu-page-report #mainContent #reportSchoolBasics #reportReferenceFacts .report-reference-item:last-child{grid-column:auto!important}
 </style>
-<link rel="stylesheet" href="styles/beagu-report-a1-layout-v1.css?v=20270102-reportfix1">
+<link rel="stylesheet" href="styles/beagu-report-a1-layout-v1.css?v=20270103-reportdesk1">
 <link rel="stylesheet" href="styles/beagu-first-visit-tour-v1.css?v=20270102-menu2"></head>
 <body class="beagu-ui-page beagu-page-report">
 <a class="beagu-skip-link" href="#main-content">본문으로 건너뛰기</a>
@@ -721,7 +721,7 @@ html body.beagu-page-report #mainContent #reportSchoolBasics #reportReferenceFac
 <script src="js/school-view-counts-v1.js?v=20261220-owner1"></script>
 <script src="js/percentile-chart.js?v=20261031-independent5b"></script>
 <script src="js/beagu-school-stars-v1.js?v=20261231-v202243stars1"></script>
-<script src="js/beagu-card-report-analysis-v1.js?v=20270101-rename38"></script>
+<script src="js/beagu-card-report-analysis-v1.js?v=20270103-reportdesk1"></script>
 <script src="js/beagu-report-action-dock-v1.js?v=20261216-together-r2"></script>
 <script src="js/master-percentiles-v1.2.js?v=20261120-all-regions-parser1"></script>
 <script type="application/json" id="embeddedCatalog">{
@@ -1647,7 +1647,7 @@ html body.beagu-page-report #mainContent #reportSchoolBasics #reportReferenceFac
 <script src="js/public-metric-drilldown-v1.js?v=596-address-only-20261211"></script>
 <script src="js/public-metric-compare-v1.js?v=nearby-904fda1a4b11"></script>
 <script src="js/public-school-basics-2026-v1.js?v=20261214-home-integration-r1"></script>
-<link rel="stylesheet" href="styles/school-discovery-v1.css?v=nearby-lv3a1">
+<link rel="stylesheet" href="styles/school-discovery-v1.css?v=20270103-reportdesk1">
 <link rel="stylesheet" href="styles/beagu-home-feed-card-v1.css?v=nearby-f65e0cdd8bee">
 <link rel="stylesheet" href="styles/beagu-feed-card-deco-v1.css?v=20261228-v202233b">
 <script src="js/home-feed-percentile-mean-v1.js?v=20261215-compact-feed-r1"></script>
@@ -1939,7 +1939,7 @@ html body.beagu-page-report #mainContent #reportSchoolBasics #reportReferenceFac
     const body=visible.map(r=>'<details class="d50-row db-topic"><summary>'+ui.domainTitle(r.label)+
       '<span class="d50-meaning">'+r.meaning+'</span>'+ui.scoreLine(r,2026,cols)+'</summary><p>'+r.help+'</p></details>').join('');
     return body?'<section class="beagu-report-domain-chart d50 db-layout" data-domain26 aria-label="2026년 분야별 지수">'+
-      '<h5>2026년 분야별 지수 · R4</h5><p class="d50-intro">기존 R4 산식으로 계산한 점수입니다. 점수가 높을수록 교사 부담이 큽니다. 분야를 눌러 해석을 확인하세요.</p>'+
+      '<h5>분야별 지수</h5>'+
       cols.heading+body+cols.sizeNote+ui.rankNote()+'</section>':'';
   }
   // Only the signed school read chooses a scoring variant. Never fill an
@@ -3167,11 +3167,8 @@ html body.beagu-page-report #mainContent #reportSchoolBasics #reportReferenceFac
     const historicalYears=recordedReportYears().concat([2023,2024,2025].filter(y=>{const p=num(yearData(y).percentile);return p!==null&&p>=0&&p<=100;}));
     window.BeaguSchoolSearchCard.updateRecordedYears($('reportBasicCard'),[...new Set(historicalYears)],state.tier);
     renderReportReferenceFacts();
-    if(!anonymous){
-      const note=document.createElement('p');note.className='report-percentile-note';
-      note.textContent='백분위가 있는 연도만 평균합니다. 0%도 포함합니다.';
-      $('reportBasicCard').querySelector('.glory-score-row')?.after(note);
-    }
+    // #140(석담님 2027-01-02 20:44 「당연한 텍스트는 모두 삭제」): 「백분위가 있는 연도만 평균합니다. 0%도 포함합니다.」
+    // 안내문은 지웠다. 같은 내용은 제목의 title(접근성 이름)에만 남아 있다.
     if(anonymous){
       resetHistory();
       clearReportEnhancements();
@@ -3217,8 +3214,9 @@ html body.beagu-page-report #mainContent #reportSchoolBasics #reportReferenceFac
       const complete=state.publicParticipationByYear[String(year)] instanceof Set;
       return {year,value:null,status:history.includes(year)?'조사 기록 있음 · 지수 없음':failed?'조회 실패':complete?'미참여':'자료 없음'};
     });
-    summary.textContent='2023~2026년 · 배구지수 확인 가능 '+entries.filter(e=>e.status==='value').length+'개 연도';
-    summary.hidden=false;
+    // #140: 「2023~2026년 · 배구지수 확인 가능 N개 연도」 — 차트가 이미 보여 주는 당연한 문구라 넣지 않는다.
+    summary.textContent='';
+    summary.hidden=true;
     const markup=analysis.historyMarkup(entries);
     if(markup){graph.innerHTML=markup;graph.hidden=false;graph.removeAttribute('aria-hidden');}
     }catch(e){console.warn('역대 백분위 그래프 표시 실패',e);graph.replaceChildren();graph.hidden=true;graph.setAttribute('aria-hidden','true');}
@@ -3942,7 +3940,7 @@ function r8EditionLines(selection,receivedAt){
 <script defer src="js/beagu-christmas-brand-v1.js?v=20261225-xmas1"></script>
 <script defer src="js/beagu-bolly-widget-v1.js?v=20270102-menu2"></script>
 <script defer src="js/beagu-first-visit-tour-v1.js?v=20270102-menu2"></script>
-<script defer src="js/beagu-dwell-ball-v1.js?v=20270101-dwell4"></script>
-<script defer src="js/beagu-report-a1-layout-v1.js?v=20270102-reportfix1"></script>
+<script defer src="js/beagu-dwell-ball-v1.js?v=20270103-dwell5"></script>
+<script defer src="js/beagu-report-a1-layout-v1.js?v=20270103-reportdesk1"></script>
 </body>
 </html>

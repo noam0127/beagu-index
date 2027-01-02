@@ -83,6 +83,10 @@
     '.beagu-sb-ball{display:none!important}',
     '.beagu-db-ball{position:fixed;left:0;top:0;width:44px;height:44px;padding:2px;margin:0;border:0;border-radius:50%;background:radial-gradient(circle at 34% 28%,#ffffff 0%,#fff6d5 58%,#f1c232 100%);box-shadow:0 6px 16px rgba(18,45,83,.36),inset 0 0 0 2px rgba(23,50,92,.9);cursor:pointer;z-index:1900;pointer-events:auto;touch-action:none;user-select:none;-webkit-user-select:none;-webkit-tap-highlight-color:transparent;will-change:transform;display:flex;align-items:center;justify-content:center;box-sizing:border-box}',
     '.beagu-db-ball svg{display:block;width:38px;height:38px;pointer-events:none}',
+    // #140(석담님 2027-01-02 20:47 「체류 배구공 주변을 클릭해도 배구공을 줍게 해줘」): 보이는 공(44×44) 사방으로
+    // 14px 투명 히트박스를 펼쳐 총 72×72px 안의 누름·클릭도 공으로 잡는다(::before도 누르면 원래 버튼의 몫).
+    // 공을 못 맞추고 빗나간 클릭이 아래 페이지 버튼·링크로 새는 것도 이 영역 안에서는 막는다.
+    '.beagu-db-ball::before{content:"";position:absolute;inset:-14px;border-radius:50%;background:transparent;pointer-events:auto}',
     '.beagu-db-ball:hover{box-shadow:0 8px 20px rgba(18,45,83,.42),inset 0 0 0 2px rgba(23,50,92,.95)}',
     '.beagu-db-ball:focus-visible{outline:3px solid #7fb0ff;outline-offset:2px}',
     '.beagu-db-ball.is-still{animation:beaguDbStillIn .55s ease both}',

@@ -134,7 +134,7 @@
 
   var st = {
     built: false, inSync: false, dirty: false, scheduled: false,
-    tier: 0, schoolId: '', demo: false, latestLoading: false,
+    tier: 0, schoolId: '', demo: false, latestLoading: false, historyStatus: '',
     tab: 'basic', yearTab: null, filter: null, search: '', searchRaw: '',
     expectToggle: new Map(), lastPanel: undefined, pendingScroll: false, refreshKey: '',
     avgDynamic: {}, flashTimer: null
@@ -193,8 +193,10 @@
     colCenter.setAttribute('aria-label', '3기준·8분야 부담 지수');
     colCenter.innerHTML =
       '<div id="reportA1CenterHead">' +
-        '<h2>3기준·8분야 부담 지수</h2>' +
-        '<p>항목을 누르면 오른쪽 ‘역대 설문결과’에서 연결된 설문 문항만 모아 보여 줍니다. 점수가 높을수록 부담이 큽니다.</p>' +
+        '<div class="a1-head-row">' +
+          '<h2>3기준·8분야 부담 지수</h2>' +
+          '<button type="button" class="a1-info-btn" id="reportA1CenterInfo" data-a1-info="center" aria-expanded="false" aria-controls="reportA1InfoPop" aria-label="지수 읽는 방법과 기준 안내" title="지수 읽는 방법과 기준 안내">ⓘ</button>' +
+        '</div>' +
       '</div>' +
       '<div id="reportA1CenterCharts" hidden></div>' +
       '<div id="reportA1CenterLock" hidden></div>' +
@@ -207,8 +209,9 @@
     colRight.setAttribute('aria-label', '역대 설문결과');
     colRight.innerHTML =
       '<div id="reportA1RightHead">' +
-        '<div class="a1-right-top"><h2>역대 설문결과</h2></div>' +
-        '<p class="a1-right-sub">연도를 고르고 문항을 검색하면 우리 학교의 공개된 결과를 볼 수 있습니다.</p>' +
+        '<div class="a1-right-top"><h2>역대 설문결과</h2>' +
+          '<button type="button" class="a1-info-btn" id="reportA1HistoryInfo" data-a1-info="history" aria-expanded="false" aria-controls="reportA1InfoPop" aria-label="역대 설문결과 이용 안내" title="역대 설문결과 이용 안내">ⓘ</button>' +
+        '</div>' +
         '<div id="reportA1YearTabs" role="tablist" aria-label="역대 설문 연도"></div>' +
         '<div id="reportA1SearchWrap">' +
           '<label class="sr-only" for="reportA1Search">역대 설문 문항 검색</label>' +
@@ -327,6 +330,79 @@
       if (isMobile()) updateMiniBar();
       schedule();
     });
+  }
+
+  /* ────────────────────────── ⓘ 정보 팝오버 (#140) ────────────────────────── */
+  // 석담님 2027-01-02 20:44: 「항목을 누르면~」·「연도를 고르고~」처럼 회색 작은 글씨로 늘어놓던
+  // 이용 안내·해석 주의문을 화면에서 지우고, 머리 제목 옆 ⓘ 버튼을 눌렀을 때만 보여 준다.
+  // 문구 내용은 그대로 보존한다(지운 것이 아니라 접은 것).
+  var INFO_TEXT = {
+    center: [
+      '항목을 누르면 오른쪽 ‘역대 설문결과’에서 연결된 설문 문항만 모아 보여 줍니다.',
+      '점수가 높을수록 교사 부담이 큽니다. 100점 기준입니다.',
+      '2026년은 기존 분야별 지수 산식으로, 2025년은 참여 응답의 영역별 점수 요약으로 계산했습니다.',
+      '%는 비교 집단 내 백분위입니다. 점수 옆에는 전국 백분위를 표시합니다.',
+      '0%부터 매우 낮음 · 20%부터 낮음 · 40%부터 중간 · 60%부터 높음 · 80%부터 매우 높음',
+      '— 는 자료가 없거나 미공개인 경우입니다.',
+      '연도별 문항과 산식이 달라 점수를 직접 비교할 수 없습니다.'
+    ],
+    history: [
+      '연도를 고르고 문항을 검색하면 우리 학교의 공개된 결과를 볼 수 있습니다.'
+    ]
+  };
+  var infoPop = null, infoBtn = null;
+  function ensureInfoPop() {
+    if (infoPop && infoPop.isConnected) return infoPop;
+    infoPop = $('reportA1InfoPop');
+    if (!infoPop) {
+      infoPop = D.createElement('div');
+      infoPop.id = 'reportA1InfoPop';
+      infoPop.className = 'a1-info-pop';
+      infoPop.setAttribute('role', 'tooltip');
+      infoPop.hidden = true;
+      D.body.appendChild(infoPop);
+    }
+    return infoPop;
+  }
+  function placeInfoPop(btn) {
+    if (!infoPop || infoPop.hidden || !btn) return;
+    var r = btn.getBoundingClientRect(), b = infoPop.getBoundingClientRect();
+    var vw = W.innerWidth || D.documentElement.clientWidth || 0, vh = W.innerHeight || D.documentElement.clientHeight || 0;
+    var pad = 10, gap = 8;
+    var left = Math.min(r.left, vw - pad - b.width);
+    if (left < pad) left = pad;
+    var top = r.bottom + gap;
+    if (top + b.height > vh - pad) top = Math.max(pad, r.top - gap - b.height);
+    infoPop.style.left = Math.round(left) + 'px';
+    infoPop.style.top = Math.round(top) + 'px';
+  }
+  function closeInfo() {
+    if (infoPop && !infoPop.hidden) infoPop.hidden = true;
+    if (infoBtn) { infoBtn.setAttribute('aria-expanded', 'false'); infoBtn = null; }
+  }
+  function openInfo(btn) {
+    var lines = INFO_TEXT[btn.getAttribute('data-a1-info')] || [];
+    if (!lines.length) return;
+    if (infoBtn === btn && infoPop && !infoPop.hidden) { closeInfo(); return; }
+    closeInfo();
+    var pop = ensureInfoPop();
+    pop.replaceChildren();
+    lines.forEach(function (t) { var p = D.createElement('p'); p.textContent = t; pop.appendChild(p); });
+    pop.hidden = false;
+    infoBtn = btn;
+    btn.setAttribute('aria-expanded', 'true');
+    placeInfoPop(btn);
+  }
+  function bindInfoPop() {
+    if (bindInfoPop.done) return;
+    bindInfoPop.done = true;
+    D.addEventListener('click', function (e) {
+      var btn = e.target && e.target.closest ? e.target.closest('[data-a1-info]') : null;
+      if (btn) { if (e.preventDefault) e.preventDefault(); openInfo(btn); return; }
+      if (infoPop && !infoPop.hidden && !(e.target && e.target.closest && e.target.closest('#reportA1InfoPop'))) closeInfo();
+    });
+    D.addEventListener('keydown', function (e) { if (e.key === 'Escape' && infoPop && !infoPop.hidden) closeInfo(); });
+    W.addEventListener('resize', function () { if (infoBtn) placeInfoPop(infoBtn); });
   }
 
   /* ────────────────────────── 2026 3기준 전국·시도 공개 표 ────────────────────────── */
@@ -657,18 +733,62 @@
   }
 
   /* ────────────────────────── 가운데 차트 옮기기 · 장식 ────────────────────────── */
-  function buildChartCard(year) {
-    var wrap = D.createElement('div');
-    wrap.className = 'a1-chart-card approved-summary';
-    wrap.dataset.a1Year = String(year);
-    wrap.dataset.a1Chart = 'measures';
-    var tags = D.createElement('div');
-    tags.className = 'a1-chart-tags';
-    tags.innerHTML = '<span class="a1-chip a1-chip-school">우리 학교 점수</span>' +
-      '<span class="a1-chip a1-chip-year">' + year + '년</span>' +
-      (year === 2025 ? '<span class="a1-chip a1-chip-ref">전국·지역 참고 배지</span>' : '');
-    wrap.appendChild(tags);
-    return wrap;
+  // #140(석담님 2027-01-02 20:46 「2026, 2025, 2024, 2023 모두 볼 수 있게 하되 2026을 기본으로 펼쳐놓아」):
+  // 가운데 분야별 지수는 연도별 접힘/펼침(details.a1-year-panel) 4개다.
+  //  - 2026년만 기본 펼침, 나듬 연도는 접어 둔다(누르면 펼쳐진다).
+  //  - 2024·2023년은 공개 승인된 분야별 지수가 없다(자료는 백분위만 있다) → 「자료 없음」을 사실대로 적는다.
+  var CHART_YEARS = [2026, 2025, 2024, 2023];
+  function yearPanel(year) {
+    var host = $('reportA1CenterCharts');
+    if (!host) return null;
+    var sel = ':scope > details.a1-year-panel[data-a1-year="' + year + '"]';
+    var panel = host.querySelector(sel);
+    if (panel) return panel;
+    panel = D.createElement('details');
+    panel.className = 'a1-chart-card a1-year-panel approved-summary';
+    panel.dataset.a1Year = String(year);
+    panel.dataset.a1Chart = 'measures';
+    if (year === 2026) panel.open = true; // 2026년 기본 펼침
+    var summary = D.createElement('summary');
+    summary.className = 'a1-year-summary';
+    summary.innerHTML = '<span class="a1-year-title">' + year + '년 분야별 지수</span>';
+    panel.appendChild(summary);
+    var body = D.createElement('div');
+    body.className = 'a1-year-body';
+    panel.appendChild(body);
+    // 연도 순서: 2026 → 2025 → 2024 → 2023
+    var next = null, nodes = host.querySelectorAll(':scope > details.a1-year-panel');
+    for (var i = 0; i < nodes.length; i++) {
+      if (Number(nodes[i].dataset.a1Year) < year) { next = nodes[i]; break; }
+    }
+    if (next) host.insertBefore(panel, next); else host.appendChild(panel);
+    return panel;
+  }
+  function markYearEmpty(year, text) {
+    var panel = yearPanel(year);
+    if (!panel) return;
+    var body = panel.querySelector('.a1-year-body');
+    if (body.querySelector('.beagu-report-domain-chart')) return;
+    var p = body.querySelector('.a1-year-empty');
+    if (!p) {
+      body.replaceChildren();
+      p = D.createElement('p');
+      p.className = 'a1-year-empty';
+      body.appendChild(p);
+    }
+    if (p.textContent !== text) p.textContent = text;
+  }
+  function orderYearPanels(host) {
+    var cur = [];
+    Array.prototype.forEach.call(host.children, function (n) {
+      if (n.tagName === 'DETAILS' && n.classList.contains('a1-year-panel')) cur.push(Number(n.dataset.a1Year));
+    });
+    var same = cur.length === CHART_YEARS.length && cur.every(function (v, i) { return v === CHART_YEARS[i]; });
+    if (same) return;
+    CHART_YEARS.forEach(function (y) {
+      var p = host.querySelector(':scope > details.a1-year-panel[data-a1-year="' + y + '"]');
+      if (p) host.appendChild(p);
+    });
   }
 
   function tidyApprovedSummary(sum) {
@@ -689,11 +809,11 @@
       return;
     }
     // 권한 하락·철회·만료·탭 숨김 등으로 기존 렌더러가 2026 차트를 비우면(state.kr3x8·domains26 없음)
-    // 옮겨 둔 2026 카드도 즉시 치운다. 보호 자료를 화면에 남기지 않는다.
+    // 옮겨 둔 2026 차트도 즉시 치운다. 보호 자료를 화면에 남기지 않는다.
     var legacy2026 = !!(s && (s.kr3x8 || s.domains26));
     if (!legacy2026) {
-      var stale = host.querySelector('.a1-chart-card[data-a1-year="2026"]');
-      if (stale) stale.remove();
+      var slot26 = host.querySelector('details.a1-year-panel[data-a1-year="2026"] .a1-year-body');
+      if (slot26) slot26.replaceChildren();
     }
     for (var i = 0; i < 2; i++) {
       var year = [2026, 2025][i];
@@ -701,30 +821,30 @@
       var body = yearBody(year);
       var sum = body ? body.querySelector('#approvedSummary-' + year) : null;
       var chart = sum ? sum.querySelector('.beagu-report-domain-chart') : null;
-      var card = host.querySelector('.a1-chart-card[data-a1-year="' + year + '"]');
-      var placed = card ? card.querySelector('.beagu-report-domain-chart') : null;
-      if (chart) {
-        if (placed !== chart) {
-          var wrap = buildChartCard(year);
-          if (card) card.replaceWith(wrap);
-          else if (year === 2026) host.insertBefore(wrap, host.firstChild);
-          else host.appendChild(wrap);
-          wrap.appendChild(chart);
-          if (year === 2025) {
-            var legend = D.createElement('p');
-            legend.className = 'a1-badge-legend';
-            legend.textContent = '숫자와 주황·초록 막대는 우리 학교 점수(높을수록 부담)입니다. 전국 평균보다 부담이 크면 주황, 같거나 낮으면 초록입니다. ‘중간’ 같은 회색 배지는 전국·지역·비슷한 규모 학교와 견준 참고 위치로, 우리 학교 점수가 아닙니다.';
-            wrap.appendChild(legend);
-          }
-          decorateChart(wrap, year);
-        }
-        tidyApprovedSummary(sum);
-      } else if (card && !placed) {
-        // 연도 본문에 차트가 더 이상 없고(철회·권한 하락 등) 카드에도 없을 때만 치운다.
-        card.remove();
+      if (!chart) continue;
+      var panel = yearPanel(year);
+      var slot = panel.querySelector('.a1-year-body');
+      if (chart.parentNode !== slot) {
+        slot.replaceChildren(chart);
+        decorateChart(panel, year);
       }
+      tidyApprovedSummary(sum);
     }
-    var has = !!host.querySelector('.a1-chart-card');
+    var has = !!host.querySelector('details.a1-year-panel .beagu-report-domain-chart');
+    if (!has) {
+      var panels = host.querySelectorAll(':scope > details.a1-year-panel');
+      for (var x = 0; x < panels.length; x++) panels[x].remove();
+    } else {
+      // 4개 연도 모두: 차트가 없는 연도는 「자료 없음」(2025년은 과거 자료 조회가 끝나기 전이면 「확인 중」)
+      if (!host.querySelector('details.a1-year-panel[data-a1-year="2026"] .beagu-report-domain-chart')) markYearEmpty(2026, '자료 없음');
+      if (!host.querySelector('details.a1-year-panel[data-a1-year="2025"] .beagu-report-domain-chart')) {
+        var waiting = ['idle', 'loading'].indexOf(String(st.historyStatus || '')) >= 0;
+        markYearEmpty(2025, waiting ? '확인 중' : '자료 없음');
+      }
+      markYearEmpty(2024, '자료 없음');
+      markYearEmpty(2023, '자료 없음');
+      orderYearPanels(host);
+    }
     if (host.hidden === has) host.hidden = !has;
     var empty = $('reportA1CenterEmpty');
     if (empty) {
@@ -838,6 +958,11 @@
     var isR4 = variant === 'r4';
     var source = isR4 ? NATIONAL_AVG_SOURCE_R4 : (NATIONAL_AVG_SOURCE[String(year)] || '전국 평균');
     var note = legendNote(year, variant);
+    // #140: 2025 카드 아래 길게 늘어놓던 「숫자와 주황·초록 막대는…」 설명도 지우지 않고
+    // 이 접힘 토글 안으로 옮겼다(기본은 접힘).
+    var badgeNote = String(year) === '2025'
+      ? '<p class="a1-avg-legend-note"><b>전국·지역 참고 배지</b> 숫자와 주황·초록 막대는 우리 학교 점수(높을수록 부담)입니다. 전국 평균보다 부담이 크면 주황, 같거나 낮으면 초록입니다. ‘중간’ 같은 회색 배지는 전국·지역·비슷한 규모 학교와 견준 참고 위치로, 우리 학교 점수가 아닙니다.</p>'
+      : '';
     var box = D.createElement('div');
     box.className = 'a1-avg-legend';
     box.setAttribute('data-a1-avg-legend', '');
@@ -854,10 +979,11 @@
         '<div class="a1-avg-legend-detail">' +
           '<p class="a1-avg-source"><b>전국 평균 기준</b> ' + source + '</p>' +
           (note ? '<p class="a1-avg-legend-note">' + note + '</p>' : '') +
+          badgeNote +
         '</div>' +
       '</details>';
     var chart = wrap.querySelector('.beagu-report-domain-chart');
-    if (chart && chart.parentNode === wrap) wrap.insertBefore(box, chart);
+    if (chart && chart.parentNode) chart.parentNode.insertBefore(box, chart);
     else wrap.appendChild(box);
   }
 
@@ -1031,7 +1157,7 @@
   function ensureCenterSource() {
     var b = bridge();
     if (!b || st.tier < 1) return;
-    if ($('reportA1CenterCharts') && $('reportA1CenterCharts').querySelector('.a1-chart-card[data-a1-year="2025"]')) return;
+    if ($('reportA1CenterCharts') && $('reportA1CenterCharts').querySelector('details.a1-year-panel[data-a1-year="2025"] .beagu-report-domain-chart')) return;
     try { b.ensureYear(2025, { open: false, url: false }); } catch (e) { /* noop */ }
   }
 
@@ -1099,6 +1225,7 @@
         var bar = $('reportA1FilterBar'); if (bar) { bar.hidden = true; bar.replaceChildren(); }
       }
       st.schoolId = s.schoolId; st.tier = Number(s.tier) || 0; st.demo = !!s.demo; st.latestLoading = !!s.latestLoading;
+      st.historyStatus = String(s.historyStatus || '');
 
       if (st.tier < 1) {
         st.yearTab = null; st.filter = null; st.searchRaw = ''; st.search = '';
@@ -1153,6 +1280,7 @@
     if (!isReport()) return;
     ensureShell();
     ensureMeasuresEntry();
+    bindInfoPop();
     if (st.built) D.documentElement.dataset.reportA1 = 'on';
     // unlock 버튼(동적 생성) → 기존 Lv.1 인증 흐름 재사용
     D.addEventListener('click', function (e) {

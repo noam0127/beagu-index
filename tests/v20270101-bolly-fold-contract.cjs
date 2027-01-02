@@ -21,7 +21,7 @@ const check = (name, cond, extra) => {
 
 const WIDGET_KEY = '20270101-copy1';
 const OLD_WIDGET_KEY = '20270101-v202244b';
-const DWELL_KEY = '20270101-dwell4';
+const DWELL_KEY = '20270103-dwell5';
 const SKINS_KEY = '20261231-v202243';
 
 const htmlFiles = fs.readdirSync(root).filter((f) => f.endsWith('.html')).sort();

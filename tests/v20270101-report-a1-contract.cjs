@@ -37,15 +37,15 @@ const OLD_DESIGN_TITLES = ['시간의 제약', '존엄과 자율성의 제약', 
 
 // ── 1. school-report.html 연결·캐시 키 ─────────────────────────────────────────
 check('html: A1 CSS 링크 + 캐시 키 20270102-reportfix1',
-  html.includes('<link rel="stylesheet" href="styles/beagu-report-a1-layout-v1.css?v=20270102-reportfix1">'));
+  html.includes('<link rel="stylesheet" href="styles/beagu-report-a1-layout-v1.css?v=20270103-reportdesk1">'));
 check('html: A1 JS 스크립트(defer) + 캐시 키 20270102-reportfix1',
-  html.includes('<script defer src="js/beagu-report-a1-layout-v1.js?v=20270102-reportfix1"></script>'));
+  html.includes('<script defer src="js/beagu-report-a1-layout-v1.js?v=20270103-reportdesk1"></script>'));
 check('html: A1 링크는 tour CSS 앞, 스크립트는 dwell-ball 뒤(기존 순서 보존)',
-  html.indexOf('beagu-report-a1-layout-v1.css?v=20270102-reportfix1') < html.indexOf('beagu-first-visit-tour-v1.css?v=20270101-tour2') &&
-  html.indexOf('beagu-report-a1-layout-v1.js?v=20270102-reportfix1') > html.indexOf('beagu-dwell-ball-v1.js?v=20270101-dwell4'));
+  html.indexOf('beagu-report-a1-layout-v1.css?v=20270103-reportdesk1') < html.indexOf('beagu-first-visit-tour-v1.css?v=20270101-tour2') &&
+  html.indexOf('beagu-report-a1-layout-v1.js?v=20270103-reportdesk1') > html.indexOf('beagu-dwell-ball-v1.js?v=20270103-dwell5'));
 check('html: 기존 스크립트 캐시 키 유지(분석·체류배구공·볼리·투어)',
-  html.includes('js/beagu-card-report-analysis-v1.js?v=20270101-rename38') &&
-  html.includes('js/beagu-dwell-ball-v1.js?v=20270101-dwell4') &&
+  html.includes('js/beagu-card-report-analysis-v1.js?v=20270103-reportdesk1') &&
+  html.includes('js/beagu-dwell-ball-v1.js?v=20270103-dwell5') &&
   html.includes('js/beagu-bolly-widget-v1.js?v=20270101-copy1') &&
   html.includes('js/beagu-first-visit-tour-v1.js?v=20270101-tour2'));
 
@@ -80,7 +80,7 @@ check('html: 2026 새 3기준·8분야 표시 명칭(rename 계약) 그대로',
 check('html: 만족도 별점·계속 근무 의향·승진가산점 렌더러(모듈) 유지',
   html.includes('js/beagu-school-stars-v1.js?v=20261231-v202243stars1') &&
   html.includes('js/promotion-designation-extended-v1.js?v=20270101-tiers2') &&
-  html.includes('js/beagu-card-report-analysis-v1.js?v=20270101-rename38'));
+  html.includes('js/beagu-card-report-analysis-v1.js?v=20270103-reportdesk1'));
 check('html: 위젯·체류 배구공·첫 방문 투어 스크립트 유지',
   html.includes('beagu-bolly-widget-v1.js') && html.includes('beagu-dwell-ball-v1.js') && html.includes('beagu-first-visit-tour-v1.js'));
 
@@ -139,8 +139,10 @@ check('js: 2025 분야 행(.db-topic)에 연결 문항 버튼(.a1-topic-jump)과
   js.includes("jump.className = 'a1-topic-jump'") && js.includes("closest('.db-topic')") && js.includes("closest('.db-size-tip')"));
 check('js: 2026 차트는 .kr-scores 그룹 순서대로 3기준→8분야 키 부여',
   js.includes("var plan = [criteriaKeys(), fieldKeys()];"));
-check('js: 학교 점수 vs 참고 배지 구분 칩(우리 학교 점수·전국·지역 참고 배지)',
-  js.includes('a1-chip-school') && js.includes('>우리 학교 점수<') && js.includes('전국·지역 참고 배지') &&
+// #140(2027-01-02): 연도 칩(우리 학교 점수·2026년·전국·지역 참고 배지)은 연도별 접힘 summary
+// (a1-year-summary, 「2026년 분야별 지수」)로 바뀌었고, 참고 배지 설명은 「평균 기준 설명 보기」 접힘 안에 보존한다.
+check('js: 연도 패널 제목(a1-year-summary) + 참고 배지 설명 보존(전국·지역 참고 배지 · 우리 학교 점수가 아닙니다)',
+  js.includes('a1-year-summary') && js.includes('년 분야별 지수') && js.includes('전국·지역 참고 배지') &&
   js.includes('우리 학교 점수가 아닙니다'));
 check('js: Lv.0 잠금 카드(🔒 LV.1)와 Lv.1 인증 버튼은 기존 인증 흐름 재사용',
   js.includes('🔒 LV.1') && js.includes("data-a1-unlock=\"history\"") &&
@@ -164,9 +166,11 @@ check('css: 데스크탑 3열 그리드', css.includes('grid-template-columns: m
 check('css: 모바일(<1100px) 3탭 전환 규칙', css.includes('@media (max-width: 1099px)') && css.includes('grid-template-columns: repeat(3, minmax(0, 1fr));') &&
   css.includes('data-a1-tab="measures"') && css.includes('data-a1-tab="history"'));
 check('css: 탭 터치 목표 44px 이상', css.includes('min-height: 44px;'));
+// #140(2027-01-02): ⓘ 정보 팝오버(.a1-info-pop, z 1800)만 페이지 크롬(70) 위에 뜬다 —
+// 그래도 체류 배구공(1900)·볼리 위젯(2000)보다는 낮게 둔다는 원칙은 그대로다.
 check('css: 위젯·체류 배구공(z 1900·2000+)보다 낮은 z-index만 사용', (() => {
   const zs = [...css.matchAll(/z-index:\s*(\d+)/g)].map(m => Number(m[1]));
-  return zs.every(z => z <= 10);
+  return zs.every(z => z < 1900);
 })());
 check('css: 가로 넘침 방지(min-width:0·overflow-wrap)', css.includes('min-width: 0;') && css.includes('overflow-wrap: anywhere;'));
 check('css: 문항 하이라이트(.a1-linked)·숨김(.a1-row-hidden)·빈 그룹 숨김', css.includes('.a1-row-hidden') && css.includes('.question-row.a1-linked') && css.includes('.category-group.a1-group-hidden'));

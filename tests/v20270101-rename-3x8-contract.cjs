@@ -47,12 +47,14 @@ check('school-report: R4 topics 순서가 새 8분야와 같다', topicsBlock.le
 check('school-report: R4 topics에 구 8분야 표시 라벨 없음', !OLD_DOMAINS.some(label => topicsBlock.includes("['" + label + "',")));
 check('school-report: 편집본 API 2025 영역 라벨도 새 이름',
   ["AE:'학생·학부모 관계와 대응'", "AI:'교직원 관계와 문화'", "AM:'업무분장과 학교 운영'", "AQ:'수업과 업무 부담'", "AU:'교직 자율성과 역할'", "AY:'교외 체험학습'", "BC:'근무와 휴가'", "BG:'교사 근무환경'"].every(s => report.includes(s)));
+// #140(2027-01-02): R4 안내문 「…점수가 높을수록 교사 부담이 큽니다.」는 화면 작은 글씨에서 지우고
+// js/beagu-report-a1-layout-v1.js ⓘ 정보 팝오버 문구로 옮겼다(문구 자체는 보존).
 check('school-report: 방향 문구 보존 — 점수가 높을수록 부담',
   report.includes('점수가 높을수록 해당 기준이나 분야에서 교사 부담이 큽니다.') &&
-  report.includes('점수가 높을수록 교사 부담이 큽니다.') &&
+  read('js/beagu-report-a1-layout-v1.js').includes('점수가 높을수록 교사 부담이 큽니다.') &&
   report.includes('aria-valuemin="0" aria-valuemax="100"'));
 check('school-report: 3기준·8분야 묶음 제목과 그룹 순서 유지', report.includes("group('3가지 기준',criteria26)+group('8개 분야',fields26)"));
-check('school-report: 분석 JS 캐시 키 갱신', report.includes('js/beagu-card-report-analysis-v1.js?v=20270101-rename38'));
+check('school-report: 분석 JS 캐시 키 갱신', report.includes('js/beagu-card-report-analysis-v1.js?v=20270103-reportdesk1'));
 
 // ── 2. 카드 리포트 분석 모듈 — 새 명칭 표시 + 구명칭 동의어 매칭 + 키 불변 ──────────
 const A = require('../js/beagu-card-report-analysis-v1.js');
@@ -110,10 +112,13 @@ check('analysis: BURDEN-RANK-2 비교는 서버 구명칭·새 이름을 같은 
   const c = A.comparisonColumns([row('복무관행')], 2025);
   return a.region === '부산' && b.region === '부산' && c.region === null;
 })());
-check('analysis: domainMarkup 출력은 새 표시명 + 방향 문구(높을수록 부담) 보존', (() => {
+// #140(2027-01-02): 「100점 기준 · 점수가 높을수록 교사 부담이 큽니다.」 작은 안내문은 domainMarkup에서 지우고
+// A1 레이아웃의 ⓘ 정보 팝오버 문구로 옮겼다(방향 문구는 그대로 보존).
+check('analysis: domainMarkup 출력은 새 표시명 + 구명칭 없음, 방향 문구는 ⓘ 팝오버로 이동', (() => {
   const html = A.domainMarkup(mappedRows);
   return NEW_DOMAINS.every(l => html.includes(l)) && !OLD_DOMAINS.some(l => html.includes('>' + l + '<')) &&
-    html.includes('100점 기준 · 점수가 높을수록 교사 부담이 큽니다.') && html.includes('aria-valuenow="10"');
+    !html.includes('100점 기준') && html.includes('aria-valuenow="10"') &&
+    read('js/beagu-report-a1-layout-v1.js').includes('점수가 높을수록 교사 부담이 큽니다. 100점 기준입니다.');
 })());
 check('analysis: 별점 안내의 반대 방향 문구 유지', read('js/beagu-card-report-analysis-v1.js').includes('점수가 높을수록 만족도가 높으며, 2026 분야별 지수 8종(높을수록 부담)과는 방향이 반대입니다.'));
 

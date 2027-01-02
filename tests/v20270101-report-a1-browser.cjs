@@ -330,11 +330,20 @@ const checkPublicTable = async (label, page) => {
       ok('1440/Lv1 학교 점수 칩과 연도 칩', center.includes('우리 학교 점수') && center.includes('2026년') && center.includes('2025년'));
       ok('1440/Lv1 2026 kr3x8 막대 11개가 실제 버튼', await page.locator('#reportA1CenterCharts button.beagu-domain-bar').count() === 11);
       ok('1440/Lv1 2026 막대에 연결 문항 안내(버튼 라벨·시각 단서)', await page.locator('#reportA1CenterCharts button.beagu-domain-bar').first().evaluate(el => el.hasAttribute('aria-pressed') && (el.getAttribute('aria-label') || '').includes('연결된 설문 문항 보기') && getComputedStyle(el, '::after').content.includes('연결 문항 보기')));
+      // #140(2027-01-02): 분야별 지수는 연도별 접힘 4개(2026 기본 펼침). 2025년은 펼쳐서 확인하고,
+      // 참고 배지 설명은 「평균 기준 설명 보기」 접힘 안으로 옮겨 textContent로 확인한다.
+      ok('1440/Lv1 연도 패널 4개 · 2026 기본 펼침 · 2025 기본 접힘',
+        await page.locator('#reportA1CenterCharts details.a1-year-panel').count() === 4 &&
+        await page.locator('#reportA1CenterCharts details.a1-year-panel[data-a1-year="2026"]').evaluate(el => el.open) === true &&
+        await page.locator('#reportA1CenterCharts details.a1-year-panel[data-a1-year="2025"]').evaluate(el => el.open) === false);
+      await page.locator('#reportA1CenterCharts details.a1-year-panel[data-a1-year="2025"] > summary.a1-year-summary').click();
+      await page.waitForFunction(() => document.querySelector('#reportA1CenterCharts details.a1-year-panel[data-a1-year="2025"]')?.open === true);
+      await page.waitForTimeout(200);
       ok('1440/Lv1 2025 분야별 카드: 항목 8개 + 연결 버튼 8개 + 참고 배지 구분 문구',
         await page.locator('#reportA1CenterCharts .a1-chart-card[data-a1-year="2025"] .db-topic').count() === 8 &&
         await page.locator('#reportA1CenterCharts .a1-topic-jump').count() === 8 &&
-        (await page.locator('#reportA1CenterCharts .a1-chart-card[data-a1-year="2025"]').innerText()).includes('전국·지역 참고 배지') &&
-        (await page.locator('#reportA1CenterCharts .a1-chart-card[data-a1-year="2025"]').innerText()).includes('우리 학교 점수가 아닙니다'));
+        (await page.locator('#reportA1CenterCharts .a1-chart-card[data-a1-year="2025"]').textContent()).includes('전국·지역 참고 배지') &&
+        (await page.locator('#reportA1CenterCharts .a1-chart-card[data-a1-year="2025"]').textContent()).includes('우리 학교 점수가 아닙니다'));
 
       // #70128·#70143: 전국 평균 세로선(|) · 주황/초록 · 범례(2026 B안·2025)
       checkComparison('1440/Lv1', await compareState(page));
@@ -348,7 +357,7 @@ const checkPublicTable = async (label, page) => {
         await page.waitForFunction(() => document.querySelector('#reportA1CenterCharts .a1-avg-legend-more')?.open === false);
       }
       await checkPublicTable('1440/Lv1', page);
-      ok('1440/Lv1 2025 참고 배지 안내도 주황·초록 막대 기준으로 갱신', (await page.locator('#reportA1CenterCharts .a1-chart-card[data-a1-year="2025"] .a1-badge-legend').innerText()).includes('주황·초록 막대'));
+      ok('1440/Lv1 2025 참고 배지 안내도 주황·초록 막대 기준으로 갱신(범례 접힘 안에 보존)', (await page.locator('#reportA1CenterCharts .a1-chart-card[data-a1-year="2025"] .a1-avg-legend-detail').textContent()).includes('주황·초록 막대'));
 
       // #70185: #reportDetailJumps · 하단 빠른 메뉴 ‘3기준·8분야’ (데스크탑)
       const jumpLinks = await page.evaluate(() => [...document.querySelectorAll('#reportDetailJumps > a')].map(x => ({ href: x.getAttribute('href'), txt: (x.textContent || '').trim(), aria: x.getAttribute('aria-label') || '' })));
@@ -364,7 +373,9 @@ const checkPublicTable = async (label, page) => {
       await page.waitForFunction(() => document.getElementById('reportA1ColCenter').classList.contains('a1-jump-flash'));
       await page.waitForTimeout(120);
       const jumped = await page.evaluate(() => { const c = document.getElementById('reportA1ColCenter').getBoundingClientRect(); return { top: Math.round(c.top), flash: document.getElementById('reportA1ColCenter').classList.contains('a1-jump-flash'), sw: document.documentElement.scrollWidth, vw: innerWidth }; });
-      ok('1440/Lv1 하단 3기준·8분야 클릭 → 가운데 열 상단 정렬 + 강조 + 넘침 0', jumped.top >= -2 && jumped.top <= 40 && jumped.flash && jumped.sw <= jumped.vw + 1, jumped);
+      // #140(2027-01-02): 2025년 차트가 접혀 문서가 짧아진 만큼, 스크롤이 문서 끝에 닿으면 가운데 열 윗선이
+      // 화면 맨 위(0)까지 못 가고 남은 거리만큼(≤70px) 아래에서 멈춘다 — 상단 정렬 의도는 그대로 통과로 본다.
+      ok('1440/Lv1 하단 3기준·8분야 클릭 → 가운데 열 상단 정렬 + 강조 + 넘침 0', jumped.top >= -2 && jumped.top <= 70 && jumped.flash && jumped.sw <= jumped.vw + 1, jumped);
       ok('1440/Lv1 하단 3기준·8분야는 모바일 탭이 아니므로 눌림(aria-pressed) 표시 없음', await page.locator('#reportDockMeasures').getAttribute('aria-pressed') === 'false');
 
       // 오른쪽: 연도 탭·검색·기본 2026 본문·만족도 별점/계속 근무 의향

@@ -1104,3 +1104,128 @@ html[data-report-a1="on"] #reportA1ColCenter .a1-pub-crit-notes {
   overflow-wrap: anywhere;
 }
 html[data-report-a1="on"] #reportA1ColCenter .a1-pub-crit-notes li { margin: 2px 0; }
+
+/* ═══ #140 (석담님 2027-01-02 20:44~20:47) 상세조회 개편 ═══
+   ① 데스크탑 오른쪽 연관학교 제거 → styles/school-discovery-v1.css (@media 1024px)에서 처리한다.
+   ② 회색 작은 안내문(「항목을 누르면~」·「연도를 고르고~」·해석 주의문)은 지우고, 제목 옆 ⓘ 팝오버로 옮긴다.
+   ③ 가운데 분야별 지수는 2026·2025·2024·2023 연도별 접힘/펼침(details.a1-year-panel), 2026년 기본 펼침. */
+html[data-report-a1="on"] .a1-head-row {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  min-width: 0;
+}
+html[data-report-a1="on"] .a1-head-row h2 { min-width: 0; }
+html[data-report-a1="on"] .a1-info-btn {
+  flex: 0 0 auto;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 30px;
+  height: 30px;
+  padding: 0;
+  border: 1px solid #cfdcee;
+  border-radius: 999px;
+  background: #f6f9ff;
+  color: #2f63d1;
+  font-size: 15px;
+  line-height: 1;
+  font-weight: 800;
+  cursor: pointer;
+}
+html[data-report-a1="on"] .a1-info-btn:hover,
+html[data-report-a1="on"] .a1-info-btn:focus-visible {
+  background: #e7f0ff;
+  border-color: #9dbcf3;
+  outline: none;
+}
+html[data-report-a1="on"] .a1-info-btn[aria-expanded="true"] {
+  background: #2f63d1;
+  border-color: #2f63d1;
+  color: #fff;
+}
+@media (max-width: 1099px) {
+  html[data-report-a1="on"] .a1-info-btn { width: 40px; height: 40px; font-size: 17px; }
+}
+html[data-report-a1="on"] .a1-info-pop {
+  position: fixed;
+  z-index: 1800; /* 페이지 크롬(70)·체류 배구공(1900)·볼리 위젯(2000)보다 낮게 */
+  box-sizing: border-box;
+  max-width: min(340px, calc(100vw - 20px));
+  padding: 10px 12px;
+  border: 1px solid #c7d5ea;
+  border-radius: 12px;
+  background: #fff;
+  color: #253754;
+  box-shadow: 0 12px 30px rgba(18, 45, 83, .22);
+  font: 500 12.5px/1.6 Pretendard, -apple-system, 'Apple SD Gothic Neo', 'Noto Sans KR', sans-serif;
+  letter-spacing: -.02em;
+  word-break: keep-all;
+  overflow-wrap: anywhere;
+  text-align: left;
+}
+html[data-report-a1="on"] .a1-info-pop[hidden] { display: none !important; }
+html[data-report-a1="on"] .a1-info-pop p { margin: 0 0 6px; font-size: 12.5px; line-height: 1.6; color: #253754; }
+html[data-report-a1="on"] .a1-info-pop p:last-child { margin-bottom: 0; }
+
+/* 연도 패널 제목은 summary가 맡는다 — 차트 안의 작은 제목·해석 안내 문단은 감춘다. */
+html[data-report-a1="on"] #reportA1CenterCharts .beagu-report-domain-chart > h5,
+html[data-report-a1="on"] #reportA1CenterCharts .d50-intro,
+html[data-report-a1="on"] #reportA1CenterCharts .beagu-analysis-note {
+  display: none !important;
+}
+
+/* ── 연도별 접힘/펼침 (2026 기본 펼침) ── */
+html[data-report-a1="on"] #reportA1CenterCharts > details.a1-year-panel {
+  margin: 0 0 10px;
+  padding: 0;
+  border: 1px solid #dbe5f2;
+  border-radius: 12px;
+  background: #fff;
+  min-width: 0;
+}
+html[data-report-a1="on"] #reportA1CenterCharts > details.a1-year-panel:last-child { margin-bottom: 0; }
+html[data-report-a1="on"] #reportA1CenterCharts details.a1-year-panel > summary.a1-year-summary {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  min-height: 44px;
+  padding: 8px 12px;
+  cursor: pointer;
+  list-style: none;
+  font-size: 15px;
+  font-weight: 800;
+  letter-spacing: -.03em;
+  color: #183153;
+  border-radius: 12px;
+}
+html[data-report-a1="on"] #reportA1CenterCharts details.a1-year-panel > summary.a1-year-summary::-webkit-details-marker { display: none; }
+html[data-report-a1="on"] #reportA1CenterCharts details.a1-year-panel > summary.a1-year-summary::after {
+  content: "▾";
+  font-size: 12px;
+  color: #4b6ea8;
+}
+html[data-report-a1="on"] #reportA1CenterCharts details.a1-year-panel[open] > summary.a1-year-summary::after { content: "▴"; }
+html[data-report-a1="on"] #reportA1CenterCharts details.a1-year-panel[open] > summary.a1-year-summary { border-bottom: 1px solid #e6edf6; border-radius: 12px 12px 0 0; }
+html[data-report-a1="on"] #reportA1CenterCharts details.a1-year-panel > summary.a1-year-summary:focus-visible { outline: 2px solid #2f63d1; outline-offset: -2px; }
+html[data-report-a1="on"] #reportA1CenterCharts .a1-year-body { padding: 10px 4px 4px; min-width: 0; }
+html[data-report-a1="on"] #reportA1CenterCharts .a1-year-empty {
+  margin: 0;
+  padding: 10px 10px;
+  border-radius: 9px;
+  background: #f6f8fb;
+  color: #5b6c83;
+  font-size: 13px;
+  font-weight: 700;
+}
+
+/* #140: 오른쪽 ‘역대 설문결과’ 열(≈390px)은 2열 문항 카드가 너무 좁아 글자가 꺾이므로
+   데스크탑 3열에서는 문항 카드를 1열로 세로로 크게 보여 준다(styles/beagu-fullset-school-v11111.css의 2열 규칙을 덮는다). */
+@media (min-width: 1100px) {
+  html[data-report-a1="on"] body.beagu-page-report #reportA1ColRight #historyYears .question-list {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 10px;
+  }
+}

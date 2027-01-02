@@ -134,6 +134,14 @@ async function open(browser, width, tier) {
   return { page, errors };
 }
 
+// #140(2027-01-02): 분야별 지수는 연도별 접힘/펼침 4개(2026 기본 펼침) — 측정 전에 그 연도를 펼친다.
+const openYear = async (page, year) => {
+  const sel = '#reportA1CenterCharts details.a1-year-panel[data-a1-year="' + year + '"] > summary.a1-year-summary';
+  const d = page.locator('#reportA1CenterCharts details.a1-year-panel[data-a1-year="' + year + '"]');
+  if (!(await d.evaluate(el => el.open))) await page.locator(sel).click();
+  await page.waitForFunction(y => document.querySelector('details.a1-year-panel[data-a1-year="' + y + '"]')?.open === true, year);
+  await page.waitForTimeout(250);
+};
 const cardState = page => page.evaluate(() => {
   const vis = el => !!(el && el.getClientRects().length && getComputedStyle(el).display !== 'none');
   const R = el => { const r = el.getBoundingClientRect(); return { l: Math.round(r.left * 10) / 10, r: Math.round(r.right * 10) / 10, w: Math.round(r.width * 10) / 10, t: Math.round(r.top * 10) / 10, h: Math.round(r.height * 10) / 10 }; };
@@ -211,14 +219,15 @@ function checkLegend(label, card, { source, notePart, noNote }) {
       const { page, errors } = await open(browser, 390, 2);
       await page.locator('#reportA1TabMeasures').click();
       await page.waitForFunction(() => document.getElementById('reportA1Grid').dataset.a1Tab === 'measures');
-      await page.waitForFunction(() => document.querySelectorAll('#reportA1CenterCharts .a1-chart-card').length === 2, null, { timeout: 20000 });
+      await page.waitForFunction(() => document.querySelectorAll('#reportA1CenterCharts .a1-chart-card').length === 4, null, { timeout: 20000 });
       await page.waitForFunction(() => document.querySelectorAll('#reportA1CenterCharts .a1-chart-card[data-a1-year="2026"] .db-topic .a1-avg-line').length === 8, null, { timeout: 20000 });
+      await openYear(page, 2025);
       await page.waitForTimeout(300);
       const s = await cardState(page);
       const c26 = s[2026], c25 = s[2025];
 
       // ① 헤더
-      ok('390/Lv2 2026 카드 = 2026 R4 분야별 지수(data-kr3x8 없음) · 2025 카드 존재', c26 && c26.map === 'r4' && c25 && c25.map === '2025' && s.cards === 2, [c26 && c26.map, c25 && c25.map, s.cards]);
+      ok('390/Lv2 2026 카드 = 2026 R4 분야별 지수(data-kr3x8 없음) · 2025 카드 존재 · 연도 패널 4개(#140)', c26 && c26.map === 'r4' && c25 && c25.map === '2025' && s.cards === 4, [c26 && c26.map, c25 && c25.map, s.cards]);
       checkHeader('390/Lv2 2026 R4', c26, '서울');
       checkHeader('390/Lv2 2025 분야별', c25, '서울');
 
@@ -295,8 +304,9 @@ function checkLegend(label, card, { source, notePart, noNote }) {
     /* ── 1440px Lv.2 ────────────────────────────────────────────── */
     {
       const { page, errors } = await open(browser, 1440, 2);
-      await page.waitForFunction(() => document.querySelectorAll('#reportA1CenterCharts .a1-chart-card').length === 2, null, { timeout: 20000 });
+      await page.waitForFunction(() => document.querySelectorAll('#reportA1CenterCharts .a1-chart-card').length === 4, null, { timeout: 20000 });
       await page.waitForFunction(() => document.querySelectorAll('#reportA1CenterCharts .a1-chart-card[data-a1-year="2026"] .db-topic .a1-avg-line').length === 8, null, { timeout: 20000 });
+      await openYear(page, 2025);
       await page.waitForTimeout(300);
       const s = await cardState(page);
       const c26 = s[2026], c25 = s[2025];
