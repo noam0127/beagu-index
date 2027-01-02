@@ -2,6 +2,8 @@
  *   + A안 후속 reporta2 (#70128·#70143·#70154·#70185)
  *   + 3기준 공개 report3c1 (2027-01-01 저녁 승인 · 「상세조회에서도」): 전국 평균선·범례에 기준·분야별
  *     유효 학교 수 n 병기 · 2026 3기준 전국·시도 공개 표(접힘, Lv.0에서도 표시)
+ *   + 3기준 5단계 criteria5 (2027-01-02 20:47 웹 불편 #141): 공개 표의 시도 값을 전국 평균 기준
+ *     매우높음~매우낮음 5단계 배지로 보이고, 기존 수치(점수·유효 학교 수 n)는 셀의 ⓘ 팝오버로 옮긴다.
  *
  * - HTML/CSS 레이아웃 레이어다. 데스크탑(≥1100px)은 3열(기본카드 | 3기준·8분야 | 역대 설문결과),
  *   모바일(<1100px)은 3탭(기본카드 / 3기준·8분야 / 역대 설문)으로 나눈다.
@@ -22,7 +24,7 @@
   if (!W || !D) return;
   if (W.BeaguReportA1 && W.BeaguReportA1.version) return;
 
-  var VERSION = '20270102-reportfix1';
+  var VERSION = '20270103-criteria5';
   var YEARS = [2026, 2025, 2024, 2023];
 
   // 공식 명칭 통일(#2415·#2416): 3기준 · 8분야. 키(T·J·P·D01~D08)와 방향(높을수록 부담)은 기존 그대로다.
@@ -322,6 +324,7 @@
     var histYears = $('historyYears');
     if (histYears) histYears.addEventListener('toggle', onYearToggle, true);
 
+    initCriteriaPopover();
     st.built = true;
     W.addEventListener('resize', function () {
       if (isMobile()) updateMiniBar();
@@ -329,28 +332,97 @@
     });
   }
 
-  /* ────────────────────────── 2026 3기준 전국·시도 공개 표 ────────────────────────── */
+  /* ────────────────────────── 2026 3기준 전국·시도 공개 표(5단계) ────────────────────────── */
   // Lv.0에서도 보이는 공개 집계(전국·시도)다. 개별 학교 점수가 아니므로 레벨 잠금을 걸지 않는다.
-  // 접힘(<details>)으로 두고, 시도는 n>=15만 값 숫자를 보여 준다.
+  // 접힘(<details>)으로 두고, 시도는 n>=15만 보여 준다.
+  // #141(2027-01-02 20:47 석담님): 「전국을 평균내고 매우높음~매우낮음 5단계로 나눠서 표시해.
+  // 기존 수치는 팝오버로 띄우고」 → 셀에는 5단계 배지만 두고, 점수·유효 학교 수 n은 셀 버튼의
+  // ⓘ 팝오버(#reportCriteriaInfoPop)로 옮긴다. 숫자는 표 HTML에 싣지 않고 팝오버를 열 때 채운다.
+  //
+  // 5단계 구간(표시용) — 전국 평균 μ에서의 차이 d = 값 − μ 를 시도 평균값 분포의 표준편차 σ로 나눈다.
+  //   매우높음 d ≥ +1.0σ · 높음 +0.5σ ≤ d < +1.0σ · 보통 −0.5σ < d < +0.5σ
+  //   낮음 −1.0σ < d ≤ −0.5σ · 매우낮음 d ≤ −1.0σ
+  //   σ = 공개된 14개 시도 평균값의 표본표준편차(n−1 · 시도마다 같은 무게): T 8.99 · J 4.74 · P 4.81.
+  //   시도별 유효 학교 수가 15~279곳으로 크게 달라 학교 수 가중 표준편차는 공개 표 값만으로 낼 수 없고,
+  //   전국 평균도 시도 평균이 아니라 학교별 점수에서 바로 계산된 값이다(위 national).
+  //   고정 폭(±5점·±10점) 대안은 J·P가 대부분 보통에 몰려(42칸 중 28칸) 쓰지 않는다.
+  //   통계적 유의성·시도 간 우열을 뜻하지 않는다. 0~100, 높을수록 부담이 크다.
+  var CRITERIA_POP_ID = 'reportCriteriaInfoPop';
+  var CRITERIA_LEVELS_2026 = [
+    { key: 'very-high', level: 5, label: '매우높음' },
+    { key: 'high', level: 4, label: '높음' },
+    { key: 'mid', level: 3, label: '보통' },
+    { key: 'low', level: 2, label: '낮음' },
+    { key: 'very-low', level: 1, label: '매우낮음' }
+  ];
+  var CRITERIA_LEVEL_SD_2026 = { T: 8.99, J: 4.74, P: 4.81 };
+
+  function criteriaLevel(key, value) {
+    var mu = PUBLIC_CRITERIA_2026.national[key][0];
+    var sd = CRITERIA_LEVEL_SD_2026[key];
+    var d = value - mu;
+    if (d >= sd) return CRITERIA_LEVELS_2026[0];
+    if (d >= sd * 0.5) return CRITERIA_LEVELS_2026[1];
+    if (d > -sd * 0.5) return CRITERIA_LEVELS_2026[2];
+    if (d > -sd) return CRITERIA_LEVELS_2026[3];
+    return CRITERIA_LEVELS_2026[4];
+  }
+
+  function criteriaBandText(lv) {
+    return [
+      '전국 평균보다 1.0σ 이상 높음',
+      '전국 평균보다 0.5σ ~ 1.0σ 높음',
+      '전국 평균 ±0.5σ 안',
+      '전국 평균보다 0.5σ ~ 1.0σ 낮음',
+      '전국 평균보다 1.0σ 이상 낮음'
+    ][5 - lv.level];
+  }
+
+  function criteriaMeter(level) {
+    var p = '';
+    for (var i = 1; i <= 5; i++) p += '<i class="a1-crit-pip' + (i <= level ? ' on' : '') + '"></i>';
+    return '<span class="a1-crit-meter" aria-hidden="true">' + p + '</span>';
+  }
+
+  function criteriaNationalCell(c) {
+    return '<td class="a1-pub-nat-cell">' +
+      '<button type="button" class="a1-crit-cell a1-crit-cell-base" data-a1-crit-info="national" data-a1-key="' + c[0] + '"' +
+      ' aria-expanded="false" aria-controls="' + CRITERIA_POP_ID + '" aria-label="전국 평균 ' + c[1] + ' — 점수와 유효 학교 수 보기">' +
+      '<span class="a1-crit-cell-top"><span class="a1-crit-badge a1-crit-badge-base">기준</span>' +
+      '<span class="a1-crit-glyph" aria-hidden="true">ⓘ</span></span></button></td>';
+  }
+
+  function criteriaSidoCell(sidoName, key, pair) {
+    var lv = criteriaLevel(key, pair[0]);
+    var aria = sidoName + ' ' + LABEL[key] + ' ' + lv.label + ' — 점수와 유효 학교 수 보기';
+    return '<td data-a1-level="' + lv.level + '">' +
+      '<button type="button" class="a1-crit-cell" data-a1-crit-info="sido" data-a1-sido="' + sidoName + '" data-a1-key="' + key + '"' +
+      ' aria-expanded="false" aria-controls="' + CRITERIA_POP_ID + '" aria-label="' + aria + '">' +
+      '<span class="a1-crit-cell-top"><span class="a1-crit-badge" data-a1-level="' + lv.level + '">' + lv.label + '</span>' +
+      '<span class="a1-crit-glyph" aria-hidden="true">ⓘ</span></span>' + criteriaMeter(lv.level) + '</button></td>';
+  }
+
   function publicCriteriaMarkup() {
     var d = PUBLIC_CRITERIA_2026;
     var head = CRITERIA.map(function (c) {
       return '<th scope="col"><span>' + c[1] + '</span> <small>' + c[0] + '</small></th>';
     }).join('');
-    var nat = CRITERIA.map(function (c) {
-      var v = d.national[c[0]];
-      return '<td><b>' + v[0].toFixed(2) + '</b><small>n ' + v[1] + '</small></td>';
-    }).join('');
+    var nat = CRITERIA.map(criteriaNationalCell).join('');
     var rows = d.sido.map(function (r) {
-      return '<tr><th scope="row">' + r[0] + '</th>' + r.slice(1).map(function (v) {
-        return '<td><b>' + v[0].toFixed(1) + '</b><small>n ' + v[1] + '</small></td>';
+      return '<tr><th scope="row">' + r[0] + '</th>' + CRITERIA.map(function (c, i) {
+        return criteriaSidoCell(r[0], c[0], r[i + 1]);
       }).join('') + '</tr>';
+    }).join('');
+    var legend = CRITERIA_LEVELS_2026.map(function (l) {
+      return '<span class="a1-crit-badge" data-a1-level="' + l.level + '">' + l.label + '</span>';
     }).join('');
     return '<details id="reportCriteria2026Public" class="a1-pub-crit">' +
       '<summary>2026 3기준 전국·시도 평균 표 보기 <span class="a1-pub-crit-count">전국 + ' + d.sido.length + '개 시도</span></summary>' +
       '<div class="a1-pub-crit-body">' +
+      '<p class="a1-crit-legend">' + legend +
+      '<span class="a1-crit-legend-note">전국 평균 기준 ±0.5σ·±1.0σ 구간 · 표시용(통계적 유의성 아님)</span></p>' +
       '<table class="a1-pub-crit-table">' +
-      '<caption>점수가 높을수록 부담이 큽니다. 값 옆 n은 그 값에 쓰인 유효 학교 수입니다.</caption>' +
+      '<caption>점수가 높을수록 부담이 큽니다. 전국 평균을 기준으로 나눈 5단계(표시용)이며, 단계를 누르면 점수와 유효 학교 수 n이 보입니다.</caption>' +
       '<thead><tr><th scope="col">시도</th>' + head + '</tr></thead>' +
       '<tbody>' + '<tr class="a1-pub-nat"><th scope="row">전국</th>' + nat + '</tr>' + rows + '</tbody>' +
       '</table>' +
@@ -362,7 +434,213 @@
       '<li>기준마다 유효 학교 수(n)가 다릅니다. n은 개인 응답 수가 아니라 그 기준 점수가 있는 학교 수입니다.</li>' +
       '<li>표본 보호: 시도는 유효 학교 수가 ' + d.minN + '곳 이상일 때만 표시합니다. 전국은 항상 표시합니다.</li>' +
       '<li>0.0은 결측이 아니라 실제 0점입니다. 교육지원청 단위 평균은 이 표에 포함하지 않았습니다.</li>' +
+      '<li>5단계 구간(표시용): 전국 평균에서의 차이를 그 기준 시도 평균값의 표본표준편차 σ로 나눠 매우높음(평균+1.0σ 이상) · 높음(+0.5σ~+1.0σ) · 보통(평균±0.5σ 안) · 낮음(−1.0σ~−0.5σ) · 매우낮음(−1.0σ 이하) 다섯 단계로 나눕니다. σ는 공개된 14개 시도 평균값에서 계산해(시도마다 같은 무게) 시간의 보장 8.99 · 존엄과 자율성 4.74 · 공정하고 투명한 운영 4.81입니다. 이 단계는 표시용 구간이며 통계적 유의성이나 시도 간 우열을 뜻하지 않습니다.</li>' +
       '</ul></div></details>';
+  }
+
+  /* ────────────────────────── 3기준 5단계 팝오버(기존 수치) ────────────────────────── */
+  // 셀 버튼([data-a1-crit-info])에 마우스를 올리거나(데스크탑) 키보드 포커스·클릭/탭하면
+  // 점수·유효 학교 수 n·전국 평균·구간 설명을 body 끝의 고정 위치 팝오버(#reportCriteriaInfoPop)로 띄운다.
+  // 스토어 ⓘ 팝오버(beagu-store-info-v1.js)와 같은 방식: role=tooltip · aria-expanded/aria-describedby ·
+  // Esc · 바깥 pointerdown · 포커스 이탈 · 포인터 이탈(짧은 지연) · 스크롤 · 리사이즈에 닫는다.
+  var critPop = { el: null, btn: null, pinned: false, hideTimer: 0, shownAt: 0, bound: false };
+
+  function criteriaPopEl() {
+    if (critPop.el && critPop.el.isConnected) return critPop.el;
+    critPop.el = $(CRITERIA_POP_ID);
+    if (!critPop.el) {
+      critPop.el = D.createElement('div');
+      critPop.el.id = CRITERIA_POP_ID;
+      critPop.el.className = 'a1-crit-pop';
+      critPop.el.setAttribute('role', 'tooltip');
+      critPop.el.hidden = true;
+      D.body.appendChild(critPop.el);
+    }
+    return critPop.el;
+  }
+
+  function criteriaPopContent(btn) {
+    var d = PUBLIC_CRITERIA_2026;
+    var key = btn.getAttribute('data-a1-key');
+    var kind = btn.getAttribute('data-a1-crit-info');
+    if (!key || !d.national[key] || !CRITERIA_LEVEL_SD_2026[key] || !LABEL[key]) return '';
+    var mu = d.national[key][0], sd = CRITERIA_LEVEL_SD_2026[key];
+    var note = '<p class="a1-crit-pop-note">표시용 구간이며 통계적 유의성·우열을 뜻하지 않습니다. 점수가 높을수록 부담이 큽니다.</p>';
+    if (kind === 'national') {
+      var nv = d.national[key];
+      return '<strong class="a1-crit-pop-title">전국 평균 · ' + LABEL[key] + '</strong>' +
+        '<p class="a1-crit-pop-line"><span>점수</span> <b>' + nv[0].toFixed(2) + '점</b></p>' +
+        '<p class="a1-crit-pop-line"><span>유효 학교 수</span> <b>n ' + nv[1] + '</b></p>' +
+        '<p class="a1-crit-pop-band">5단계 구간의 기준값입니다. σ ' + sd.toFixed(2) + ' → 보통 ±' + (sd * 0.5).toFixed(2) + '점 안, 높음·낮음 ±' + (sd * 0.5).toFixed(2) + '~±' + sd.toFixed(2) + '점, 매우높음·매우낮음 ±' + sd.toFixed(2) + '점 밖</p>' + note;
+    }
+    var sidoName = btn.getAttribute('data-a1-sido') || '';
+    var row = null, i;
+    for (i = 0; i < d.sido.length; i++) { if (d.sido[i][0] === sidoName) { row = d.sido[i]; break; } }
+    if (!row) return '';
+    var mi = -1;
+    for (i = 0; i < CRITERIA.length; i++) { if (CRITERIA[i][0] === key) { mi = i; break; } }
+    if (mi < 0) return '';
+    var pair = row[mi + 1];
+    var value = pair[0], n = pair[1];
+    var lv = criteriaLevel(key, value);
+    var diff = value - mu;
+    var diffText = (diff > 0 ? '+' : '') + diff.toFixed(1);
+    return '<strong class="a1-crit-pop-title">' + sidoName + ' · ' + LABEL[key] + ' <span class="a1-crit-badge" data-a1-level="' + lv.level + '">' + lv.label + '</span></strong>' +
+      '<p class="a1-crit-pop-line"><span>점수</span> <b>' + value.toFixed(1) + '점</b></p>' +
+      '<p class="a1-crit-pop-line"><span>유효 학교 수</span> <b>n ' + n + '</b></p>' +
+      '<p class="a1-crit-pop-line"><span>전국 평균</span> <b>' + mu.toFixed(2) + '점</b> <em>차이 ' + diffText + '점</em></p>' +
+      '<p class="a1-crit-pop-band">5단계 구간: ' + lv.label + ' — ' + criteriaBandText(lv) + ' (σ ' + sd.toFixed(2) + ')</p>' + note;
+  }
+
+  function critPopPosition() {
+    var pop = critPop.el, btn = critPop.btn;
+    if (!pop || pop.hidden || !btn) return;
+    if (!btn.isConnected) { critPopClose(); return; }
+    var rect = btn.getBoundingClientRect();
+    var box = pop.getBoundingClientRect();
+    var vw = W.innerWidth || D.documentElement.clientWidth || 0;
+    var vh = W.innerHeight || D.documentElement.clientHeight || 0;
+    var pad = 10, gap = 8;
+    var left = rect.left + rect.width / 2 - box.width / 2;
+    if (left < pad) left = pad;
+    if (left + box.width > vw - pad) left = Math.max(pad, vw - pad - box.width);
+    var top = rect.top - box.height - gap; // 위쪽 우선(아래에 표가 이어진다)
+    if (top < pad) top = rect.bottom + gap;
+    if (top + box.height > vh - pad) top = Math.max(pad, vh - pad - box.height);
+    pop.style.left = Math.round(left) + 'px';
+    pop.style.top = Math.round(top) + 'px';
+  }
+
+  function critPopDetach(btn) {
+    if (!btn) return;
+    btn.setAttribute('aria-expanded', 'false');
+    btn.removeAttribute('aria-describedby');
+  }
+
+  function critPopShow(btn, pin) {
+    if (!btn || !btn.isConnected) return;
+    W.clearTimeout(critPop.hideTimer);
+    critPop.hideTimer = 0;
+    var pop = criteriaPopEl();
+    if (critPop.btn !== btn) {
+      if (critPop.btn) critPopDetach(critPop.btn);
+      var html = criteriaPopContent(btn);
+      if (!html) return;
+      pop.innerHTML = html;
+      critPop.btn = btn;
+      critPop.pinned = !!pin;
+    } else if (pin) {
+      critPop.pinned = true;
+    }
+    pop.hidden = false;
+    btn.setAttribute('aria-expanded', 'true');
+    btn.setAttribute('aria-describedby', CRITERIA_POP_ID);
+    critPop.shownAt = Date.now();
+    critPopPosition();
+  }
+
+  function critPopClose() {
+    W.clearTimeout(critPop.hideTimer);
+    critPop.hideTimer = 0;
+    critPop.pinned = false;
+    if (critPop.btn) critPopDetach(critPop.btn);
+    critPop.btn = null;
+    if (critPop.el) critPop.el.hidden = true;
+  }
+
+  function critPopHideSoon(delay) {
+    W.clearTimeout(critPop.hideTimer);
+    critPop.hideTimer = W.setTimeout(function () {
+      critPop.hideTimer = 0;
+      if (!critPop.pinned) critPopClose();
+    }, delay);
+  }
+
+  function critTriggerOf(target) {
+    return target && target.closest ? target.closest('#reportCriteria2026Public [data-a1-crit-info]') : null;
+  }
+
+  function initCriteriaPopover() {
+    if (critPop.bound || !$('reportCriteria2026Public')) return;
+    critPop.bound = true;
+
+    // 마우스 호버(데스크탑). 터치의 pointerover 는 무시하고 click 이 맡는다.
+    D.addEventListener('pointerover', function (event) {
+      if (event.pointerType === 'touch') return;
+      var btn = critTriggerOf(event.target), pop = critPop.el;
+      if (btn) {
+        if (event.relatedTarget && btn.contains(event.relatedTarget)) return;
+        if (critPop.btn === btn && pop && !pop.hidden) { W.clearTimeout(critPop.hideTimer); return; }
+        critPopShow(btn, false);
+        return;
+      }
+      if (pop && !pop.hidden && pop.contains(event.target)) W.clearTimeout(critPop.hideTimer);
+    });
+    D.addEventListener('pointerout', function (event) {
+      if (event.pointerType === 'touch') return;
+      if (critPop.pinned || !critPop.el || critPop.el.hidden) return;
+      var target = event.target, to = event.relatedTarget;
+      var btn = critTriggerOf(target);
+      var onTrigger = !!btn && btn === critPop.btn;
+      var inPop = !!target && critPop.el.contains(target);
+      if (!onTrigger && !inPop) return;
+      if (to && ((btn && btn.contains(to)) || critPop.el.contains(to))) return;
+      critPopHideSoon(140);
+    });
+
+    // 키보드 포커스: 셀 버튼이 포커스를 받으면 여는 설명(aria-describedby).
+    D.addEventListener('focusin', function (event) {
+      var btn = critTriggerOf(event.target);
+      if (btn) {
+        if (critPop.btn === btn && critPop.el && !critPop.el.hidden) { W.clearTimeout(critPop.hideTimer); return; }
+        critPopShow(btn, false);
+        return;
+      }
+      if (critPop.el && critPop.el.contains(event.target)) { W.clearTimeout(critPop.hideTimer); return; }
+      if (critPop.btn) critPopClose();
+    });
+    D.addEventListener('focusout', function (event) {
+      if (!critPop.btn || !critPop.el || critPop.el.hidden) return;
+      var target = event.target, to = event.relatedTarget;
+      var btn = critTriggerOf(target);
+      var inside = (btn && btn === critPop.btn) || (target && critPop.el.contains(target));
+      if (!inside) return;
+      if (to && ((critPop.btn && critPop.btn.contains(to)) || critPop.el.contains(to))) return;
+      critPopClose();
+    });
+
+    // 클릭·탭: 핀 고정 토글. 바깥 클릭은 pointerdown 에서 닫는다.
+    D.addEventListener('pointerdown', function (event) {
+      if (!critPop.btn) return;
+      var target = event.target;
+      if (target && target.closest && (target.closest('#reportCriteria2026Public [data-a1-crit-info]') || (critPop.el && critPop.el.contains(target)))) return;
+      critPopClose();
+    }, true);
+    D.addEventListener('click', function (event) {
+      var btn = critTriggerOf(event.target);
+      if (btn) {
+        if (critPop.btn === btn && critPop.pinned) { critPopClose(); return; }
+        critPopShow(btn, true);
+        return;
+      }
+      if (critPop.btn && !(critPop.el && critPop.el.contains(event.target))) critPopClose();
+    });
+
+    // Esc · 스크롤 · 리사이즈 · 페이지 이탈
+    D.addEventListener('keydown', function (event) {
+      if (event.key !== 'Escape' && event.key !== 'Esc') return;
+      if (!critPop.btn) return;
+      var btn = critPop.btn;
+      critPopClose();
+      try { if (btn.isConnected) btn.focus({ preventScroll: true }); } catch (e) { /* noop */ }
+    });
+    W.addEventListener('scroll', function () {
+      if (!critPop.btn) return;
+      if (Date.now() - critPop.shownAt < 150) return; // 포커스 이동으로 생긴 스크롤은 무시
+      critPopClose();
+    }, true);
+    W.addEventListener('resize', function () { if (critPop.btn) critPopClose(); });
+    W.addEventListener('pagehide', function () { if (critPop.btn) critPopClose(); });
   }
 
   /* ────────────────────────── 탭 · 연도 탭 ────────────────────────── */
@@ -1201,6 +1479,9 @@
     nationalAverages: NATIONAL_AVG,
     nationalNs: NATIONAL_N,
     publicCriteria2026: PUBLIC_CRITERIA_2026,
+    criteriaLevels2026: CRITERIA_LEVELS_2026,
+    criteriaLevelSd2026: CRITERIA_LEVEL_SD_2026,
+    criteriaLevel2026: function (key, value) { return CRITERIA_LEVEL_SD_2026[key] ? criteriaLevel(key, value).label : null; },
     linkMap: LINK
   };
 

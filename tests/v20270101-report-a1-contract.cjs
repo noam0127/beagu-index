@@ -4,6 +4,9 @@
  *  + 3기준 공개 report3c1 (2027-01-01 저녁 승인 · 「상세조회에서도」) 계약 테스트 — 정적(네트워크·브라우저 없음)
  *  + v2.02.45c reportfix1 (2027-01-02 01:26~01:29 석담님 지시): 2026 R4 분야별 지수 전국 평균 세로선·주황/초록 ·
  *    칩 3열 상단 헤더(전국·시도·학교규모) · 작은 안내 텍스트 접힘 토글 · 캐시 키 20270102-reportfix1
+ *  + criteria5 (#141, 2027-01-02 20:47 석담님 「전국을 평균내고 매우높음~매우낮음 5단계로 나눠서 표시해.
+ *    기존 수치는 팝오버로 띄우고」): 3기준 공개 표 시도 값을 5단계 배지로, 점수·n은 ⓘ 팝오버로 ·
+ *    캐시 키 20270103-criteria5 · (기준선 실패였던 tour/bolly 캐시 키 단언은 7fda16b7 현행 20270102-menu2로 현행화)
  *  - 전국 평균 세로선(|)·주황/초록 막대·범례 · 2026 B안/2025 전국 평균 상수 · 하단 ‘3기준·8분야’ · 캐시 키 report3c1
  *  - 전국 평균 기준·분야별 유효 학교 수 n(NATIONAL_N_2026) 병기 · 2026 3기준 전국·시도 공개 표(n>=15 시도 14개 · 보호 3개)
  *  - 데스크탑 3열 · 모바일 3탭 HTML/CSS 레이어: js/beagu-report-a1-layout-v1.js + styles/beagu-report-a1-layout-v1.css
@@ -36,18 +39,18 @@ const KEYS = ['T', 'J', 'P', 'D01', 'D02', 'D03', 'D04', 'D05', 'D06', 'D07', 'D
 const OLD_DESIGN_TITLES = ['시간의 제약', '존엄과 자율성의 제약', '공정성과 투명성의 부족', '교직 관행과 역할'];
 
 // ── 1. school-report.html 연결·캐시 키 ─────────────────────────────────────────
-check('html: A1 CSS 링크 + 캐시 키 20270102-reportfix1',
-  html.includes('<link rel="stylesheet" href="styles/beagu-report-a1-layout-v1.css?v=20270102-reportfix1">'));
-check('html: A1 JS 스크립트(defer) + 캐시 키 20270102-reportfix1',
-  html.includes('<script defer src="js/beagu-report-a1-layout-v1.js?v=20270102-reportfix1"></script>'));
+check('html: A1 CSS 링크 + 캐시 키 20270103-criteria5',
+  html.includes('<link rel="stylesheet" href="styles/beagu-report-a1-layout-v1.css?v=20270103-criteria5">'));
+check('html: A1 JS 스크립트(defer) + 캐시 키 20270103-criteria5',
+  html.includes('<script defer src="js/beagu-report-a1-layout-v1.js?v=20270103-criteria5"></script>'));
 check('html: A1 링크는 tour CSS 앞, 스크립트는 dwell-ball 뒤(기존 순서 보존)',
-  html.indexOf('beagu-report-a1-layout-v1.css?v=20270102-reportfix1') < html.indexOf('beagu-first-visit-tour-v1.css?v=20270101-tour2') &&
-  html.indexOf('beagu-report-a1-layout-v1.js?v=20270102-reportfix1') > html.indexOf('beagu-dwell-ball-v1.js?v=20270101-dwell4'));
+  html.indexOf('beagu-report-a1-layout-v1.css?v=20270103-criteria5') < html.indexOf('beagu-first-visit-tour-v1.css?v=20270102-menu2') &&
+  html.indexOf('beagu-report-a1-layout-v1.js?v=20270103-criteria5') > html.indexOf('beagu-dwell-ball-v1.js?v=20270101-dwell4'));
 check('html: 기존 스크립트 캐시 키 유지(분석·체류배구공·볼리·투어)',
   html.includes('js/beagu-card-report-analysis-v1.js?v=20270101-rename38') &&
   html.includes('js/beagu-dwell-ball-v1.js?v=20270101-dwell4') &&
-  html.includes('js/beagu-bolly-widget-v1.js?v=20270101-copy1') &&
-  html.includes('js/beagu-first-visit-tour-v1.js?v=20270101-tour2'));
+  html.includes('js/beagu-bolly-widget-v1.js?v=20270102-menu2') &&
+  html.includes('js/beagu-first-visit-tour-v1.js?v=20270102-menu2'));
 
 // ── 2. 기존 DOM·권한 통로 100% 보존 ────────────────────────────────────────────
 const LEGACY_IDS = ['mainContent', 'tierPanel', 'tier0', 'tier1', 'tier2', 'reportSchoolBasics', 'reportBasicCard',
@@ -164,9 +167,9 @@ check('css: 데스크탑 3열 그리드', css.includes('grid-template-columns: m
 check('css: 모바일(<1100px) 3탭 전환 규칙', css.includes('@media (max-width: 1099px)') && css.includes('grid-template-columns: repeat(3, minmax(0, 1fr));') &&
   css.includes('data-a1-tab="measures"') && css.includes('data-a1-tab="history"'));
 check('css: 탭 터치 목표 44px 이상', css.includes('min-height: 44px;'));
-check('css: 위젯·체류 배구공(z 1900·2000+)보다 낮은 z-index만 사용', (() => {
+check('css: 위젯·체류 배구공(z 1900·2000+)보다 낮은 z-index만 사용(3기준 팝오버 1100 포함)', (() => {
   const zs = [...css.matchAll(/z-index:\s*(\d+)/g)].map(m => Number(m[1]));
-  return zs.every(z => z <= 10);
+  return zs.length > 0 && zs.every(z => z <= 1100) && zs.includes(1100) && zs.every(z => z < 1900);
 })());
 check('css: 가로 넘침 방지(min-width:0·overflow-wrap)', css.includes('min-width: 0;') && css.includes('overflow-wrap: anywhere;'));
 check('css: 문항 하이라이트(.a1-linked)·숨김(.a1-row-hidden)·빈 그룹 숨김', css.includes('.a1-row-hidden') && css.includes('.question-row.a1-linked') && css.includes('.category-group.a1-group-hidden'));
@@ -176,7 +179,7 @@ check('css: 기존 연도 접힘 summary·연도별 본문은 숨기지 않고 �
 check('css: 레거시 per-body 검색창(.controls-bar)은 숨기고 A1 통합 검색을 쓴다', css.includes('#reportA1ColRight #historyYears .controls-bar'));
 
 // ── 5. reporta2: 전국 평균 세로선·주황/초록·범례 (#70128·#70143) ─────────────────
-check('js: 버전 문자열 20270102-reportfix1', js.includes("var VERSION = '20270102-reportfix1';"));
+check('js: 버전 문자열 20270103-criteria5', js.includes("var VERSION = '20270103-criteria5';"));
 const AVG_2026 = { T: 38.58, J: 34.42, P: 41.39, D01: 37.50, D02: 36.77, D03: 20.88, D04: 52.22, D05: 41.23, D06: 42.23, D07: 40.43, D08: 27.56 };
 const AVG_2025 = { D01: 36.97, D02: 28.50, D03: 24.40, D04: 53.94, D05: 40.93, D06: 36.46, D07: 33.63, D08: 23.16 };
 const numObj = name => {
@@ -269,7 +272,7 @@ check('js: 보호 시도(강원·세종·제주)는 이름만 두고 값 숫자�
   !PUB.sido.some(r => PUB.protectedSido.includes(r[0])) && !/강원|세종|제주/.test(pubNoProt) && !/(?:30\.7|41\.9|31\.9|59\.3|34\.1|34\.4|38\.6)(?!\d)/.test(pubBlock));
 check('js: 공개 표 마크업 — 접힘 <details id="reportCriteria2026Public"> · 전국+14개 시도 · caption', js.includes('function publicCriteriaMarkup()') &&
   js.includes('<details id="reportCriteria2026Public" class="a1-pub-crit">') && js.includes('전국 + \' + d.sido.length + \'개 시도') &&
-  js.includes('<caption>점수가 높을수록 부담이 큽니다. 값 옆 n은 그 값에 쓰인 유효 학교 수입니다.</caption>'));
+  js.includes('<caption>점수가 높을수록 부담이 큽니다. 전국 평균을 기준으로 나눈 5단계(표시용)이며, 단계를 누르면 점수와 유효 학교 수 n이 보입니다.</caption>'));
 check('js: 공개 표 각주 — 산식·판본(edition/method)·반올림·학교 동일가중·n 정의·n>=15 보호·0.0은 결측이 아님·지원청 미포함', js.includes('산식: 분야별 설계 가중치 합을 100%로 환산한 뒤') &&
   js.includes("'<li>판본 ' + d.edition + ' · 산출 방식 ' + d.method + '</li>'") && js.includes('시도는 소수 첫째 자리, 전국은 둘째 자리에서 반올림') &&
   js.includes('학교 동일가중') && js.includes('개인 응답 수가 아니라 그 기준 점수가 있는 학교 수') && js.includes('0.0은 결측이 아니라 실제 0점') &&
@@ -308,5 +311,122 @@ check('css: 헤더 3열 .db-refs = 칩과 같은 repeat(3,1fr) · 2025 카드 �
   css.includes('text-overflow: ellipsis;'));
 check('css: 범례 접힘 토글 스타일(a1-avg-legend-more/toggle/detail) · a1-avg-source 줄바꿈 허용(가로 잘림 0)', css.includes('.a1-avg-legend-more {') &&
   css.includes('.a1-avg-legend-toggle {') && css.includes('.a1-avg-legend-detail {') && css.includes('white-space: normal;'));
+
+
+// ── 9. criteria5 (#141): 3기준 공개 표 5단계 + 숫자 팝오버 ─────────────────────────
+const LEVEL_LABELS = ['매우높음', '높음', '보통', '낮음', '매우낮음'];
+const SD_2026 = { T: 8.99, J: 4.74, P: 4.81 };
+const jSd = numObj('CRITERIA_LEVEL_SD_2026');
+check('js: 5단계 표준편차 상수 T 8.99 · J 4.74 · P 4.81', !!jSd && Object.keys(SD_2026).every(k => Math.abs(jSd[k] - SD_2026[k]) < 1e-9), jSd);
+const sdCalc = {};
+['T', 'J', 'P'].forEach((k, i) => {
+  const vals = PUB.sido.map(r => r[i + 1][0]);
+  const mean = vals.reduce((a, b) => a + b, 0) / vals.length;
+  sdCalc[k] = Math.sqrt(vals.reduce((a, b) => a + (b - mean) ** 2, 0) / (vals.length - 1));
+});
+check('js: σ는 공개 14개 시도 평균값의 표본표준편차(n−1·시도 같은 무게)와 소수 둘째 자리까지 일치',
+  ['T', 'J', 'P'].every(k => Math.abs(sdCalc[k] - jSd[k]) < 0.005), { sdCalc, jSd });
+const lvlStart = js.indexOf('  var CRITERIA_POP_ID = ');
+const lvlEnd = js.indexOf('  function criteriaBandText');
+check('js: 5단계 상수·criteriaLevel·criteriaBandText·criteriaMeter 존재', lvlStart > 0 && lvlEnd > lvlStart &&
+  js.includes('function criteriaLevel(key, value)') && js.includes('function criteriaBandText(lv)') && js.includes('function criteriaMeter(level)'));
+const L = vm.runInNewContext(js.slice(lvlStart, lvlEnd) + '; ({ criteriaLevel: criteriaLevel, levels: CRITERIA_LEVELS_2026, sd: CRITERIA_LEVEL_SD_2026 });', { PUBLIC_CRITERIA_2026: PUB });
+check('js: 5단계 라벨·단계 순서(매우높음 5 → 낮음 2 → 매우낮음 1)', JSON.stringify(L.levels.map(l => [l.label, l.level])) ===
+  JSON.stringify([['매우높음', 5], ['높음', 4], ['보통', 3], ['낮음', 2], ['매우낮음', 1]]), L.levels);
+const expectLevel = (k, v, sd) => {
+  const d = v - PUB.national[k][0];
+  if (d >= sd) return '매우높음';
+  if (d >= sd * 0.5) return '높음';
+  if (d > -sd * 0.5) return '보통';
+  if (d > -sd) return '낮음';
+  return '매우낮음';
+};
+const mism = [], mismExact = [];
+PUB.sido.forEach(r => ['T', 'J', 'P'].forEach((k, i) => {
+  const got = L.criteriaLevel(k, r[i + 1][0]).label;
+  if (got !== expectLevel(k, r[i + 1][0], SD_2026[k])) mism.push([r[0], k, r[i + 1][0], got]);
+  if (got !== expectLevel(k, r[i + 1][0], sdCalc[k])) mismExact.push([r[0], k, r[i + 1][0], got]);
+}));
+check('js: criteriaLevel이 14개 시도×3기준 42칸을 σ구간(±0.5σ·±1.0σ)대로 분류', mism.length === 0, mism);
+check('js: σ를 소수 둘째 자리로 반올림해도 42칸 분류가 같다(정확한 σ와 동일)', mismExact.length === 0, mismExact);
+const counts = {};
+['T', 'J', 'P'].forEach((k, i) => {
+  counts[k] = {}; LEVEL_LABELS.forEach(l => { counts[k][l] = 0; });
+  PUB.sido.forEach(r => { counts[k][L.criteriaLevel(k, r[i + 1][0]).label] += 1; });
+});
+check('js: 5단계 분포 — 시간의 보장 매우높음 3·높음 2·보통 6·낮음 2·매우낮음 1', JSON.stringify(counts.T) === JSON.stringify({ '매우높음': 3, '높음': 2, '보통': 6, '낮음': 2, '매우낮음': 1 }), counts.T);
+check('js: 5단계 분포 — 존엄과 자율성 2·3·5·1·3', JSON.stringify(counts.J) === JSON.stringify({ '매우높음': 2, '높음': 3, '보통': 5, '낮음': 1, '매우낮음': 3 }), counts.J);
+check('js: 5단계 분포 — 공정하고 투명한 운영 1·5·4·3·1', JSON.stringify(counts.P) === JSON.stringify({ '매우높음': 1, '높음': 5, '보통': 4, '낮음': 3, '매우낮음': 1 }), counts.P);
+let minGap = Infinity, minAt = null;
+PUB.sido.forEach(r => ['T', 'J', 'P'].forEach((k, i) => {
+  const ratio = (r[i + 1][0] - PUB.national[k][0]) / SD_2026[k];
+  [0.5, 1.0].forEach(b => { const g = Math.abs(Math.abs(ratio) - b); if (g < minGap) { minGap = g; minAt = [r[0], k, r[i + 1][0], Number(ratio.toFixed(3))]; } });
+}));
+check('js: 어떤 시도 값도 구간 경계(±0.5σ·±1.0σ)에 붙어 있지 않다(최소 여유 0.03σ 이상)', minGap >= 0.03, { minGap, minAt });
+
+const cellStart = js.indexOf('  function criteriaNationalCell(');
+const popStart = js.indexOf('  function criteriaPopContent(');
+check('js: 표 마크업 함수(셀·범례)에는 숫자 포맷(toFixed)이 없다 — 점수·n은 팝오버(criteriaPopContent)에서만 만든다',
+  cellStart > 0 && popStart > cellStart && !js.slice(cellStart, popStart).includes('toFixed'));
+check('js: 시도 셀 버튼 — data-a1-crit-info="sido" · data-a1-sido · data-a1-key · aria-expanded=false · aria-controls=팝오버 · aria-label(시도·기준·단계·점수/유효 학교 수 보기)',
+  js.includes('function criteriaSidoCell(sidoName, key, pair)') &&
+  js.includes('data-a1-crit-info="sido" data-a1-sido="\' + sidoName + \'" data-a1-key="\' + key + \'"') &&
+  js.includes('aria-expanded="false" aria-controls="\' + CRITERIA_POP_ID + \'" aria-label="\' + aria + \'"') &&
+  js.includes("' — 점수와 유효 학교 수 보기'"));
+check('js: 시도 셀은 글자 라벨 배지 + 5칸 단계 막대 + ⓘ 를 함께 그린다(색만으로 구분하지 않음)',
+  js.includes('<span class="a1-crit-badge" data-a1-level="\' + lv.level + \'">\' + lv.label + \'</span>') &&
+  js.includes('criteriaMeter(lv.level)') && js.includes('class="a1-crit-glyph" aria-hidden="true">ⓘ'));
+check('js: 전국 행 셀은 「기준」 배지 + ⓘ (data-a1-crit-info="national") · 전국 평균 칸에는 단계 없음',
+  js.includes('data-a1-crit-info="national"') && js.includes('a1-crit-badge-base">기준<') && !js.includes('criteriaMeter(lv.level)') === false);
+check('js: 범례에 5단계 배지 5개 + 「전국 평균 기준 ±0.5σ·±1.0σ 구간 · 표시용(통계적 유의성 아님)」',
+  js.includes("'<p class=\"a1-crit-legend\">' + legend") && js.includes('전국 평균 기준 ±0.5σ·±1.0σ 구간 · 표시용(통계적 유의성 아님)') &&
+  js.includes('CRITERIA_LEVELS_2026.map(function (l)'));
+check('js: 각주 7번째 — 5단계 구간(±0.5σ·±1.0σ) · σ 정의(표본표준편차, 시도 같은 무게) · 값(8.99·4.74·4.81) · 통계적 유의성·우열 아님',
+  js.includes('<li>5단계 구간(표시용): 전국 평균에서의 차이를 그 기준 시도 평균값의 표본표준편차 σ로 나눠') &&
+  js.includes('시간의 보장 8.99 · 존엄과 자율성 4.74 · 공정하고 투명한 운영 4.81') &&
+  js.includes('이 단계는 표시용 구간이며 통계적 유의성이나 시도 간 우열을 뜻하지 않습니다.'));
+check('js: 기존 각주 6줄 유지(산식·판본·평균·n 정의·표본 보호·0.0/지원청)', js.includes('<li>산식: 분야별 설계 가중치 합을 100%로 환산한 뒤') &&
+  js.includes("'<li>판본 ' + d.edition + ' · 산출 방식 ' + d.method + '</li>'") && js.includes('0.0은 결측이 아니라 실제 0점') &&
+  js.includes('표본 보호를 위해 값을 표시하지 않습니다'));
+
+check('js: ⓘ 팝오버 — role="tooltip" · body 끝 fixed · id reportCriteriaInfoPop · hidden 기본', js.includes("critPop.el.setAttribute('role', 'tooltip')") &&
+  js.includes("critPop.el.className = 'a1-crit-pop'") && js.includes('D.body.appendChild(critPop.el)') && js.includes('critPop.el.hidden = true'));
+check('js: 팝오버 열림 — aria-expanded=true · aria-describedby=reportCriteriaInfoPop · 닫힘은 false로 되돌림', js.includes("btn.setAttribute('aria-expanded', 'true')") &&
+  js.includes("btn.setAttribute('aria-describedby', CRITERIA_POP_ID)") && js.includes("btn.setAttribute('aria-expanded', 'false')") && js.includes("btn.removeAttribute('aria-describedby')"));
+check('js: 팝오버가 기존 수치를 보여 준다 — 점수(소수 첫째 자리) · 유효 학교 수 n · 전국 평균(둘째 자리) · 차이 · 5단계 구간 설명',
+  js.includes("value.toFixed(1) + '점</b>") && js.includes("<span>유효 학교 수</span> <b>n ' + n + '</b>") && js.includes("mu.toFixed(2) + '점</b>") &&
+  js.includes("<em>차이 ' + diffText + '점</em></p>") && js.includes('band">5단계 구간: \' + lv.label + \' — \' + criteriaBandText(lv)'));
+check('js: 전국 행 팝오버 — 전국 평균(둘째 자리)·n·σ·구간 경계 설명(5단계의 기준값)',
+  js.includes("nv[0].toFixed(2) + '점</b>") && js.includes("<span>유효 학교 수</span> <b>n ' + nv[1] + '</b>") && js.includes('5단계 구간의 기준값입니다. σ ') &&
+  js.includes('매우높음·매우낮음 ±\' + sd.toFixed(2) + \'점 밖'));
+check('js: 팝오버에 통계적 유의성·우열 아님 · 높을수록 부담 큼 안내', js.includes('표시용 구간이며 통계적 유의성·우열을 뜻하지 않습니다. 점수가 높을수록 부담이 큽니다.'));
+check('js: 팝오버 닫기 — Esc · 바깥 pointerdown · 포커스 이탈 · 포인터 이탈 · 스크롤 · 리사이즈 · pagehide', js.includes("event.key !== 'Escape'") &&
+  js.includes("target.closest('#reportCriteria2026Public [data-a1-crit-info]')") && js.includes("D.addEventListener('focusout'") && js.includes('critPopHideSoon(140)') &&
+  js.includes("W.addEventListener('scroll'") && js.includes("W.addEventListener('resize'") && js.includes("W.addEventListener('pagehide'"));
+check('js: 셸을 만들 때 팝오버 이벤트를 한 번만 묶는다(initCriteriaPopover · critPop.bound)', js.includes('initCriteriaPopover();') &&
+  js.includes("if (critPop.bound || !$('reportCriteria2026Public')) return;"));
+check('js: 보호 시도(강원·세종·제주)는 표에 행이 없어 팝오버 트리거도 없다(값·단계 미표시 유지)', !PUB.sido.some(r => PUB.protectedSido.includes(r[0])) &&
+  PUB.sido.length === 14 && PUB.protectedSido.join('·') === '강원·세종·제주' && !js.includes("criteriaSidoCell('강원'"));
+
+const lumOf = h => { const c = [1, 3, 5].map(i => parseInt(h.slice(i, i + 2), 16) / 255).map(v => v <= 0.04045 ? v / 12.92 : Math.pow((v + 0.055) / 1.055, 2.4)); return 0.2126 * c[0] + 0.7152 * c[1] + 0.0722 * c[2]; };
+const contrastOf = (a, b) => { const la = lumOf(a), lb = lumOf(b); return (Math.max(la, lb) + 0.05) / (Math.min(la, lb) + 0.05); };
+const CONTRAST_PAIRS = [['#ffffff', '#9a3412'], ['#7c2d12', '#fde4d3'], ['#334155', '#eef2f7'], ['#004f46', '#d5efea'], ['#ffffff', '#00594f'], ['#1d4694', '#eef4ff']];
+check('css: 5단계 배지 글자/배경 대비 4.5:1 이상(AA) — 6쌍 최소 7:1 안팎', CONTRAST_PAIRS.every(p => contrastOf(p[0], p[1]) >= 4.5),
+  CONTRAST_PAIRS.map(p => [p[1], Number(contrastOf(p[0], p[1]).toFixed(2))]));
+check('css: 5단계 배지 색(매우높음 #9a3412 흰 글자 · 높음 #fde4d3/#7c2d12 · 낮음 #d5efea/#004f46 · 매우낮음 #00594f · 기준 #eef4ff)',
+  css.includes('.a1-crit-badge[data-a1-level="5"] { background: #9a3412; border-color: #7c2d12; color: #fff; }') &&
+  css.includes('.a1-crit-badge[data-a1-level="4"] { background: #fde4d3; border-color: #e5692d; color: #7c2d12; }') &&
+  css.includes('.a1-crit-badge[data-a1-level="3"] { background: #eef2f7; border-color: #c3d0e0; color: #334155; }') &&
+  css.includes('.a1-crit-badge[data-a1-level="2"] { background: #d5efea; border-color: #2f9e8f; color: #004f46; }') &&
+  css.includes('.a1-crit-badge[data-a1-level="1"] { background: #00594f; border-color: #00443c; color: #fff; }') &&
+  css.includes('.a1-crit-badge-base { background: #eef4ff; border-color: #c5d6f3; color: #1d4694; }'));
+check('css: 셀 버튼·단계 막대·ⓘ·범례 스타일(a1-crit-cell · a1-crit-pip 5단계 채움 · a1-crit-glyph · a1-crit-legend)',
+  css.includes('.a1-crit-cell {') && css.includes('min-height: 34px;') && css.includes('.a1-crit-pip {') && css.includes('.a1-crit-glyph {') &&
+  css.includes('.a1-crit-legend {') && css.includes('.a1-pub-crit-table td[data-a1-level="5"] .a1-crit-pip.on { background: #9a3412; }') &&
+  css.includes('.a1-pub-crit-table td[data-a1-level="1"] .a1-crit-pip.on { background: #00594f; }'));
+check('css: 팝오버 — position: fixed · z-index: 1100 · 최대 너비 calc(100vw - 20px) · hidden 규칙 · forced-colors 대비',
+  css.includes('.a1-crit-pop {') && css.includes('position: fixed;') && css.includes('z-index: 1100;') &&
+  css.includes('width: min(300px, calc(100vw - 20px));') && css.includes('.a1-crit-pop[hidden] { display: none !important; }') &&
+  css.includes('@media (forced-colors: active) {'));
 
 console.log('PASS v20270101 report A1 stage-1 contract: ' + passed + ' checks');

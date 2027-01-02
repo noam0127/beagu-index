@@ -5,6 +5,8 @@
  *     #reportFacilities ‘한눈에 보는 학교’ 채워진 예시(2025 공개 선택값 모의) · 시안 색감·스크린샷
  *  0b) report3c1: 전국 평균선 기준·분야별 유효 학교 수 n 병기(라벨·툴팁·aria·범례) · 2026 3기준 전국·시도
  *      공개 표(#reportCriteria2026Public, 접힘·Lv.0에서도 표시·n>=15 시도 14개·보호 3개) · 값 없는 항목은 세로선 없음
+ *  0c) criteria5 (#141): 3기준 공개 표 시도 값을 전국 평균 기준 5단계 배지(매우높음~매우낮음)로 · 점수·n은
+ *      ⓘ 팝오버(#reportCriteriaInfoPop, 클릭·호버·포커스·Esc·바깥 클릭)로 · 표 본문에 숫자 없음
  *  1) 1440px Lv.1 (모의 kr3x8 + 2025 분야별 지수): 데스크탑 3열 · 3기준·8분야 클릭 → 연결 문항 필터/해제 ·
  *     연도 탭(2026·2025·2024·2023·전체) · 문항 검색 · 만족도 별점/계속 근무 의향 · 지표 해석 가이드
  *  2) 1440px Lv.0: 3열 + 가운데/오른쪽 Lv.1 잠금 카드 · 보호 문항 0 · 인증 버튼은 기존 인증 흐름 재사용
@@ -249,12 +251,38 @@ const checkComparison = (label, cmp) => {
 };
 
 // 2026 3기준 전국·시도 공개 표(#reportCriteria2026Public) — 접힘·Lv.0에서도 표시·n>=15 시도 14개·보호 3개
+// #141 criteria5: 시도 칸은 전국 평균 기준 5단계 배지(글자 라벨)만 보이고, 점수·n은 ⓘ 팝오버(#reportCriteriaInfoPop)로.
+const LEVEL_SD_2026 = { T: 8.99, J: 4.74, P: 4.81 };
+const LEVEL_NAT_2026 = { T: 38.58, J: 34.42, P: 41.39 };
+const LEVEL_NAMES = ['매우높음', '높음', '보통', '낮음', '매우낮음'];
+const LEVEL_NUM = { '매우높음': 5, '높음': 4, '보통': 3, '낮음': 2, '매우낮음': 1 };
+const CRIT_KEYS = ['T', 'J', 'P'];
+const CRIT_LABEL = { T: '시간의 보장', J: '존엄과 자율성', P: '공정하고 투명한 운영' };
+const level2026 = (k, v) => {
+  const sd = LEVEL_SD_2026[k], d = v - LEVEL_NAT_2026[k];
+  if (d >= sd) return '매우높음';
+  if (d >= sd * 0.5) return '높음';
+  if (d > -sd * 0.5) return '보통';
+  if (d > -sd) return '낮음';
+  return '매우낮음';
+};
 const publicTableState = page => page.evaluate(() => {
   const d = document.getElementById('reportCriteria2026Public');
   if (!d) return null;
   const table = d.querySelector('table.a1-pub-crit-table');
-  const cell = td => ({ v: (td.querySelector('b')?.textContent || '').trim(), n: (td.querySelector('small')?.textContent || '').trim() });
-  const rows = [...(table?.querySelectorAll('tbody tr') || [])].map(tr => ({ name: (tr.querySelector('th')?.textContent || '').trim(), cells: [...tr.querySelectorAll('td')].map(cell) }));
+  const cellInfo = td => {
+    const btn = td.querySelector('button.a1-crit-cell');
+    const badge = btn ? btn.querySelector('.a1-crit-badge') : null;
+    const pips = btn ? [...btn.querySelectorAll('.a1-crit-pip')] : [];
+    return { level: td.dataset.a1Level || null, label: badge ? badge.textContent.trim() : '', badgeLevel: badge ? badge.dataset.a1Level : null,
+      aria: btn ? btn.getAttribute('aria-label') : '', expanded: btn ? btn.getAttribute('aria-expanded') : null,
+      popId: btn ? btn.getAttribute('aria-controls') : null, crit: btn ? btn.getAttribute('data-a1-crit-info') : null,
+      sido: btn ? (btn.getAttribute('data-a1-sido') || '') : '', key: btn ? (btn.getAttribute('data-a1-key') || '') : '',
+      pipsOn: pips.filter(p => p.classList.contains('on')).length, pipsTotal: pips.length,
+      glyph: btn ? (btn.querySelector('.a1-crit-glyph')?.textContent || '').trim() : '',
+      w: btn ? Math.round(btn.getBoundingClientRect().width) : null, h: btn ? Math.round(btn.getBoundingClientRect().height) : null };
+  };
+  const rows = [...(table?.querySelectorAll('tbody tr') || [])].map(tr => ({ name: (tr.querySelector('th')?.textContent || '').trim(), cells: [...tr.querySelectorAll('td')].map(cellInfo) }));
   const box = d.querySelector('.a1-pub-crit-body');
   return {
     tag: d.tagName, open: d.open, visible: !!(d.getClientRects().length && getComputedStyle(d).display !== 'none'),
@@ -262,14 +290,30 @@ const publicTableState = page => page.evaluate(() => {
     summary: (d.querySelector('summary')?.textContent || '').replace(/\s+/g, ' ').trim(),
     head: [...(table?.querySelectorAll('thead th') || [])].map(th => th.textContent.replace(/\s+/g, ' ').trim()),
     rows, text: (table?.textContent || '').replace(/\s+/g, ' '),
+    tbodyText: (table?.querySelector('tbody')?.textContent || '').replace(/\s+/g, ' '),
     allText: (d.textContent || '').replace(/\s+/g, ' '),
+    caption: (table?.querySelector('caption')?.textContent || '').trim(),
+    legend: [...d.querySelectorAll('.a1-crit-legend .a1-crit-badge')].map(b => ({ label: b.textContent.trim(), level: b.dataset.a1Level })),
+    legendText: (d.querySelector('.a1-crit-legend')?.textContent || '').replace(/\s+/g, ' ').trim(),
     protectedNote: (d.querySelector('.a1-pub-crit-protected')?.textContent || '').trim(),
     notes: [...d.querySelectorAll('.a1-pub-crit-notes li')].map(li => li.textContent.trim()),
     inCenter: !!d.closest('#reportA1ColCenter'),
     tableW: table ? Math.round(table.getBoundingClientRect().width) : null,
     boxW: box ? Math.round(box.getBoundingClientRect().width) : null,
-    bodyOverflow: table ? table.scrollWidth - table.clientWidth : null
+    bodyOverflow: table ? table.scrollWidth - table.clientWidth : null,
+    pop: (() => { const p = document.getElementById('reportCriteriaInfoPop'); return p ? { hidden: p.hidden, role: p.getAttribute('role'), text: (p.textContent || '').replace(/\s+/g, ' ').trim() } : null; })()
   };
+});
+const popState = page => page.evaluate(() => {
+  const p = document.getElementById('reportCriteriaInfoPop');
+  if (!p) return null;
+  const r = p.getBoundingClientRect();
+  const active = document.querySelector('#reportCriteria2026Public button.a1-crit-cell[aria-expanded="true"]');
+  return { exists: true, hidden: p.hidden, role: p.getAttribute('role'), id: p.id, text: (p.textContent || '').replace(/\s+/g, ' ').trim(),
+    pos: getComputedStyle(p).position, z: getComputedStyle(p).zIndex, w: Math.round(r.width), h: Math.round(r.height),
+    inView: r.top >= -1 && r.left >= -1 && r.bottom <= innerHeight + 1 && r.right <= innerWidth + 1,
+    overflowX: p.scrollWidth - p.clientWidth, sw: document.documentElement.scrollWidth, vw: innerWidth,
+    active: active ? { aria: active.getAttribute('aria-label'), describedby: active.getAttribute('aria-describedby'), expanded: active.getAttribute('aria-expanded') } : null };
 });
 const checkPublicTable = async (label, page) => {
   const closed = await publicTableState(page);
@@ -280,23 +324,100 @@ const checkPublicTable = async (label, page) => {
   const t = await publicTableState(page);
   ok(label + ' 공개 표 머리글 — 시도 · 시간의 보장 T · 존엄과 자율성 J · 공정하고 투명한 운영 P', JSON.stringify(t.head) === JSON.stringify(['시도', '시간의 보장 T', '존엄과 자율성 J', '공정하고 투명한 운영 P']), t.head);
   ok(label + ' 공개 표 행 = 전국 + 시도 14개(n>=15)', t.rows.length === 15 && t.rows[0].name === '전국' && JSON.stringify(t.rows.slice(1).map(r => r.name)) === JSON.stringify(SIDO_PUBLIC_2026.map(r => r[0])), t.rows.map(r => r.name));
-  ok(label + ' 공개 표 전국(둘째 자리): 38.58 (n 791) · 34.42 (n 763) · 41.39 (n 791)', JSON.stringify(t.rows[0].cells) === JSON.stringify([
-    { v: '38.58', n: 'n 791' }, { v: '34.42', n: 'n 763' }, { v: '41.39', n: 'n 791' }]), t.rows[0].cells);
-  ok(label + ' 공개 표 시도 14개 값·n이 권위 파일(three-criteria-2026-public.json)과 전부 일치',
-    SIDO_PUBLIC_2026.every((row, i) => JSON.stringify(t.rows[i + 1].cells) === JSON.stringify([
-      { v: row[1].toFixed(1), n: 'n ' + row[2] }, { v: row[3].toFixed(1), n: 'n ' + row[4] }, { v: row[5].toFixed(1), n: 'n ' + row[6] }])),
-    t.rows.slice(1).map(r => [r.name, r.cells.map(c => c.v + ' ' + c.n).join(' / ')]));
-  ok(label + ' 공개 표 시도 칸은 모두 n>=15 (서울 33.5 n 86 · 경기 34.7 n 279 · 울산 J 37.8 n 15)', t.rows.slice(1).every(r => r.cells.every(c => Number(c.n.replace('n ', '')) >= 15)) &&
-    t.rows.find(r => r.name === '서울')?.cells[0].v === '33.5' && t.rows.find(r => r.name === '서울')?.cells[0].n === 'n 86' &&
-    t.rows.find(r => r.name === '경기')?.cells[0].n === 'n 279' && t.rows.find(r => r.name === '울산')?.cells[1].n === 'n 15');
-  ok(label + ' 공개 표: 강원·세종·제주는 보호/미표시 — 이름만 안내하고 값 숫자를 노출하지 않는다',
+  ok(label + ' 공개 표 본문(tbody)에 숫자 0개 — 점수·n은 표가 아니라 ⓘ 팝오버로', !/\d/.test(t.tbodyText), t.tbodyText.slice(0, 240));
+  ok(label + ' 전국 행은 「기준」 배지 + ⓘ(단계·단계막대 없음) · data-a1-crit-info=national', t.rows[0].cells.length === 3 && t.rows[0].cells.every((c, i) =>
+    c.label === '기준' && c.level === null && c.badgeLevel == null && c.pipsTotal === 0 && c.crit === 'national' && c.key === CRIT_KEYS[i] &&
+    c.expanded === 'false' && c.popId === 'reportCriteriaInfoPop' && c.glyph === 'ⓘ'), t.rows[0].cells);
+  const flat = [];
+  t.rows.slice(1).forEach((r, ri) => r.cells.forEach((c, ci) => flat.push({ ...c, name: r.name, key: CRIT_KEYS[ci], value: SIDO_PUBLIC_2026[ri][1 + ci * 2], n: SIDO_PUBLIC_2026[ri][2 + ci * 2] })));
+  ok(label + ' 시도 42칸 = 전국 평균 기준 5단계 배지(글자 라벨) — criteriaLevel 계산과 42칸 전부 일치', flat.length === 42 && flat.every(c =>
+    c.label === level2026(c.key, c.value) && c.badgeLevel === String(LEVEL_NUM[c.label]) && Number(c.level) === LEVEL_NUM[c.label]), flat.filter(c => c.label !== level2026(c.key, c.value)).slice(0, 5));
+  ok(label + ' 시도 42칸 = 5칸 단계 막대(채운 칸 수 = 단계) + ⓘ · 색만이 아니라 글자 라벨 병기', flat.every(c =>
+    c.pipsTotal === 5 && c.pipsOn === LEVEL_NUM[c.label] && c.glyph === 'ⓘ' && LEVEL_NAMES.includes(c.label)), flat.filter(c => !(c.pipsTotal === 5 && c.pipsOn === LEVEL_NUM[c.label])).slice(0, 5));
+  ok(label + ' 시도 셀 aria-label = 「시도 기준 단계 — 점수와 유효 학교 수 보기」·aria-controls=reportCriteriaInfoPop·aria-expanded=false', flat.every(c =>
+    c.aria === c.name + ' ' + CRIT_LABEL[c.key] + ' ' + c.label + ' — 점수와 유효 학교 수 보기' && c.expanded === 'false' && c.popId === 'reportCriteriaInfoPop' &&
+    c.crit === 'sido' && c.sido === c.name), flat.filter(c => !c.aria.endsWith('점수와 유효 학교 수 보기')).slice(0, 4));
+  ok(label + ' 시도 셀 버튼 터치 영역(너비 40px·높이 30px 이상)', flat.every(c => c.w >= 40 && c.h >= 30), flat.filter(c => !(c.w >= 40 && c.h >= 30)).slice(0, 4));
+  const dist = k => { const m = {}; LEVEL_NAMES.forEach(x => { m[x] = flat.filter(c => c.key === k && c.label === x).length; }); return m; };
+  ok(label + ' 5단계 분포 — 시간의 보장 3·2·6·2·1 / 존엄과 자율성 2·3·5·1·3 / 공정하고 투명한 운영 1·5·4·3·1',
+    JSON.stringify(LEVEL_NAMES.map(x => dist('T')[x])) === JSON.stringify([3, 2, 6, 2, 1]) &&
+    JSON.stringify(LEVEL_NAMES.map(x => dist('J')[x])) === JSON.stringify([2, 3, 5, 1, 3]) &&
+    JSON.stringify(LEVEL_NAMES.map(x => dist('P')[x])) === JSON.stringify([1, 5, 4, 3, 1]), { T: dist('T'), J: dist('J'), P: dist('P') });
+  ok(label + ' 대표 칸 — 서울 T 낮음 · 대구 T 매우높음 · 대전 T 매우낮음 · 경기 T 보통 · 부산 J 매우높음 · 충북 J 높음 · 인천 P 보통 · 광주 P 매우낮음',
+    flat.find(c => c.name === '서울' && c.key === 'T').label === '낮음' && flat.find(c => c.name === '대구' && c.key === 'T').label === '매우높음' &&
+    flat.find(c => c.name === '대전' && c.key === 'T').label === '매우낮음' && flat.find(c => c.name === '경기' && c.key === 'T').label === '보통' &&
+    flat.find(c => c.name === '부산' && c.key === 'J').label === '매우높음' && flat.find(c => c.name === '충북' && c.key === 'J').label === '높음' &&
+    flat.find(c => c.name === '인천' && c.key === 'P').label === '보통' && flat.find(c => c.name === '광주' && c.key === 'P').label === '매우낮음');
+  ok(label + ' 범례 = 5단계 배지(매우높음~매우낮음) + 「전국 평균 기준 ±0.5σ·±1.0σ 구간 · 표시용(통계적 유의성 아님)」',
+    JSON.stringify(t.legend.map(l => l.label)) === JSON.stringify(LEVEL_NAMES) && JSON.stringify(t.legend.map(l => l.level)) === JSON.stringify(['5', '4', '3', '2', '1']) &&
+    t.legendText.includes('전국 평균 기준 ±0.5σ·±1.0σ 구간') && t.legendText.includes('표시용(통계적 유의성 아님)'), t.legend);
+  ok(label + ' 캡션 — 전국 평균 기준 5단계(표시용)·높을수록 부담·단계를 누르면 점수와 n',
+    t.caption.includes('점수가 높을수록 부담이 큽니다') && t.caption.includes('전국 평균을 기준으로 나눈 5단계(표시용)') &&
+    t.caption.includes('단계를 누르면 점수와 유효 학교 수 n이 보입니다'), t.caption);
+  ok(label + ' 공개 표: 강원·세종·제주는 보호/미표시 — 이름만 안내하고 값·단계를 노출하지 않는다',
     t.protectedNote.includes('강원·세종·제주') && t.protectedNote.includes('15곳 미만') && t.protectedNote.includes('표시하지 않습니다') &&
     !t.rows.some(r => ['강원', '세종', '제주'].includes(r.name)) && !new RegExp('(?:' + PROTECTED_VALUES.map(v => v.replace('.', '\\.')).join('|') + ')(?!\\d)').test(t.text), { note: t.protectedNote, text: t.text.slice(0, 260) });
-  ok(label + ' 공개 표 각주 — 산식·판본(2026:3847:1188 · B-2026-EDIT-20261227-v1)·반올림·학교 동일가중·n 정의·n>=15 보호·0.0은 결측이 아님·지원청 미포함',
-    t.notes.length === 6 && t.notes[0].includes('산식') && t.notes[1].includes('2026:3847:1188') && t.notes[1].includes('B-2026-EDIT-20261227-v1') &&
+  ok(label + ' 공개 표 각주 7줄 — 기존 6줄(산식·판본·평균·n 정의·보호·0.0/지원청) 유지 + 5단계 구간(σ 8.99·4.74·4.81·통계적 유의성·우열 아님)',
+    t.notes.length === 7 && t.notes[0].includes('산식') && t.notes[1].includes('2026:3847:1188') && t.notes[1].includes('B-2026-EDIT-20261227-v1') &&
     t.notes[2].includes('학교 동일가중') && t.notes[2].includes('소수 첫째 자리') && t.notes[2].includes('전국은 둘째 자리') && t.notes[2].includes('시도 평균이 아니라 학교별 점수에서 바로 계산') &&
-    t.notes[3].includes('기준마다 유효 학교 수(n)가 다릅니다') && t.notes[4].includes('15곳 이상일 때만') && t.notes[5].includes('0.0은 결측이 아니라 실제 0점') && t.notes[5].includes('교육지원청'), t.notes);
+    t.notes[3].includes('기준마다 유효 학교 수(n)가 다릅니다') && t.notes[4].includes('15곳 이상일 때만') && t.notes[5].includes('0.0은 결측이 아니라 실제 0점') && t.notes[5].includes('교육지원청') &&
+    t.notes[6].includes('5단계 구간(표시용)') && t.notes[6].includes('표본표준편차') && t.notes[6].includes('시간의 보장 8.99 · 존엄과 자율성 4.74 · 공정하고 투명한 운영 4.81') &&
+    t.notes[6].includes('통계적 유의성이나 시도 간 우열을 뜻하지 않습니다'), t.notes);
   ok(label + ' 공개 표 가로 넘침 없음(표 너비 <= 본문 상자)', t.bodyOverflow !== null && t.bodyOverflow <= 1 && t.tableW <= t.boxW + 1, { tableW: t.tableW, boxW: t.boxW, bodyOverflow: t.bodyOverflow });
+
+  // ── ⓘ 팝오버: 서울 T(낮음) 클릭 → 점수 33.5 · n 86 · 전국 평균 38.58 · 차이 -5.1 · 구간 설명 ──
+  const seoulT = '#reportCriteria2026Public button.a1-crit-cell[aria-label^="서울 시간의 보장"]';
+  const daeguT = '#reportCriteria2026Public button.a1-crit-cell[aria-label^="대구 시간의 보장"]';
+  const natT = '#reportCriteria2026Public button.a1-crit-cell[aria-label^="전국 평균 시간의 보장"]';
+  await page.locator(seoulT).click();
+  await page.waitForFunction(() => { const p = document.getElementById('reportCriteriaInfoPop'); return p && !p.hidden; });
+  const p1 = await popState(page);
+  ok(label + ' ⓘ 팝오버(서울 T) — role=tooltip · position:fixed · z 1100 · 화면 안 · 가로 넘침 0 · aria-expanded=true · aria-describedby=reportCriteriaInfoPop',
+    p1 && !p1.hidden && p1.role === 'tooltip' && p1.pos === 'fixed' && p1.z === '1100' && p1.inView && p1.overflowX <= 1 && p1.sw <= p1.vw + 1 &&
+    p1.active && p1.active.expanded === 'true' && p1.active.describedby === 'reportCriteriaInfoPop', p1);
+  ok(label + ' ⓘ 팝오버(서울 T) — 기존 수치(점수 33.5점 · n 86) · 전국 평균 38.58점 · 차이 -5.1점 · 구간 「낮음」 · σ 8.99 · 통계적 유의성 아님',
+    p1.text.includes('서울 · 시간의 보장') && p1.text.includes('낮음') && p1.text.includes('점수 33.5점') && p1.text.includes('유효 학교 수 n 86') &&
+    p1.text.includes('전국 평균 38.58점') && p1.text.includes('차이 -5.1점') && p1.text.includes('5단계 구간: 낮음 — 전국 평균보다 0.5σ ~ 1.0σ 낮음') &&
+    p1.text.includes('σ 8.99') && p1.text.includes('통계적 유의성·우열을 뜻하지 않습니다') && p1.text.includes('점수가 높을수록 부담이 큽니다'), p1.text);
+  await page.keyboard.press('Escape');
+  await page.waitForFunction(() => document.getElementById('reportCriteriaInfoPop').hidden);
+  const pClosed = await popState(page);
+  ok(label + ' Esc → 팝오버 닫힘 · aria-expanded=false · aria-describedby 제거', pClosed.hidden && pClosed.active === null &&
+    await page.locator(seoulT).getAttribute('aria-expanded') === 'false' && await page.locator(seoulT).getAttribute('aria-describedby') === null, pClosed);
+
+  // 전국 평균 셀 팝오버(기준값): 전국 평균 T 38.58 · n 791
+  await page.locator(natT).click();
+  await page.waitForFunction(() => { const p = document.getElementById('reportCriteriaInfoPop'); return p && !p.hidden; });
+  const pNat = await popState(page);
+  ok(label + ' ⓘ 팝오버(전국 평균 T) — 전국 평균 38.58점 · n 791 · 5단계 구간의 기준값 · σ 8.99 구간 경계',
+    pNat.text.includes('전국 평균 · 시간의 보장') && pNat.text.includes('점수 38.58점') && pNat.text.includes('유효 학교 수 n 791') &&
+    pNat.text.includes('5단계 구간의 기준값입니다') && pNat.text.includes('σ 8.99') && pNat.text.includes('보통 ±4.50점 안') && pNat.inView, pNat.text);
+  await page.locator('#reportCriteria2026Public caption').click();
+  await page.waitForFunction(() => document.getElementById('reportCriteriaInfoPop').hidden);
+  ok(label + ' 바깥 클릭 → 팝오버 닫힘(표는 열린 채 유지)', await page.evaluate(() => document.getElementById('reportCriteria2026Public').open && document.getElementById('reportCriteriaInfoPop').hidden));
+
+  // 다른 셀(대구 T → 매우높음): 팝오버 내용이 그 셀의 수치로 바뀐다 — 59.4점 · n 21 · 차이 +20.8점
+  await page.locator(daeguT).click();
+  await page.waitForFunction(() => { const p = document.getElementById('reportCriteriaInfoPop'); return p && !p.hidden; });
+  const p2 = await popState(page);
+  ok(label + ' ⓘ 팝오버(대구 T) — 59.4점 · n 21 · 차이 +20.8점 · 「매우높음 — 전국 평균보다 1.0σ 이상 높음」',
+    p2.text.includes('대구 · 시간의 보장') && p2.text.includes('점수 59.4점') && p2.text.includes('유효 학교 수 n 21') && p2.text.includes('차이 +20.8점') &&
+    p2.text.includes('5단계 구간: 매우높음 — 전국 평균보다 1.0σ 이상 높음') && p2.active && p2.active.aria.startsWith('대구 시간의 보장'), p2.text);
+  await page.keyboard.press('Escape');
+  await page.waitForFunction(() => document.getElementById('reportCriteriaInfoPop').hidden);
+
+  if (page.viewportSize().width > 768) {
+    // 마우스 호버(데스크탑) → 열림, 포인터가 벗어나면 닫힘
+    await page.locator(seoulT).hover();
+    await page.waitForFunction(() => { const p = document.getElementById('reportCriteriaInfoPop'); return p && !p.hidden; });
+    const hov = await popState(page);
+    ok(label + ' 마우스 호버(데스크탑) → ⓘ 팝오버 열림(서울 시간의 보장 33.5점)', !hov.hidden && hov.text.includes('서울 · 시간의 보장') && hov.text.includes('33.5점') && hov.inView, hov.text);
+    await page.mouse.move(3, 3);
+    await page.waitForFunction(() => document.getElementById('reportCriteriaInfoPop').hidden, null, { timeout: 3000 });
+    ok(label + ' 포인터가 벗어나면 팝오버가 닫힌다', await page.evaluate(() => document.getElementById('reportCriteriaInfoPop').hidden && document.querySelectorAll('#reportCriteria2026Public button[aria-expanded="true"]').length === 0));
+    await page.mouse.move(700, 400);
+  }
+
   await page.locator('#reportCriteria2026Public > summary').click();
   await page.waitForFunction(() => !document.getElementById('reportCriteria2026Public').open);
   return t;
