@@ -95,7 +95,7 @@ check('js clamps level 0..3', js.includes('Math.max(0, Math.min(3, Number(level)
 check('js writes data-current-level', js.includes('levelAxisEl.dataset.currentLevel = String(current);'));
 check('js hint short format', js.includes("hintEl.textContent = '지금 Lv.' + lv + ' · 경험치(EXP) ' + fmt(earned) + ' · ' + nextNote;"));
 check('js hint next-level thresholds 100/200/400', js.includes('nextThreshold - earned') && js.includes('lv === 0 ? 100 : lv === 1 ? 200 : 400') && js.includes("'Lv.' + (lv + 1) + '까지 '"));
-check('js hint top level text', js.includes("'최고 레벨(Lv.3)이에요 · 네온 회원증 디자인과 역대 주관식 정보가 열려 있어요.'") && !js.includes('댓글'));
+check('js hint top level text', js.includes("'최고 레벨(Lv.3)이에요 · 네온 회원증 디자인과 역대 주관식 정보가 열려 있어요.'") && !js.replace("TWEET: '트윗 작성', REPLY: '댓글 작성', HEART: '하트', HEART_UNDO: '하트 취소',", '').includes('댓글'));
 check('js no longer says Lv.3 준비 중', !js.includes('준비 중이에요') && !js.includes('Lv.3(400 EXP)은 준비 중'));
 check('js old long hint copy removed', !js.includes('현재 Lv.2예요') && !js.includes('현재 Lv.1이에요') && !js.includes('현재 Lv.0이에요') && !js.includes('경제 원칙') && !js.includes('const economy ='));
 check('js null-safe when axis missing', /function paintLevelAxis\(level\) \{\s*\n\s*if \(!levelAxisEl\) return;/.test(js));

@@ -114,8 +114,8 @@ const llms = read('llms.txt');
 // ── 5. 캐시 키 ────────────────────────────────────────────────────────────────
 {
   check('캐시 키 20261230-v202238p: 위젯 45 · 참여 인증 23 · 토스 3 · 자체설문 1',
-    htmlFiles.filter((f) => read(f).includes('js/beagu-bolly-widget-v1.js?v=20270101-copy1')).length === 46 &&
-    htmlFiles.filter((f) => read(f).includes('js/beagu-participation-auth-v2.js?v=20261230-v202238p')).length === 24 &&
+    htmlFiles.filter((f) => read(f).includes('js/beagu-bolly-widget-v1.js?v=20270101-copy1')).length === 47 &&
+    htmlFiles.filter((f) => read(f).includes('js/beagu-participation-auth-v2.js?v=20261230-v202238p')).length === 25 &&
     htmlFiles.filter((f) => read(f).includes('js/beagu-bolly-toss-v1.js?v=20270101-gamefun1')).length === 3 &&
     read('participate.html').includes('js/beagu-self-survey-v1.js?v=20270101-lvfix1') &&
     widget.includes('/js/beagu-bolly-toss-v1.js?v=20270101-gamefun1'));

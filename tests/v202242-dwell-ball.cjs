@@ -83,7 +83,7 @@ const withWidget = htmlFiles.filter((f) => read(f).includes('js/beagu-bolly-widg
   check('첫 화면(index.html)과 기본대화(school-qa.html)에 실린다 — 옛 위젯이 없던 쪽', withTag.includes('index.html') && withTag.includes('school-qa.html') && !withWidget.includes('index.html') && !withWidget.includes('school-qa.html'));
   check('관리자·게시·결과·학급일지 쪽은 제외', ['admin.html', 'admin-updates.html', 'admin-enroll.html', 'postit.html', 'result.html', 'school-link.html', 'teacher-class-diary.html'].every((f) => !withTag.includes(f)));
   check('모든 쪽에 캐시 키 ' + KEY + ' 태그가 정확히 1번 · 첫 방문 둘러보기 태그 바로 뒤', withTag.every((f) => { const s = read(f); return s.split(TAG).length === 2 && s.includes('<script defer src="js/beagu-first-visit-tour-v1.js?v=' + TOUR_KEY + '"></script>\n' + TAG); }));
-  check('볼리 위젯 스크립트·캐시 키 ' + WIDGET_KEY + ' (v2.02.44 위젯 z-index 수정으로 재키잉)', withWidget.length === 46 && withWidget.every((f) => read(f).includes('js/beagu-bolly-widget-v1.js?v=' + WIDGET_KEY)));
+  check('볼리 위젯 스크립트·캐시 키 ' + WIDGET_KEY + ' (v2.02.44 위젯 z-index 수정으로 재키잉)', withWidget.length === 47 && withWidget.every((f) => read(f).includes('js/beagu-bolly-widget-v1.js?v=' + WIDGET_KEY)));
   check('옛 위젯 체류 배구공 코드는 위젯 파일에 남아 있되 새 모듈이 숨기고 걷어 낸다', read('js/beagu-bolly-widget-v1.js').includes("ball.className = 'beagu-sb-ball';") && js.includes('.beagu-sb-ball{display:none!important}'));
 }
 

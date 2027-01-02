@@ -222,3 +222,11 @@ document.addEventListener('DOMContentLoaded', () => {
   window.addEventListener('beagu:participation-authenticated', clear);
   render();
 }, {once:true});
+
+// Optional enhancement. Never wait for the social service to render existing navigation.
+if (window.self === window.top && !location.pathname.endsWith('/tweet.html') &&
+    !location.pathname.includes('/admin') && document.querySelector('script[src*="beagu-bolly-widget-v1"]')) {
+  const script = document.createElement('script');
+  script.src = 'js/tweets.js?v=20270102-tweets4';
+  document.head.append(script);
+}

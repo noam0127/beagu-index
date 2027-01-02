@@ -33,7 +33,7 @@ const dwellJs = read('js/beagu-dwell-ball-v1.js');
 {
   const widgetTag = 'js/beagu-bolly-widget-v1.js?v=' + WIDGET_KEY;
   const withWidget = htmlFiles.filter((f) => read(f).includes(widgetTag));
-  check('위젯 JS 새 캐시 키 ' + WIDGET_KEY + ' — 46쪽 모두 정확히 1번', withWidget.length === 46 && withWidget.every((f) => read(f).split(widgetTag).length === 2), withWidget.length);
+  check('위젯 JS 새 캐시 키 ' + WIDGET_KEY + ' — 46쪽 모두 정확히 1번', withWidget.length === 47 && withWidget.every((f) => read(f).split(widgetTag).length === 2), withWidget.length);
   check('옛 위젯 키(' + OLD_WIDGET_KEY + ') 잔존 0 (HTML·JS·계약)', !htmlFiles.some((f) => read(f).includes('js/beagu-bolly-widget-v1.js?v=' + OLD_WIDGET_KEY)) && !widgetJs.includes('beagu-bolly-widget-v1.css?v=' + OLD_WIDGET_KEY) && !widgetJs.includes('/styles/beagu-bolly-widget-v1.css?v=' + OLD_WIDGET_KEY));
   check('위젯 JS 안의 CSS 로더 키도 ' + WIDGET_KEY + ' (2곳)', widgetJs.includes('/styles/beagu-bolly-widget-v1.css?v=' + WIDGET_KEY) && widgetJs.includes("'styles/beagu-bolly-widget-v1.css?v=" + WIDGET_KEY + "'"));
   check('체류 배구공 키는 그대로 ' + DWELL_KEY, htmlFiles.filter((f) => read(f).includes('js/beagu-dwell-ball-v1.js?v=' + DWELL_KEY)).length === 48);

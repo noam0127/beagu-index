@@ -943,6 +943,7 @@
       if (!qaSessionToken()) { points.token = ''; points.loaded = false; points.exp = null; points.balls = null; points.memberNumber = ''; renderHud(); }
       return;
     }
+    if (qaSessionToken() !== next.token) return;
     const prev = points.token === next.token && points.loaded ? points : null;
     const expGain = prev ? Math.max(0, next.exp - prev.exp) : 0;
     const ballGain = prev ? Math.max(0, next.balls - prev.balls) : 0;
@@ -960,6 +961,7 @@
   }
   // v2.02.38p(로컬 배치 45차): 출석 체크(+5 🏐) 뒤 HUD 잔액만 조용히 갱신한다(중복 말풍선 알림 없음).
   window.addEventListener('beagu:attendance-awarded', () => queuePointsSync(false));
+  window.addEventListener('beagu:points-refresh', () => queuePointsSync(true));
   window.addEventListener('focus', () => queuePointsSync(true));
   document.addEventListener('visibilitychange', () => { if (!document.hidden) queuePointsSync(true); });
 
@@ -1200,10 +1202,20 @@
       (sec > 0 ? rateLimitWaitLabel(sec) + ' 뒤에 다시 시도해 주세요.' : '몇 분 뒤에 다시 시도해 주세요.');
   }
 
+  // A device-scoped, in-memory notice. No ticket text or issued credential goes to the inbox.
+  let receiptSeq=0, lastReceiptState=null;
   async function loadStatus() {
+    const seq=++receiptSeq;
     try {
       const res = await api({ action: 'status', device_id: deviceId() });
-      if (res.ok && Array.isArray(res.data.items)) { state.items = res.data.items; state.itemsError = false; }
+      if(seq!==receiptSeq)return;
+      if (res.ok && Array.isArray(res.data.items)) {
+        state.items = res.data.items; state.itemsError = false;
+        const current=new Map(state.items.map(it=>[it.id,it.status]));
+        if(lastReceiptState && state.items.some(it=>lastReceiptState.has(it.id)&&lastReceiptState.get(it.id)!==it.status))
+          root.dispatchEvent(new Event('beagu:receipts-changed'));
+        lastReceiptState=current;
+      }
       else state.itemsError = true;
     } catch (_) { state.itemsError = true; }
     state.statusLoaded = true;
@@ -2727,6 +2739,9 @@
       syncDialogs();
     } catch (_) {}
   };
+  // The optional panel uses the existing device-scoped flow only on an explicit click.
+  root.addEventListener('beagu:check-receipts',()=>{if(state.open&&lastReceiptState?.size)void loadStatus()});
+  root.addEventListener('beagu:open-receipts', () => { if (state.open) void runQuick('mine'); });
   if (document.body) mount();
   else document.addEventListener('DOMContentLoaded', mount, { once: true });
 })();

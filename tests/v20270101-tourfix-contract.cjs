@@ -45,7 +45,7 @@ const memberCss = read('styles/beagu-member-card-v1.css');
   check('옛 둘러보기 키(20261231-tour1) 잔존 0', !htmlFiles.some((f) => read(f).includes('20261231-tour1')));
   check('체류 배구공 새 키 ' + DWELL_KEY + ' — 48쪽, 둘러보기 태그 바로 뒤', withDwell.length === 48 && withDwell.every((f) => read(f).split(dwellTag).length === 2 && read(f).includes(tourTag + '\n' + dwellTag)));
   check('옛 체류 배구공 키(20261231-v202242d) 잔존 0', !htmlFiles.some((f) => read(f).includes('20261231-v202242d')));
-  check('볼리 위젯 JS 새 키 ' + WIDGET_KEY + ' — 46쪽', withWidget.length === 46 && !htmlFiles.some((f) => read(f).includes('beagu-bolly-widget-v1.js?v=20261231-v202243')));
+  check('볼리 위젯 JS 새 키 ' + WIDGET_KEY + ' — 47쪽', withWidget.length === 47 && !htmlFiles.some((f) => read(f).includes('beagu-bolly-widget-v1.js?v=20261231-v202243')));
   check('위젯 JS 안의 CSS 로더 키도 ' + WIDGET_KEY + ' (2곳)', widgetJs.includes("/styles/beagu-bolly-widget-v1.css?v=" + WIDGET_KEY) && widgetJs.includes("'styles/beagu-bolly-widget-v1.css?v=" + WIDGET_KEY + "'"));
   check('스킨 JS 키는 그대로(파일 변경 없음) ' + SKINS_KEY, htmlFiles.filter((f) => read(f).includes('js/beagu-bolly-skins-v1.js?v=' + SKINS_KEY)).length >= 3 && widgetJs.includes("sk.src = 'js/beagu-bolly-skins-v1.js?v=" + SKINS_KEY + "';"));
 }

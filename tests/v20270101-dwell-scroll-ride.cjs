@@ -41,7 +41,7 @@ const withTour = htmlFiles.filter((f) => read(f).includes('js/beagu-first-visit-
   check('체류 배구공 새 캐시 키 ' + KEY + ' — 공개 48쪽 정확히 1번', withTag.length === 48 && withTag.every((f) => read(f).split(TAG).length === 2));
   check('둘러보기 태그 바로 뒤에 체류 배구공 태그', withTag.length === withTour.length && withTour.every((f) => read(f).includes('<script defer src="js/beagu-first-visit-tour-v1.js?v=' + TOUR_KEY + '"></script>\n' + TAG)));
   check('옛 체류 배구공 키(20270101-v202244a) 잔존 0', !htmlFiles.some((f) => read(f).includes('js/beagu-dwell-ball-v1.js?v=20270101-v202244a')));
-  check('볼리 위젯 키는 그대로 ' + WIDGET_KEY + '(다른 브랜치 수정 영역 — HTML/위젯 파일 건드리지 않음)', htmlFiles.filter((f) => read(f).includes('js/beagu-bolly-widget-v1.js?v=' + WIDGET_KEY)).length === 46);
+  check('볼리 위젯 키는 그대로 ' + WIDGET_KEY + '(다른 브랜치 수정 영역 — HTML/위젯 파일 건드리지 않음)', htmlFiles.filter((f) => read(f).includes('js/beagu-bolly-widget-v1.js?v=' + WIDGET_KEY)).length === 47);
 }
 
 // ── 2. 스크롤 상자 걸림 물리 ──────────────────────────────────────────────────
