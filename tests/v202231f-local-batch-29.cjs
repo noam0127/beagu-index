@@ -204,13 +204,13 @@ const PUB = JSON.parse(read('data/promotion-designation-2026-v1.json')).designat
   check('report: keeps public-promotion key and promotionLabel2026 fallback string', report.includes("publicKey='public-promotion:'+schoolId+':'+state.tier+':'+extBadges.join(',')") && report.includes("promotionLabel2026(schoolId)||'해당 없음'"));
   check('report: Lv.2 branch appends ext badges to remoteLabel', report.includes('const extBadges2=window.BeaguPromotionExtended?.badges?.(schoolId)||[];'));
   check('report: re-renders on beagu:promotion-extended (tier>=2) · beagu:transfer-tiers (tier>=1)', report.includes("window.addEventListener('beagu:promotion-extended',()=>{if(state.school&&state.tier>=2)renderReportReferenceFacts();});") && report.includes("window.addEventListener('beagu:transfer-tiers',()=>{if(state.school&&state.tier>=1)renderReportReferenceFacts();});"));
-  check('report: loads promotion·transfer module scripts (20270101-tiers2)', report.includes('<script src="js/promotion-designation-extended-v1.js?v=20270101-tiers2"></script>') && report.includes('<script src="js/transfer-tier-v1.js?v=20270101-tiers2"></script>'));
+  check('report: loads promotion(20270101-tiers2)·transfer(20270102-reportfix1) module scripts', report.includes('<script src="js/promotion-designation-extended-v1.js?v=20270101-tiers2"></script>') && report.includes('<script src="js/transfer-tier-v1.js?v=20270102-reportfix1"></script>'));
 }
 
 // ── 10. 페이지 캐시 키 · 스크립트 태그 ─────────────────────────────────────────
 {
   const home = read('home.html'), lv1 = read('search-lv1.html'), search = read('search.html'), stats = read('statistics.html');
-  check('home loads promotion extended script (defer, before personal-discovery-ui)', home.includes('<script defer src="js/promotion-designation-extended-v1.js?v=20270101-tiers2"></script>\n<script defer src="js/transfer-tier-v1.js?v=20270101-tiers2"></script>\n<script defer src="js/vice-principals-2026-v1.js?v=20261228-v202233d"></script>\n<script defer src="js/personal-discovery-ui-v1.js?v=20270101-tiers2"></script>'));
+  check('home loads promotion extended script (defer, before personal-discovery-ui)', home.includes('<script defer src="js/promotion-designation-extended-v1.js?v=20270101-tiers2"></script>\n<script defer src="js/transfer-tier-v1.js?v=20270102-reportfix1"></script>\n<script defer src="js/vice-principals-2026-v1.js?v=20261228-v202233d"></script>\n<script defer src="js/personal-discovery-ui-v1.js?v=20270101-tiers2"></script>'));
   check('home cache keys: topic rows + school-search-card bumped', home.includes('js/beagu-home-topic-rows-v1.js?v=20270101-tiers2') && home.includes('js/school-search-card-v1.js?v=20270101-tiers2'));
   check('search-lv1: promotion script + card/level-search keys', lv1.includes('<script src="js/promotion-designation-extended-v1.js?v=20270101-tiers2"></script>') && lv1.includes('js/level-search.js?v=20270101-tiers2') && lv1.includes('js/school-search-card-v1.js?v=20270101-tiers2'));
   check('search/statistics: school-search-card key bumped', search.includes('js/school-search-card-v1.js?v=20270101-tiers2') && stats.includes('js/school-search-card-v1.js?v=20270101-tiers2'));
