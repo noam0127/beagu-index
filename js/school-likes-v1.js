@@ -37,7 +37,7 @@
   const ctl=new AbortController(),timer=setTimeout(()=>ctl.abort(),9000);
   try{
    const r=await fetch(ENDPOINT,{method:'POST',cache:'no-store',signal:ctl.signal,headers:{'Content-Type':'application/json',...(t?{'X-Beagu-Session':t}:{})},body:JSON.stringify({action,...args})});
-   if(!r.ok)throw Error('LIKES_UNAVAILABLE');return await r.json();
+   if(!r.ok){const code=[403,409].includes(r.status)?(await r.json()).error:'';throw Error(code||'LIKES_UNAVAILABLE');}return await r.json();
   }finally{clearTimeout(timer);}
  }
  function paintButton(b,n,liked,canLike,busy,kind='학교'){
@@ -139,11 +139,12 @@
   if(!day){if(!await read([id])||!days.has(id)){if(g===epoch)showGuide(guideText(),false);}return;}
   const liked=!mine.has(id);
   pending.add(id);invalidate(id);update(id);
-  let failed=false;
+  let failed=false,reason='';
   try{
    const result=await call('school_like_set',{schoolId:id,liked,day},t);
    failed=!apply(result,[id],g,t)||days.get(id)!==day||mine.has(id)!==liked;
-  }catch{failed=true;}
+   if(!failed)window.dispatchEvent(new Event('beagu:points-refresh'));
+  }catch(e){failed=true;reason=({LIMIT50:'오늘의 하트 50개를 모두 사용했어요.',ONCE:'오늘 이미 하트를 눌렀어요.',BALANCE:'배구공 잔액을 확인해 주세요.',MEMBER_REQUIRED:'회원번호로 로그인해 주세요.'})[e.message]||'';}
   finally{
    if(g===epoch&&t===token()){
     pending.delete(id);const recheck=dirty.delete(id);
@@ -151,7 +152,7 @@
      const ok=await read([id],g,t);
      if(g!==epoch||t!==token())return;
      if(!ok){counts.delete(id);mine.delete(id);days.delete(id);}
-     if(failed)showGuide(ok?'서버에서 현재 하트 상태를 다시 확인했습니다.':'하트를 확인할 수 없습니다. 다시 눌러 주세요.',false);
+     if(failed)showGuide(reason?reason:ok?'서버에서 현재 하트 상태를 다시 확인했습니다.':'하트를 확인할 수 없습니다. 다시 눌러 주세요.',false);
     }
     update(id);resort(id);notify('school',id);
    }

@@ -265,14 +265,16 @@ function triggerButton(doc,id,rec,entry,extraClass){
  return b;
 }
 // v2.02.45c(석담님 2027-01-02 01:26 지시): 기본카드에서 급지 자료가 없는 학교도
-// 승진 가산점 「해당 없음」과 같은 결로 「전보 급지 · 확인된 자료 없음」을 명시한다.
+// 승진 가산점 「해당 없음」과 같은 결로 「전보 급지 · 미확인」을 명시한다.
+// v2.02.47 후보(석담님 2027-01-02 12:53·12:55 지시): 「확인된 자료 없음」이 너무 길어 빈 값 문구를 「미확인」으로 줄인다.
+//  - title 툴팁의 뜻풀이(공개된 전보 급지 자료가 없는 학교 · 도서·벽지·승진가산점과 별개)는 그대로 둔다.
 //  - 자료(transfer_tiers)를 아직 받지 못했거나 실패한 상태는 '없음'이 아니라 '모름'이므로 아무것도 단정하지 않는다
 //    (load()가 성공하면 decorateCards가 카드 전체를 다시 장식한다).
 //  - 자료가 있는 학교는 기존처럼 클릭 팝오버가 열리는 급지 배지 버튼을 그대로 둔다.
 function emptyValue(doc,text){
  const s=doc.createElement('strong');
  s.className='glory-fact-value glory-context-value beagu-transfer-tier-empty';
- s.textContent=text||'확인된 자료 없음';
+ s.textContent=text||'미확인';
  s.title='공개된 전보 급지 자료가 없는 학교입니다. 도서·벽지·승진가산점과 별개의 전보 제도입니다.';
  return s;
 }

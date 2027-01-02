@@ -1067,28 +1067,10 @@
   .beagu-chat-notice [hidden] { display: none !important; }
 </style>
 <style>
-  /* 볼리 좌측 메뉴: 둘러보기(pocket-court) 디자인으로 통일 — 선 아이콘·그룹 제목·평면 목록 */
-  .bolly-side{position:fixed;inset:0 auto 0 0;width:232px;z-index:60;background:#f7f8f9;border-right:1px solid rgba(15,23,42,.09);padding:18px 12px;display:flex;flex-direction:column;gap:18px;overflow-y:auto;font-family:system-ui,-apple-system,"Apple SD Gothic Neo",sans-serif}
-  /* v2.02.20 메뉴 상단 브랜드 통일: 데스크탑은 다른 화면과 같은 BAEGUINDEX 워드마크, 모바일 서랍은 「배구지수 / BAEGUINDEX」 두 줄 */
-  .bolly-side .brand{display:flex;flex-direction:column;align-items:flex-start;gap:2px;min-height:44px;box-sizing:border-box;justify-content:center;font-weight:850;font-size:17px;color:#111827;text-decoration:none;padding:6px 12px 2px;line-height:1.2}
-  .bolly-side .brand .brand-ko{font-size:17px;font-weight:850;color:#111827;letter-spacing:-.01em}
-  .bolly-side .brand .brand-sub{display:block;font-size:11px;font-weight:700;color:#6b7280;margin-top:2px}
-  .bolly-side .brand .brand-wordmark{display:none;font:900 19px/1 Arial,Helvetica,sans-serif;letter-spacing:-.02em;color:#111827;white-space:nowrap}
-  .bolly-side .brand .brand-wordmark-accent{color:#2458d3}
-  @media (min-width:769px){
-    .bolly-side .brand{align-self:center;display:inline-flex;flex-direction:row;align-items:center;justify-content:flex-start;min-height:44px;padding:6px 12px 2px;font-size:19px}
-    .bolly-side .brand .brand-ko,.bolly-side .brand .brand-sub{display:none}
-    .bolly-side .brand .brand-wordmark{display:inline-block}
-  }
-  .bolly-side section{display:grid;gap:3px;padding:0;margin:0;background:transparent;border:0;border-radius:0;box-shadow:none}
-  .bolly-side h3{font-size:14px;font-weight:700;color:#274568;margin:0 12px 3px}
-  .bolly-side a.item{display:flex;align-items:center;gap:13px;min-height:46px;box-sizing:border-box;padding:9px 13px;border-radius:24px;color:#222b36;text-decoration:none;font-size:16px;font-weight:560;line-height:1.3}
-  .bolly-side a.item svg{width:23px;height:23px;flex:0 0 23px}
-  .bolly-side a.item:hover{background:#eef2f7}
-  .bolly-side a.item[aria-current="page"]{background:#e4e9f0;color:#204b83;font-weight:750}
-  .bolly-side .beagu-subscription-section p{font-size:14px;font-weight:500;color:#284b73;margin:0 12px;line-height:1.55}
-  .bolly-side .bolly-sub-guide{display:inline-flex;align-items:center;min-height:44px;padding:0 12px;font-size:14px;font-weight:700;color:#174ca1}
-  .bolly-side .bolly-sub-open{min-height:44px;margin:0 12px;border:1px solid #c9d8f1;border-radius:12px;background:#f4f8ff;color:#28599f;font:inherit;font-size:14px;font-weight:700;cursor:pointer}
+  /* The same menu as the school pages. Keep normal links usable before scripts load. */
+  .bolly-side{position:fixed;inset:0 auto 0 0;width:232px;z-index:60;overflow-y:auto;background:white;border-right:1px solid #dfe6ef}
+  .bolly-side>a{display:block;padding:10px 14px}
+  .bolly-side [hidden]{display:none}
   .bolly-menu-toggle{display:none}
   @media (min-width:769px){body{padding-left:232px}}
   @media (min-width:769px){
@@ -1129,27 +1111,23 @@
   @media (max-width:768px){
     .bolly-side{transform:translateX(-105%);transition:transform .22s ease;width:min(320px,82vw);box-shadow:10px 0 36px rgba(24,40,59,.13)}
     .bolly-side.open{transform:none}
-    .bolly-menu-toggle{display:inline-flex;position:fixed;top:calc(8px + env(safe-area-inset-top, 0px));left:12px;z-index:61;align-items:center;justify-content:center;gap:6px;height:44px;border:1px solid rgba(15,23,42,.08);background:rgba(255,255,255,.74);box-shadow:0 6px 20px rgba(15,23,42,.08),0 1px 0 rgba(255,255,255,.9) inset;-webkit-backdrop-filter:blur(16px) saturate(140%);backdrop-filter:blur(16px) saturate(140%);border-radius:999px;padding:0 14px;font:inherit;font-size:13.5px;font-weight:750;color:#111827;cursor:pointer;transition:opacity .15s ease,transform .15s ease,visibility .15s ease}
+    .bolly-menu-toggle{display:inline-flex;position:fixed;top:calc(8px + env(safe-area-inset-top, 0px));left:12px;z-index:61;align-items:center;justify-content:center;gap:6px;height:44px;border:1px solid rgba(15,23,42,.08);background:rgba(255,255,255,.74);box-shadow:0 6px 20px rgba(15,23,42,.08),0 1px 0 rgba(255,255,255,.9) inset;-webkit-backdrop-filter:blur(16px) saturate(140%);backdrop-filter:blur(16px) saturate(140%);border-radius:999px;padding:0 14px;font:inherit;font-size:13.5px;font-weight:750;color:#111827;cursor:pointer;transition:opacity .15s ease,transform .15s ease}
     .bolly-menu-toggle:active{transform:scale(.96)}
     .bolly-menu-toggle.is-hidden{opacity:0;visibility:hidden;pointer-events:none}
   }
   @media (max-width:360px){.bolly-menu-toggle{padding:0 11px;font-size:13px}}
   @media (prefers-reduced-motion:reduce){.bolly-side{transition:none}}
 </style>
-<link rel="stylesheet" href="styles/beagu-first-visit-tour-v1.css?v=20270101-tour2"></head>
+<link rel="stylesheet" href="styles/beagu-pocket-court-v2.css?v=20270102-menu2">
+<script defer src="js/beagu-school-menu-v1.js?v=20270102-menu2"></script>
+<script defer src="js/beagu-pocket-court-v2.js?v=20270102-menu2"></script>
+<link rel="stylesheet" href="styles/beagu-first-visit-tour-v1.css?v=20270102-menu2"></head>
 <body>
-<noscript><div style="max-width:760px;margin:0 auto;padding:120px 18px 16px;font-family:system-ui,sans-serif;line-height:1.6;color:#173552"><h1 style="font-size:20px">배구지수 — 전보를 앞둔 선생님이 앞으로 가려는 학교를 찾아보는 곳</h1><p>볼리에게 묻는 대화와 질문 입력창은 JavaScript를 켜야 나타나요.</p><p><strong>스크립트 없이도 읽을 수 있는 정적 문서</strong>: <a href="guide.html">안내 — 실전 가이드</a> · <a href="faq.html">자주 묻는 질문</a></p><p><strong>JavaScript가 필요한 기능</strong> — JavaScript를 켜고 이용해 주세요: <a href="home.html">둘러보기 — 학교·지역 검색</a> · <a href="search.html">지역검색</a> · <a href="statistics.html">학교 비교</a> · <a href="participate.html">설문참여</a> · <a href="survey.html">통계</a> · <a href="member-card.html">회원증</a></p><p>볼리에게 묻는 예: “OO초는 어떤 학교야?”, “전보 전에 꼭 봐야 할 지표가 뭐야?”, “2025년 서울 조퇴 구두보고 비율 알려줘”</p></div></noscript>
+<noscript><div style="max-width:760px;margin:0 auto;padding:120px 18px 16px;font-family:system-ui,sans-serif;line-height:1.6;color:#173552"><h1 style="font-size:20px">배구지수 — 전보를 앞둔 선생님이 앞으로 가려는 학교를 찾아보는 곳</h1><p>볼리에게 묻는 대화와 질문 입력창은 JavaScript를 켜야 나타나요.</p><p><strong>스크립트 없이도 읽을 수 있는 정적 문서</strong>: <a href="guide.html">안내 — 실전 가이드</a> · <a href="faq.html">자주 묻는 질문</a></p><p><strong>JavaScript가 필요한 기능</strong> — JavaScript를 켜고 이용해 주세요: <a href="home.html">학교 찾기 — 학교·지역 검색</a> · <a href="search.html">지역검색</a> · <a href="statistics.html">학교 비교</a> · <a href="participate.html">설문 참여</a> · <a href="survey.html">설문 결과·참여 현황</a> · <a href="member-card.html">회원증</a></p><p>볼리에게 묻는 예: “OO초는 어떤 학교야?”, “전보 전에 꼭 봐야 할 지표가 뭐야?”, “2025년 서울 조퇴 구두보고 비율 알려줘”</p></div></noscript>
 <button type="button" class="bolly-menu-toggle" id="bollyMenuToggle" aria-expanded="false" aria-controls="bollySideMenu">☰ 메뉴</button>
-<nav class="bolly-side" id="bollySideMenu" aria-label="주요 메뉴"><a class="brand" href="index.html" aria-label="배구지수 BAEGUINDEX 홈으로 이동"><span class="brand-wordmark" aria-hidden="true">BAEGU<span class="brand-wordmark-accent">INDEX</span></span><strong class="brand-ko">배구지수</strong><small class="brand-sub">BAEGUINDEX</small></a><section><a class="item" href="index.html" data-menu-route="chat" aria-current="page"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 4h14a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2h-7l-5 4v-4H5a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2zM8 10.5h.01M12 10.5h.01M16 10.5h.01"/></svg>기본대화</a><a class="item" href="home.html" data-menu-route="home"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18zM15.8 8.2l-2.1 5.5-5.5 2.1 2.1-5.5z"/></svg>둘러보기</a><a class="item" href="participate.html" data-menu-route="ask"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 3H6a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V9zM14 3v6h6M8 13h8M8 17h5"/></svg>설문참여</a></section><section><h3>나의 페이지</h3><a class="item" href="recent-schools.html" data-menu-route="recent"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 12a9 9 0 1 0 2.64-6.36L3 8M3 3v5h5M12 7v5l4 2"/></svg>나의 기록</a><a class="item" href="challenge.html" data-menu-route="challenge"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 4h16v16H4zM8 12l3 3 5-6"/></svg>챌린지</a><a class="item" href="member-card.html" data-menu-route="member"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 5h18v14H3zM8 11a2 2 0 1 0 0 4 2 2 0 0 0 0-4M5.5 17c.4-1.5 4.6-1.5 5 0M13 10h5M13 14h5"/></svg>회원증</a><a class="item" href="store.html" data-menu-route="store"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 7h12l1 13H5zM9 7a3 3 0 0 1 6 0"/></svg>스토어</a></section><section class="beagu-subscription-section"><h3>구독</h3><div id="bollySubscription"><a class="item bolly-sub-lock" href="#subscription-lv0" role="button" aria-label="구독 · Lv.0 잠금 · 눌러서 회원번호 입력" title="회원증(회원번호)이 있으면 Lv.0부터 학교를 구독할 수 있어요. 눌러서 로그인하거나 회원번호를 만드세요." data-subscription-lock="1">🔒 Lv.0</a></div></section><section><a class="item" href="region-finder.html" data-menu-route="region"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 21s7-6.2 7-11a7 7 0 1 0-14 0c0 4.8 7 11 7 11zM12 12.5a2.5 2.5 0 1 0 0-5 2.5 2.5 0 0 0 0 5z"/></svg>지역찾기</a><a class="item" href="statistics.html" data-menu-route="compare"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 4h7v16H3zM14 4h7v16h-7z"/></svg>지역·학교비교</a><a class="item" href="survey.html" data-menu-route="stats"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 21h18M6 17V9m6 8V3m6 14v-6"/></svg>통계</a><a class="item" href="honor-hall.html" data-menu-route="honor"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 21h8m-4-4v4M7 3h10v7a5 5 0 0 1-10 0zM7 5H3v3a4 4 0 0 0 4 4m10-7h4v3a4 4 0 0 1-4 4"/></svg>명예의 전당</a><a class="item" href="school-mbti.html" data-menu-route="mbti"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 3h7v7H3zM14 3h7v7h-7zM3 14h7v7H3zM14 14h7v7h-7z"/></svg>학교 MBTI</a><a class="item" href="games.html" data-menu-route="play"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 6h12a4 4 0 0 1 4 4v6a3 3 0 0 1-5 2l-3-2h-4l-3 2a3 3 0 0 1-5-2v-6a4 4 0 0 1 4-4zM8 9v6m-3-3h6m5-1h.01m3 3h.01"/></svg>플레이</a><a class="item" href="culture-reports.html" data-menu-route="report"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 3h14v18H5zM8 7h8M8 11h8M8 15h5"/></svg>리포트</a><a class="item" href="guide.html" data-menu-route="guide"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 11v6M12 7h.01M21 12a9 9 0 1 1-18 0 9 9 0 0 1 18 0"/></svg>안내</a></section></nav>
-<script>(function(){var t=document.getElementById("bollyMenuToggle"),m=document.getElementById("bollySideMenu");if(!t||!m)return;function set(o){m.classList.toggle("open",o);t.classList.toggle("is-hidden",o);t.setAttribute("aria-expanded",String(o));t.setAttribute("aria-hidden",String(o));}t.addEventListener("click",function(){set(!m.classList.contains("open"));});document.addEventListener("click",function(e){if(m.classList.contains("open")&&!m.contains(e.target)&&e.target!==t)set(false);});document.addEventListener("keydown",function(e){if(e.key==="Escape")set(false);});
-/* 구독: 둘러보기 메뉴와 같은 지연 로딩 — 로그인한 기기에서만 명시 요청 시 불러온다. */
-var sub=document.getElementById("bollySubscription"),signedIn=false;
-try{signedIn=/^[a-f0-9]{64}$/.test(localStorage.getItem("beagu-level-session-v1")||localStorage.getItem("beagu-member-login-session-v2")||"");}catch(_){}
-/* v2.02.28m: 구독 잠금 표시(🔒 Lv.0) — 회원증(회원번호)이 있으면 Lv.0부터 구독한다. 누르면 회원번호 입력/회원번호 만들기 창을 연다. */var subLock=sub&&sub.querySelector("[data-subscription-lock]");if(subLock)subLock.addEventListener("click",function(e){e.preventDefault();if(document.getElementById("beaguParticipationOverlay")){window.dispatchEvent(new CustomEvent("beagu:participation-open",{detail:{targetLevel:0}}));}else{window.location.href="member-card.html";}});
-/* v2.02.28: 클릭을 기다리지 않고 로그인 상태면 구독 학교 목록을 바로 불러온다. */if(sub&&signedIn){(function(){if(window.BeaguSchoolSubscription){window.BeaguSchoolSubscription.mount(sub);return;}var s=document.createElement("script");s.src="js/beagu-school-subscription-v1.js?v=20261227-v202228m";s.onload=function(){window.BeaguSchoolSubscription.mount(sub);};s.onerror=function(){sub.textContent="구독 목록을 불러오지 못했어요. 새로고침해 주세요.";};document.head.append(s);})();}
-})();</script>
-<script>/* v2.02.25: 「나의 기록」 메뉴는 회원번호로 로그인한 회원(Lv.0부터)에게만 보인다. */
-(function(){function on(){try{return /^[a-f0-9]{64}$/.test(localStorage.getItem("beagu-level-session-v1")||localStorage.getItem("beagu-member-login-session-v2")||"");}catch(_){return false;}}function apply(){var m=on();var l=document.querySelectorAll('#bollySideMenu a[data-menu-route="recent"]');for(var i=0;i<l.length;i++){l[i].hidden=!m;l[i].style.display=m?"":"none";}}apply();["beagu:level-state-change","beagu:participation-authenticated","beagu:participation-logged-out","storage"].forEach(function(t){window.addEventListener(t,apply);});})();</script>
+<nav class="bolly-side" id="bollySideMenu" aria-label="배구지수 메뉴"><a href="member-card.html" data-menu-route="member">회원증</a><a href="home.html" data-menu-route="home">학교 찾기</a><a href="region-finder.html" data-menu-route="region">지역별 학교 목록</a><a href="statistics.html" data-menu-route="compare">학교·지역 비교</a><a href="index.html" data-menu-route="chat">볼리에게 묻기</a><a href="participate.html" data-menu-route="ask">설문 참여</a><a href="survey.html" data-menu-route="stats">설문 결과·참여 현황</a><a href="culture-reports.html" data-menu-route="report">교직문화 리포트</a><a href="recent-schools.html" data-menu-route="recent" hidden>내 기록</a><a href="guide.html" data-menu-route="guide">이용 안내</a><a href="challenge.html" data-menu-route="challenge">참여 인증·동료 초대</a><a href="games.html" data-menu-route="play">미니게임</a><a href="honor-hall.html" data-menu-route="honor">학교 훈장·게임 순위</a><a href="school-mbti.html" data-menu-route="mbti">재미로 보는 학교 유형</a><a href="store.html" data-menu-route="store">배구공 상점</a></nav>
+<script>/* v2.02.25: 「내 기록」 메뉴는 회원번호로 로그인한 회원(Lv.0부터)에게만 보인다. */
+(function(){function on(){try{return /^[a-f0-9]{64}$/.test(localStorage.getItem("beagu-level-session-v1")||localStorage.getItem("beagu-member-login-session-v2")||"");}catch(_){return false;}}function apply(){var m=on();var l=document.querySelectorAll('#bollySideMenu a[data-menu-route="recent"]');for(var i=0;i<l.length;i++){l[i].hidden=!m;l[i].style.display=m?"":"none";}}window.BeaguChatMenuGate=apply;apply();["beagu:level-state-change","beagu:participation-authenticated","beagu:participation-logged-out","storage"].forEach(function(t){window.addEventListener(t,apply);});})();</script>
 
 <main class="app">
 <svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
@@ -1281,12 +1259,11 @@ try{signedIn=/^[a-f0-9]{64}$/.test(localStorage.getItem("beagu-level-session-v1"
             </div>
             <p class="code-card-message" id="code-card-message" role="status" aria-live="polite"></p>
             <div class="code-card-nocode hidden" id="code-card-nocode">
-              <p>코드가 없거나 기억나지 않으면, 챌린지나 나의 기록의 회원증에서
-                회원번호를 복사해 와 회원번호 인증란에 붙여넣어 주세요.
-                아직 코드가 없으면 설문에 참여해 받을 수 있어요.</p>
+              <p>메뉴 맨 위의 회원증에서 회원번호를 확인하고 복사해 주세요.
+                참여 인증과 동료 초대는 더보기에서 찾을 수 있어요.</p>
               <div class="code-card-nocode-links">
-                <a href="challenge.html#challengeIdentityPanel" target="_blank" rel="noopener noreferrer">챌린지 회원증에서 복사하기 →</a>
-                <a href="recent-schools.html" target="_blank" rel="noopener noreferrer">나의 기록 열기 →</a>
+                <a href="member-card.html" target="_blank" rel="noopener noreferrer">회원증 열기 →</a>
+                <a href="challenge.html" target="_blank" rel="noopener noreferrer">참여 인증·동료 초대 →</a>
                 <a href="/go/survey/" target="_blank" rel="noopener noreferrer">설문 참여하고 코드 받기 →</a>
               </div>
             </div>
@@ -2064,11 +2041,11 @@ function renderLimitCard() {
   actions.className = "limit-actions";
   const searchLink = document.createElement("a");
   searchLink.href = "search.html";
-  searchLink.textContent = "지역검색으로 가기";
+  searchLink.textContent = "지역 검색으로 가기";
   const compareLink = document.createElement("a");
   compareLink.className = "secondary";
   compareLink.href = "statistics.html";
-  compareLink.textContent = "학교 비교로 가기";
+  compareLink.textContent = "학교·지역 비교로 가기";
   actions.append(searchLink, compareLink);
   limitView.append(heading, note, actions);
   limitView.dataset.built = "1";
@@ -2263,7 +2240,7 @@ function appendLinkChips(el, links) {
   const report = safeInternalHref(links.school_report);
   if (report) items.push([report, "학교별 리포트 보기 →"]);
   const home = safeInternalHref(links.home);
-  if (home) items.push([home, "둘러보기 →"]);
+  if (home) items.push([home, "학교 찾기 →"]);
   if (!items.length) return;
   const wrap = document.createElement("div");
   wrap.className = "msg-links";
@@ -2369,9 +2346,9 @@ function appendAnswerLinks(el, data) {
 
 /* v2.02.22 볼리 질문 실패 대안 안내 — 답을 받지 못해도 공개 자료로 이어지는 길을 함께 보여 준다. */
 const ASK_FAILURE_ALTERNATIVES = [
-  ["search.html", "지역검색으로 가기"],
-  ["statistics.html", "학교 비교로 가기"],
-  ["home.html", "둘러보기로 가기"],
+  ["search.html", "지역 검색으로 가기"],
+  ["statistics.html", "학교·지역 비교로 가기"],
+  ["home.html", "학교 찾기로 가기"],
 ];
 function appendAskFailureAlternatives(el) {
   if (!el || typeof el.appendChild !== "function") return;
@@ -5300,7 +5277,8 @@ init();
 .beagu-bolly-picker-store:hover{background:#f4f8ff}
 </style>
 <script defer src="js/beagu-bolly-avatar-picker-v1.js?v=20261227-v202228n"></script>
-<script defer src="js/beagu-first-visit-tour-v1.js?v=20270101-tour2"></script>
-<script defer src="js/beagu-dwell-ball-v1.js?v=20270101-dwell4"></script>
+<script defer src="js/beagu-first-visit-tour-v1.js?v=20270102-menu2"></script>
+<script defer src="js/beagu-dwell-ball-v1.js?v=20270103-dwell5"></script>
+<script defer src="js/tweets.js?v=20270102-tweets4"></script>
 </body>
 </html>

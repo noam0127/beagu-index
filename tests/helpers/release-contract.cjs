@@ -72,7 +72,7 @@ function stripExact(h,part){assert.equal(h.split(part).length,2,'approved insert
 // Reverse only the exact reviewed hall presentation delta; every other byte is checked by the original contracts.
 const HONOR_GAME_REVERSE=Object.freeze([["<link rel=\"stylesheet\" href=\"styles/beagu-game-medals-v12304.css?v=12304\">\n",""],["<link rel=\"stylesheet\" href=\"styles/beagu-honor-v12311.css?v=12311\">\n",""],["<script src=\"js/beagu-game-rank-reader-v12304.js?v=12311\"></script>\n<script src=\"js/beagu-game-rank-snapshot-v12304.js?v=12311\"></script>\n<script src=\"js/beagu-game-medals-v12304.js?v=12311\"></script>\n<script src=\"js/beagu-honor-core-v12310.js?v=12311-core-r5\"></script>\n<script src=\"js/beagu-honor-return-v12311.js?v=12311-nav2\"></script>\n<script src=\"js/beagu-honor-ui-v12311.js?v=12311\"></script>\n<script src=\"js/beagu-game-medal-placement-v12304.js?v=12311\"></script>\n<script src=\"js/beagu-game-rank-ui-v12304.js?v=12311\"></script>\n<script src=\"js/arcade-result-share-v1.js?v=12311\"></script>\n","<script src=\"js/arcade-result-share-v1.js?v=11122-clarity\"></script>\n"],["resultView.show({schoolId:schoolPicker.get()?.school_id,game:","resultView.show({game:"]]);
 const HONOR_HOME_REVERSE=Object.freeze([["<script src=\"js/beagu-honor-return-v12311.js?v=12311\"></script>\n",""],["styles/beagu-honor-v12311.css?v=12311\"","styles/beagu-honor-v12311.css?v=12310-split1\""],["js/beagu-honor-core-v12310.js?v=12311-core-r5\"","js/beagu-honor-core-v12310.js?v=12310-split1\""],["js/beagu-honor-ui-v12311.js?v=12311\"","js/beagu-honor-ui-v12311.js?v=12310-split1\""],["js/beagu-game-medals-v12304.js?v=12311-prep2\"","js/beagu-game-medals-v12304.js?v=12304\""],["js/beagu-game-medal-placement-v12304.js?v=12311-prep2\"","js/beagu-game-medal-placement-v12304.js?v=12304\""],["js/beagu-game-rank-ui-v12304.js?v=12311-prep2\"","js/beagu-game-rank-ui-v12304.js?v=12304\""]]);
-function stripTour(h){return h.replace('<link rel="stylesheet" href="styles/beagu-first-visit-tour-v1.css?v=20270101-tour2">','').replace('<script defer src="js/beagu-first-visit-tour-v1.js?v=20270101-tour2"></script>\n','').replace('<script defer src="js/beagu-dwell-ball-v1.js?v=20270101-dwell4"></script>\n','');}
+function stripTour(h){return require('./school-menu-contract.cjs').beforeMenu(h).replace('<link rel="stylesheet" href="styles/beagu-first-visit-tour-v1.css?v=20270101-tour2">','').replace('<script defer src="js/beagu-first-visit-tour-v1.js?v=20270101-tour2"></script>\n','').replace('<script defer src="js/beagu-dwell-ball-v1.js?v=20270103-dwell5"></script>\n','');}
 function reverseExact(h,pairs){for(const [from,to] of pairs){assert.equal(h.split(from).length,2,'reviewed hall delta must occur exactly once: '+from.slice(0,100));h=h.replace(from,to);}return h;}
 // Restore only the reviewed v1.23.12 asset cache changes, before the original
 // exact-byte gameplay/home contracts. Unknown keys and duplicate tags still fail.
@@ -181,6 +181,16 @@ function priorGameLayout(html, file, version) {
   ['styles/beagu-wordmark-v11509.css?v=20261216-together-r5"','styles/beagu-wordmark-v11509.css?v=11509"']
  ]);
  html = require('./pocket-court-contract.cjs').restoreRecentMenuRevision(html);
+ // v2.02.48 메뉴 개편: pocket-court 로더가 communication 로더 뒤로 옮겨졌다 — 역사 비교 전에 게임 화면의 원래 자리(pocket CSS 바로 뒤)로 되돌린다.
+ {
+  const pocketJs=(html.match(/<script defer src="js\/beagu-pocket-court-v2\.js\?v=[^"]+"><\/script>\n/)||[])[0];
+  const pocketCss=(html.match(/<link rel="stylesheet" href="styles\/beagu-pocket-court-v2\.css\?v=[^"]+">\n/)||[])[0];
+  const harmon='<link rel="stylesheet" href="styles/beagu-harmonious-court-v11500.css?v=13115-light">\n';
+  if(pocketJs&&pocketCss&&html.includes(pocketCss+harmon)&&!html.includes(pocketCss+pocketJs)){
+   assert.equal(html.split(pocketJs).length,2,'one reviewed pocket loader line');
+   html=html.replace(pocketJs,'').replace(pocketCss+harmon,pocketCss+pocketJs+harmon);
+  }
+ }
  const root = path.resolve(__dirname, '../..');
  const reference = require('node:child_process').execFileSync('git', ['show', '425dff532fe09adf293f4c9695e8de4ca9ef65aa:'+file], {cwd: root, encoding: 'utf8', maxBuffer: 4*1024*1024});
  const header = /<header class="beagu-unified-header">[\s\S]*?<\/header>/;
@@ -222,7 +232,7 @@ function reverseMenuBootPins(h,v){
 function reverseSemesterEntry(h,p,v){
  if(!['teacher-run.html','teacher-run-4-preview.html'].includes(p)||compare(v,'v2.02.34')<0)return h;
  // 2026-12-31 첫 방문 둘러보기 자산 태그는 이력 비교 전에 제거한다.
- h=h.replace('<link rel="stylesheet" href="styles/beagu-first-visit-tour-v1.css?v=20270101-tour2">','').replace('<script defer src="js/beagu-first-visit-tour-v1.js?v=20270101-tour2"></script>\n','').replace('<script defer src="js/beagu-dwell-ball-v1.js?v=20270101-dwell4"></script>\n','');
+ h=require('./school-menu-contract.cjs').beforeMenu(h).replace('<link rel="stylesheet" href="styles/beagu-first-visit-tour-v1.css?v=20270101-tour2">','').replace('<script defer src="js/beagu-first-visit-tour-v1.js?v=20270101-tour2"></script>\n','').replace('<script defer src="js/beagu-dwell-ball-v1.js?v=20270103-dwell5"></script>\n','');
  // 2027-01-01 게임 입장 통일 — 세 게임 공용 시작 문구 자산 두 줄은 이력 비교 전에 제거한다.
  h=h.replace('<link rel="stylesheet" href="styles/arcade-game-entry-v1.css?v=20270101-gameentry1">\n','').replace('<script src="js/arcade-game-entry-v1.js?v=20270101-gameentry1"></script>\n','');
  const edits=[

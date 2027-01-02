@@ -47,7 +47,7 @@ const FIXTURE = [
   ['7171045', '괴정초등학교', '나'],
   ['7171044', '감천초등학교', '다'],
   ['7171085', '태종대초등학교', '라'],
-  // v2.02.45c: 전보 급지 자료가 없는 학교(서울 사립 경기초 7031110과 같은 경우) — 「확인된 자료 없음」 행 실측용.
+  // v2.02.45c: 전보 급지 자료가 없는 학교(서울 사립 경기초 7031110과 같은 경우) — 빈 값 행 실측용(v2.02.47 후보부터 문구 「미확인」).
   ['7171099', '가상초등학교', null],
 ].map(([id, name, tier], i) => ({
   school_id: id, school_name: name, name, sido: '부산', sido_standard: '부산', region: '부산',
@@ -254,15 +254,15 @@ async function run(browser, width) {
         // ③ 개인별 문구 삭제
         check(`Lv.${tier} 기본카드 ${id} ③: 「개인별」 문구 없음`, c.promoNote === '' && !c.hasPersonal, c.promoNote);
       }
-      // v2.02.45c: 급지 자료가 없는 학교도 「전보 급지 · 확인된 자료 없음」 행을 명시한다(버튼·핀 없음).
+      // v2.02.45c→v2.02.47 후보: 급지 자료가 없는 학교도 「전보 급지 · 미확인」 행을 명시한다(버튼·핀 없음).
       {
         const c = cardOf('7171099');
-        check(`Lv.${tier} 기본카드 7171099(급지 자료 없음): 「전보 급지」 행 + 「확인된 자료 없음」 · 버튼·핀 없음`,
-          cards.length === 5 && c.transferRow === 1 && c.transferLabel === '전보 급지' && c.transferEmpty === true && c.transferEmptyText === '확인된 자료 없음' && c.transferEmptyTag === 'STRONG' &&
+        check(`Lv.${tier} 기본카드 7171099(급지 자료 없음): 「전보 급지」 행 + 「미확인」 · 버튼·핀 없음`,
+          cards.length === 5 && c.transferRow === 1 && c.transferLabel === '전보 급지' && c.transferEmpty === true && c.transferEmptyText === '미확인' && c.transferEmptyTag === 'STRONG' &&
           c.transferTags.length === 0 && c.pins === 0 && c.tagBtn === '', c);
         check(`Lv.${tier} 기본카드 7171099: 승진 가산점 행과 분리 · 행정동 공시가격 아래 같은 줄`,
           !/📍|급지/.test(c.promoText) && !!c.prices && !!c.transferRect && !!c.promoRect && c.transferRect.top >= c.prices.bottom - 1 && Math.abs(c.transferRect.top - c.promoRect.top) <= 4, { prices: c.prices, transfer: c.transferRect, promo: c.promoRect });
-        check(`Lv.${tier} 기본카드 7171099: 「확인된 자료 없음」 안내 툴팁(title)`, /공개된 전보 급지 자료가 없는 학교/.test(c.transferEmptyTitle) && /도서·벽지·승진가산점과 별개의 전보 제도/.test(c.transferEmptyTitle), c.transferEmptyTitle);
+        check(`Lv.${tier} 기본카드 7171099: 「미확인」 안내 툴팁(title) 원문 유지`, /공개된 전보 급지 자료가 없는 학교/.test(c.transferEmptyTitle) && /도서·벽지·승진가산점과 별개의 전보 제도/.test(c.transferEmptyTitle), c.transferEmptyTitle);
       }
       if (tier === 1) {
         check('Lv.1 기본카드: 승진 가산점은 🔒 LV.2 잠금만 · 🔬 확장 배지 0', cards.every((c) => c.promoExt.length === 0 && c.remoteTags.length === 0 && c.promoLock.includes('🔒 LV.2') && !/🔬|🎓/.test(c.text)), cards.map((c) => [c.id, c.promoLock, c.promoExt]));
@@ -276,7 +276,7 @@ async function run(browser, width) {
         check('Lv.2 기본카드: 승진 행에 전보 배지 섞이지 않음', !/📍|급지/.test(cardOf('7171048').promoText) && cardOf('7171048').promoExt.includes('🔬27 연구'), cardOf('7171048').promoText);
       }
     }
-    // v2.02.45c 스크린샷: 급지 자료가 없는 학교 카드(7171099)의 「전보 급지 확인된 자료 없음」 행
+    // v2.02.45c→v2.02.47 후보 스크린샷: 급지 자료가 없는 학교 카드(7171099)의 「전보 급지 미확인」 행
     if (tier >= 1) {
       await page.locator('#results .school-card[data-school-id="7171099"] .beagu-transfer-tier-meta').scrollIntoViewIfNeeded();
       await page.waitForTimeout(300);
@@ -451,19 +451,19 @@ async function run(browser, width) {
       await page.screenshot({ path: path.join(SHOTS, `detail-lv${tier}-${width}${sid === '7171085' ? '-ra' : ''}.png`), fullPage: false });
     }
 
-    // ── ②-b 상세조회: 급지 자료가 없는 학교(7171099)도 「전보 급지 확인된 자료 없음」을 명시(390만) ──
+    // ── ②-b 상세조회: 급지 자료가 없는 학교(7171099)도 「전보 급지 미확인」을 명시(390만) ──
     if (width === 390 && tier >= 1) {
       await goto(`${origin}/school-report.html?school_id=7171099`);
       await page.waitForFunction(() => document.querySelectorAll('#reportReferenceFacts .report-reference-item').length >= 4, null, { timeout: 20000 });
-      await page.waitForFunction(() => [...document.querySelectorAll('#reportReferenceFacts .report-reference-item')].some((r) => r.querySelector('.report-reference-label')?.textContent === '전보 급지' && r.querySelector('.report-reference-value')?.textContent === '확인된 자료 없음'), null, { timeout: 15000 });
+      await page.waitForFunction(() => [...document.querySelectorAll('#reportReferenceFacts .report-reference-item')].some((r) => r.querySelector('.report-reference-label')?.textContent === '전보 급지' && r.querySelector('.report-reference-value')?.textContent === '미확인'), null, { timeout: 15000 });
       const noTier = await page.evaluate(() => {
         const rows = [...document.querySelectorAll('#reportReferenceFacts .report-reference-item')];
         const r = rows.find((x) => x.querySelector('.report-reference-label')?.textContent === '전보 급지');
         const val = r?.querySelector('.report-reference-value');
         return { value: val?.textContent, tag: val?.tagName, haspopup: val?.getAttribute('aria-haspopup') || null, trigger: document.querySelectorAll('#reportReferenceFacts .beagu-transfer-tier-trigger').length, pins: (document.querySelector('#reportReferenceFacts').textContent.match(/📍/g) || []).length, labels: rows.map((x) => x.querySelector('.report-reference-label')?.textContent) };
       });
-      check(`Lv.${tier} 상세 7171099(급지 자료 없음): 전보 급지 = 확인된 자료 없음 · STRONG · 버튼·핀 0 · 행 순서 유지`,
-        noTier.value === '확인된 자료 없음' && noTier.tag === 'STRONG' && noTier.haspopup === null && noTier.trigger === 0 && noTier.pins === 0 &&
+      check(`Lv.${tier} 상세 7171099(급지 자료 없음): 전보 급지 = 미확인 · STRONG · 버튼·핀 0 · 행 순서 유지`,
+        noTier.value === '미확인' && noTier.tag === 'STRONG' && noTier.haspopup === null && noTier.trigger === 0 && noTier.pins === 0 &&
         JSON.stringify(noTier.labels) === JSON.stringify(['0904 참여율', '행정동 공시가격', '전보 급지', '승진 가산점 참고']), noTier);
       check('상세 7171099 가로 넘침 0', (await overflow()) <= 0, await overflow());
     }

@@ -213,13 +213,21 @@ function boot(root,doc,m){
   root.requestAnimationFrame(run);
  }
  function buildNav(){
-  nav.replaceChildren(link("대한민국",{type:"national"}));
+  nav.replaceChildren();
+  // v20270102(#73796): 학교 명예의 전당 첫 화면(범위=전국, 고른 학교 없음)에는 「대한민국」 칩 하나뿐이라
+  // 범위 경로 줄을 숨긴다. 학교를 고르거나 지역·교육지원청 범위를 볼 때만 경로를 보여 준다.
+  nav.hidden=s.type==="national"&&!s.school;if(nav.hidden)return;
+  nav.append(link("대한민국",{type:"national"}));
   if(s.school){
    nav.append(link(s.school.region+" 전체",{type:"province",region:s.school.region,schoolId:s.school.id}));
    if(d.offices.has(m.pair(s.school.region,s.school.office)))nav.append(link(s.school.office,{type:"office",region:s.school.region,office:s.school.office,schoolId:s.school.id}));
   }else if(s.type==="office")nav.append(link(s.region+" 전체",{type:"province",region:s.region}));
  }
  function scopeName(){return s.type==="national"?"대한민국":s.type==="province"?s.region:s.office;}
+ function paintScopeHeading(){
+  // v20270102(#73796): 학교 명예의 전당 화면은 탭과 섹션 제목이 이미 「학교」라, 범위 이름 «대한민국» 소제목을 되풀이하지 않는다.
+  const root=s.type==="national";heading.hidden=root;heading.textContent=root?"":scopeName();
+ }
  function pickTrophy(){if(!trophies)return;if(trophies[tp]&&trophies[tp].rows.length)return;const next=m.keys.find(k=>trophies[k].rows.length);if(next)tp=next;}
  function pickDefault(){
   if(mpChosen)return;
@@ -230,10 +238,10 @@ function boot(root,doc,m){
  }
  function applyScopeData(){
   s=m.scope(d,params());
-  if(s.type==="invalid"){heading.textContent="검색 범위를 다시 선택해 주세요.";status.textContent="선택한 지역을 공개 명부에서 확인할 수 없습니다.";groups=null;trophies=null;return false;}
+  if(s.type==="invalid"){heading.hidden=false;heading.textContent="검색 범위를 다시 선택해 주세요.";status.textContent="선택한 지역을 공개 명부에서 확인할 수 없습니다.";groups=null;trophies=null;return false;}
   rows=d.schools.filter(r=>m.inScope(r,s));
   // v2.02.33d(#128): 「N개교 (공개 명부 기준)」 긴 안내 문구 삭제 — 범위 이름만 적는다.
-  heading.textContent=scopeName();buildNav();
+  paintScopeHeading();buildNav();
   groups=m.medals(rows,ui.publicParticipation);
   trophies=snapshot?m.trophies(d,s,snapshot):null;
   pickTrophy();pickDefault();picked=m.sample(groups?.[mp]||[]);page=0;
@@ -285,10 +293,10 @@ function boot(root,doc,m){
     const data=await r.json();d=m.directory(data);dirDate=directoryDate(data);renderSearch();
    }
    s=m.scope(d,params());
-   if(s.type==="invalid"){heading.textContent="검색 범위를 다시 선택해 주세요.";status.textContent="선택한 지역을 공개 명부에서 확인할 수 없습니다.";return;}
+   if(s.type==="invalid"){heading.hidden=false;heading.textContent="검색 범위를 다시 선택해 주세요.";status.textContent="선택한 지역을 공개 명부에서 확인할 수 없습니다.";return;}
    rows=d.schools.filter(r=>m.inScope(r,s));
    // v2.02.33d(#128): 「N개교 (공개 명부 기준)」 긴 안내 문구 삭제 — 범위 이름만 적는다.
-   heading.textContent=scopeName();buildNav();
+   paintScopeHeading();buildNav();
    const [a,b]=await Promise.allSettled([Promise.resolve().then(()=>ui.readPublicHistory(true)).then(()=>m.medals(rows,ui.publicParticipation)),Promise.resolve().then(()=>{if(root.BeaguRegionHonor?.loadTrophies)return root.BeaguRegionHonor.loadTrophies();loader??=rankAPI.createLoader(root.BeaguOfficialSchoolRankReader);return loader.load();}).then(v=>{snapshot=v;return m.trophies(d,s,v);})]);
    groups=a.status==="fulfilled"?a.value:null;trophies=b.status==="fulfilled"?b.value:null;
    pickTrophy();pickDefault();picked=m.sample(groups?.[mp]||[]);page=0;

@@ -1,66 +1,72 @@
-/* 첫 방문 선생님을 위한 메뉴 둘러보기 (스포트라이트 안내 · v2.02.44 로컬 후보).
-   - 처음 방문한 브라우저에서 한 번만 자동으로 열립니다(localStorage 'beagu_first_visit_tour_v1').
-   - 언제든 「화면 둘러보기」([data-beagu-tour-open])로 다시 열 수 있습니다.
-   - 안내가 제어권을 갖고 화면을 조작해 보여 줍니다:
-     · 모바일(≤768px): 「☰ 메뉴」 버튼을 실제로 눌러 메뉴(서랍)를 연 뒤, 메뉴 항목을 하나씩 스포트라이트 + 화살표로 짚습니다.
-     · 데스크탑: #beagu-primary-nav 의 실제 메뉴 항목(브랜드 로고 제외)을 하나씩 짚습니다.
-     · 메뉴가 없는 화면(index.html·school-qa.html)은 화면의 제목(h1)을 짚습니다.
-   - Esc·화면 탭(바깥 클릭)·×·건너뛰기·마치기 어느 것이든 즉시 닫히고, 연 메뉴는 닫습니다. */
+/* First visit covers the main tasks. Manual replay walks all visible menu rows.
+ * Shared route keys keep labels, icons and spotlight targets in sync on every page. */
 (function(){
 'use strict';
 if(window.self!==window.top)return;
 var KEY='beagu_first_visit_tour_v1';
-var STEPS=[
- {key:'chat',href:'index.html',label:'기본대화 · 둘러보기',title:'학교 이야기가 시작되는 곳',
-  body:'볼리와 대화하며 학교·지역을 묻고 찾아볼 수 있어요. 「둘러보기」에서는 추천 카드로 학교와 지역을 가볍게 둘러봐요.',
-  icon:'M5 4h14a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2h-7l-5 4v-4H5a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2z'},
- {key:'region',href:'region-finder.html',label:'지역찾기',title:'시·도 또는 소속 교육지원청으로 찾는 학교',
-  body:'시·도 또는 소속 교육지원청을 고르면 그 지역 학교를 한눈에 찾아볼 수 있어요.',
-  icon:'M12 21s7-6.2 7-11a7 7 0 1 0-14 0c0 4.8 7 11 7 11zM12 12.5a2.5 2.5 0 1 0 0-5 2.5 2.5 0 0 0 0 5z'},
- {key:'compare',href:'statistics.html',label:'지역·학교비교',title:'두 학교를 나란히 놓고 보는 곳',
-  body:'지역과 학교를 골라 지표와 연도를 나란히 놓고 비교해 볼 수 있어요.',
-  icon:'M3 4h7v16H3zM14 4h7v16h-7z'},
- {key:'stats',href:'survey.html',label:'참여통계',title:'함께 참여한 기록을 보는 곳',
-  body:'조사 참여 현황과 지역별 통계를 함께 살펴볼 수 있어요.',
-  icon:'M3 21h18M6 17V9m6 8V3m6 14v-6'},
- {key:'report',href:'culture-reports.html',label:'리포트',title:'함께 읽는 교직문화 게시판',
-  body:'배구지수가 쓴 교직문화 이야기와 함께 읽을 연구, 실전 가이드를 한 게시판에서 볼 수 있어요.',
-  icon:'M5 3h14v18H5zM8 7h8M8 11h8M8 15h5'},
- {key:'guide',href:'guide.html',label:'안내',title:'사용법과 자료 해석 기준을 모은 곳',
-  body:'배구지수 사용법, 자료 공개 기준, 자주 묻는 질문을 상황에 맞게 찾아볼 수 있어요.',
-  icon:'M12 11v6M12 7h.01M21 12a9 9 0 1 1-18 0 9 9 0 0 1 18 0'},
- {key:'play',href:'games.html',label:'플레이 · 챌린지 · 명예의 전당',title:'가볍게 쉬어 가는 곳',
-  body:'선생님배구로 한 판 즐기거나, 챌린지와 명예의 전당에서 참여 기록을 훈장으로 남겨 볼 수 있어요.',
-  icon:'M6 6h12a4 4 0 0 1 4 4v6a3 3 0 0 1-5 2l-3-2h-4l-3 2a3 3 0 0 1-5-2v-6a4 4 0 0 1 4-4zM8 9v6m-3-3h6m5-1h.01m3 3h.01'}
-];
-var state={open:false,index:0,el:null,lastFocus:null,timer:null,menuTimer:null,openedDrawer:false,phase:'',targetEl:null};
+var menu=window.BeaguSchoolMenu;
+if(!menu||new URLSearchParams(location.search).get('home_embed')==='1')return;
+var copy={
+ home:['어느 학교가 궁금하세요?', '학교 이름으로 검색하거나 추천 카드에서 관심 가는 학교를 골라 보세요.'],
+ region:['지역부터 정해 보세요', '시도와 교육지원청을 차례로 고르면 그 안의 학교를 볼 수 있어요.'],
+ compare:['후보를 나란히 비교해 보세요', '학교끼리 또는 지역끼리 같은 연도와 항목을 골라 차이를 살펴보세요.'],
+ chat:['볼리에게 질문해 보세요', '학교나 지역이 궁금할 때 AI 볼리에게 물어보세요. 중요한 수치는 학교 카드에서도 확인해 주세요.'],
+ ask:['우리 학교 이야기를 들려주세요', '설문 기간에 학교를 선택하고 선생님이 직접 겪은 교직문화에 대해 답해 주세요.'],
+ stats:['어떤 결과가 나왔을까요?', '연도별 설문 결과와 지역별 참여 현황을 확인해 보세요.'],
+ report:['교직문화 이야기를 읽어 보세요', '설문 자료를 해석한 글과 국내외 연구를 주제별로 읽을 수 있어요.'],
+ member:['회원증은 메뉴 맨 위에 있어요', '회원증을 열어 내 레벨과 회원 정보를 확인하세요.'],
+ recent:['관심 있는 학교를 다시 찾으세요', '최근 본 곳과 좋아요를 누른 곳, 구독한 학교를 한곳에서 볼 수 있어요.'],
+ guide:['설명이 다시 필요할 때', '이용 방법과 자료 해석 기준을 확인하세요. ‘메뉴 안내 다시 보기’를 누르면 모든 메뉴를 짚어 드려요.'],
+ more:['다른 기능은 여기에 있어요', '더보기를 펼치면 참여 인증과 동료 초대, 미니게임, 훈장과 순위, 학교 유형, 상점이 나와요.'],
+ challenge:['참여 인증과 동료 초대', '설문 참여를 인증하거나 동료 선생님을 초대할 수 있어요.'],
+ play:['잠깐 쉬어 가세요', '선생님배구 등 원하는 게임을 골라 즐겨 보세요.'],
+ honor:['훈장과 순위를 확인하세요', '학교가 받은 훈장과 게임 순위를 볼 수 있어요.'],
+ mbti:['학교마다 분위기가 달라요', '학교 유형은 재미로 참고해 주세요. 학교를 고를 때는 설문 결과도 함께 살펴보세요.'],
+ store:['모은 배구공을 사용해 보세요', '배구공으로 이용할 수 있는 아이템을 둘러보세요.']
+};
+var STEPS=[];
+var state={open:false,index:0,el:null,lastFocus:null,timer:null,menuTimer:null,openedDrawer:false,phase:'',targetEl:null,
+ replay:false,saved:new Map(),frame:0};
+function getNav(){
+ return document.querySelector('#beaguPocketDrawer[open] [data-school-menu]')||
+  document.querySelector('#beagu-primary-nav[data-school-menu], #bollySideMenu[data-school-menu], #beaguPocketDrawer [data-school-menu]');
+}
+function stepsFor(nav,replay){
+ if(!nav)return [];
+ var keys=['home','region','compare','chat','ask','stats','report'];
+ if(replay)keys.push('member','recent');
+ keys.push('guide','more');
+ if(replay)keys.push(...menu.extra);
+ return keys.filter(key=>{
+  var item=nav.querySelector('[data-school-route="'+key+'"]');
+  return item&&!item.hidden&&item.style.display!=='none';
+ }).map(key=>({...menu.byKey[key],title:copy[key][0],body:copy[key][1]}));
+}
 function stored(){try{return localStorage.getItem(KEY);}catch(e){return null;}}
 function remember(reason){try{localStorage.setItem(KEY,JSON.stringify({done:true,closedAt:new Date().toISOString(),step:state.index,reason:reason||'done'}));}catch(e){}}
-function isMobile(){try{return window.matchMedia('(max-width: 768px)').matches;}catch(e){return window.innerWidth<=768;}}
+/* 모바일 안내는 서랍이 실제로 있고 메뉴가 모바일 배치일 때만이다 — 데스크탑에서 남은 서랍 하나로
+   카드가 모바일 배치(하단 중앙)로 떨어지지 않도록 메뉴와 같은 판정(BeaguMobileLayout)을 함께 본다. */
+function isMobile(){if(!pocketDialog())return false;try{return (window.BeaguMobileLayout||window.matchMedia('(max-width: 768px)')).matches;}catch(e){return true;}}
 function reduced(){try{return window.matchMedia('(prefers-reduced-motion: reduce)').matches;}catch(e){return false;}}
 function svg(path){var ns='http://www.w3.org/2000/svg',s=document.createElementNS(ns,'svg');s.setAttribute('viewBox','0 0 24 24');s.setAttribute('fill','none');s.setAttribute('stroke','currentColor');s.setAttribute('stroke-width','2');s.setAttribute('stroke-linecap','round');s.setAttribute('stroke-linejoin','round');s.setAttribute('aria-hidden','true');var p=document.createElementNS(ns,'path');p.setAttribute('d',path);s.appendChild(p);return s;}
 function visible(el){if(!el||!el.getBoundingClientRect)return false;var r=el.getBoundingClientRect();if(r.width<=0||r.height<=0)return false;try{var cs=window.getComputedStyle(el);if(cs.display==='none'||cs.visibility==='hidden')return false;}catch(e){}return true;}
-function pocketToggle(){return document.getElementById('beagu-pocket-toggle');}
+function pocketToggle(){return document.getElementById('beagu-pocket-toggle')||document.getElementById('bollyMenuToggle');}
 function pocketDialog(){return document.getElementById('beaguPocketDrawer');}
-function isBrand(a){return !!(a&&a.classList&&(a.classList.contains('beagu-unified-brand')||a.classList.contains('beagu-menu-brand')||a.classList.contains('beagu-pocket-brand')));}
-/* 실제 메뉴 항목: 열린 모바일 서랍 안 → 데스크탑 사이드바(#beagu-primary-nav) 순으로 찾는다.
-   brand(href=index.html) 링크는 메뉴 항목이 아니므로 건너뛴다. */
 function findMenuLink(step){
- var dlg=pocketDialog();
- if(dlg&&dlg.open){var d=dlg.querySelectorAll('a[href]');for(var i=0;i<d.length;i++){var a=d[i];if(!isBrand(a)&&a.getAttribute('href')===step.href&&visible(a))return a;}}
- var nav=document.getElementById('beagu-primary-nav');
- if(nav){
-  var links=nav.querySelectorAll('a[href]');var j;
-  for(j=0;j<links.length;j++){var b=links[j];if(!isBrand(b)&&b.getAttribute('href')===step.href&&visible(b))return b;}
-  if(step.key==='stats'){for(j=0;j<links.length;j++){var c=links[j];if(!isBrand(c)&&c.getAttribute('href')==='survey.html'&&visible(c))return c;}}
- }
- return null;
-}
-/* 메뉴가 없는 화면(index.html·school-qa.html)에서 짚을 화면 요소: 보이는 첫 제목. */
-function findPageElement(){
- var list=document.querySelectorAll('main h1, h1');
- for(var i=0;i<list.length;i++){var h=list[i];if(!visible(h))continue;var cls=String(h.className||'');if(/sr-only|visually-hidden/.test(cls))continue;return h;}
- return null;
+ var nav=getNav();
+ if(!nav)return null;
+ var more=nav.querySelector('.bsm-more'),scroll=nav.closest('.beagu-pocket-panel')||nav;
+ if(!state.saved.has(nav))state.saved.set(nav,{more:more.open,top:scroll.scrollTop,scroll:scroll});
+ more.open=step.key==='more'||menu.extra.includes(step.key);
+ var t=nav.querySelector('[data-school-route="'+step.key+'"]');
+ if(!visible(t))return null;
+ var r=t.getBoundingClientRect(),box=scroll.getBoundingClientRect();
+ var top=box.top+nav.querySelector('.bsm-head').offsetHeight+5;
+ var bottom=Math.min(box.bottom,window.innerHeight)-6;
+ if(step.key==='member'||step.key==='home')scroll.scrollTop=0;
+ else if(r.top<top)scroll.scrollTop+=Math.floor(r.top-top);
+ else if(r.bottom>bottom)scroll.scrollTop+=Math.ceil(r.bottom-bottom);
+ return t;
 }
 function openPocket(){
  var t=pocketToggle(),dlg=pocketDialog();
@@ -71,26 +77,25 @@ function openPocket(){
 }
 function closePocket(){
  var dlg=pocketDialog();
- if(state.openedDrawer&&dlg&&dlg.open){try{dlg.close();}catch(e){}}
+ if(state.openedDrawer&&dlg&&dlg.open)dlg.querySelector('.bsm-close').click();
  state.openedDrawer=false;
 }
 function build(){
- var layer=document.createElement('dialog');layer.className='beagu-tour-layer';layer.setAttribute('role','dialog');layer.setAttribute('aria-modal','true');layer.setAttribute('aria-labelledby','beaguTourTitle');
+ var layer=document.createElement('dialog');layer.className='beagu-tour-layer';layer.setAttribute('role','dialog');layer.setAttribute('aria-modal','true');layer.setAttribute('aria-labelledby','beaguTourTitle');layer.setAttribute('aria-describedby','beaguTourBody');
  var backdrop=document.createElement('div');backdrop.className='beagu-tour-backdrop';
  var spot=document.createElement('div');spot.className='beagu-tour-spot';spot.setAttribute('aria-hidden','true');
  var arrow=document.createElement('div');arrow.className='beagu-tour-arrow';arrow.setAttribute('aria-hidden','true');arrow.hidden=true;arrow.appendChild(svg('M5 12h14M13 6l6 6-6 6'));
  var card=document.createElement('div');card.className='beagu-tour-card';
- var close=document.createElement('button');close.type='button';close.className='beagu-tour-close';close.setAttribute('aria-label','둘러보기 닫기');close.title='닫기';close.textContent='×';
+ var close=document.createElement('button');close.type='button';close.className='beagu-tour-close';close.setAttribute('aria-label','메뉴 안내 닫기');close.title='닫기';close.textContent='×';
  var head=document.createElement('div');head.className='beagu-tour-head';
  var ic=document.createElement('span');ic.className='beagu-tour-icon';
  var stepLabel=document.createElement('span');stepLabel.className='beagu-tour-step';
  var stop=document.createElement('p');stop.className='beagu-tour-stop';stop.setAttribute('role','note');
  var title=document.createElement('h2');title.id='beaguTourTitle';title.className='beagu-tour-title';
- var body=document.createElement('p');body.className='beagu-tour-body';
+ var body=document.createElement('p');body.className='beagu-tour-body';body.id='beaguTourBody';body.setAttribute('aria-live','polite');
  var lead=document.createElement('p');lead.className='beagu-tour-lead';lead.hidden=true;
  head.appendChild(ic);head.appendChild(stepLabel);
  var dots=document.createElement('div');dots.className='beagu-tour-dots';dots.setAttribute('aria-hidden','true');
- for(var i=0;i<STEPS.length;i++){var d=document.createElement('span');d.className='beagu-tour-dot';dots.appendChild(d);}
  var foot=document.createElement('div');foot.className='beagu-tour-foot';
  var skip=document.createElement('button');skip.type='button';skip.className='beagu-tour-btn beagu-tour-skip';skip.textContent='건너뛰기';
  var prev=document.createElement('button');prev.type='button';prev.className='beagu-tour-btn beagu-tour-prev';prev.textContent='이전';
@@ -116,77 +121,62 @@ function placeArrow(r,cr){
 }
 function place(){
  if(!state.el)return;
- var el=state.el,t=state.targetEl,mob=isMobile();
+ var el=state.el,t=state.targetEl;
  var vw=window.innerWidth,vh=window.innerHeight;
- el.card.classList.toggle('is-mobile',mob);
- if(!t){
-  el.spot.hidden=true;el.arrow.hidden=true;el.card.classList.remove('has-spot');
-  el.card.style.left='';el.card.style.top='';el.card.style.width='';el.card.style.right='';el.card.style.bottom='';
-  return;
- }
- var r=t.getBoundingClientRect(),pad=5;
+ if(!t){el.spot.hidden=el.arrow.hidden=true;el.card.classList.remove('has-spot','is-mobile');return;}
+ var r=t.getBoundingClientRect(),pad=3;
  el.spot.hidden=false;
  el.spot.style.left=Math.round(r.left-pad)+'px';el.spot.style.top=Math.round(r.top-pad)+'px';
  el.spot.style.width=Math.round(r.width+pad*2)+'px';el.spot.style.height=Math.round(r.height+pad*2)+'px';
  el.card.classList.add('has-spot');
- var cw=Math.min(360,vw-24);
+ var side=vw-r.right>=346&&state.phase!=='menu';
+ var left=!side&&state.phase!=='menu'&&r.left>=346; /* 데스크탑에서 대상이 오른쪽에 있어도 모바일 카드로 떨어뜨리지 않고 왼쪽에 둔다 */
+ var cw=Math.min(360,side?vw-r.right-58:left?r.left-58:vw-24);
+ var cl=side?r.right+46:left?r.left-cw-46:(vw-cw)/2,ct=0;
+ var below=vh-r.bottom>=r.top;
+ el.card.classList.toggle('is-mobile',!side&&!left);
  el.card.style.width=cw+'px';
- var cl,ct;
- if(mob){
-  el.card.style.left='50%';el.card.style.right='auto';el.card.style.top='auto';
-  el.card.style.bottom='max(14px, env(safe-area-inset-bottom))';
-  var ch=el.card.offsetHeight||240;
-  var cardTop=vh-14-ch;
-  cl=(vw-cw)/2;
-  if(r.bottom+10>cardTop){ /* 대상이 카드와 겹치면 카드를 위로 올린다 */
-   el.card.style.bottom='auto';el.card.style.top='max(10px, env(safe-area-inset-top))';
-   ct=10;
-  }else{ct=cardTop;}
- }else{
-  el.card.style.bottom='auto';
-  var chd=el.card.offsetHeight||250;
-  cl=r.right+22;if(cl+cw>vw-12)cl=Math.max(12,vw-cw-12);
-  ct=r.top+r.height/2-chd/2;ct=Math.max(12,Math.min(vh-chd-12,ct));
-  el.card.style.left=Math.round(cl)+'px';el.card.style.top=Math.round(ct)+'px';
- }
- /* 카드는 left/top 이 transition(.24s) 중이라 지금 잰 사각형은 옛 자리다 — 목표 좌표로 화살표 방향·자리를 정한다. */
- placeArrow(r,{l:cl,t:ct,r:cl+cw,b:ct+(el.card.offsetHeight||0)});
+ el.card.style.maxHeight=Math.max(80,(side||left)?vh-24:Math.max(r.top,vh-r.bottom)-56)+'px';
+ var ch=el.card.offsetHeight;
+ if(side||left)ct=Math.max(12,Math.min(vh-ch-12,r.top+r.height/2-ch/2));
+ else ct=below?Math.max(r.bottom+44,vh-12-ch):Math.min(12,r.top-ch-44);
+ el.card.style.left=Math.round(cl)+'px';
+ el.card.style.top=Math.max(0,Math.round(ct))+'px';
+ placeArrow(r,{l:cl,t:ct,r:cl+cw,b:ct+ch});
 }
 function paint(){
  if(!state.el)return;
- var step=STEPS[state.index],el=state.el,mob=isMobile();
- el.icon.replaceChildren(svg(step.icon));
+ var el=state.el,mob=isMobile(),old=STEPS[state.index];
+ STEPS=stepsFor(getNav(),state.replay);
+ if(!STEPS.length){close(true);return;}
+ var idx=STEPS.findIndex(s=>s.key===old?.key);
+ state.index=idx<0?Math.min(state.index,STEPS.length-1):idx;
+ var step=STEPS[state.index];
+ el.icon.replaceChildren(menu.icon(step.key==='member'?'card':step.key));
  el.stepLabel.textContent=(state.index+1)+' / '+STEPS.length+' · '+step.label;
  el.title.textContent=step.title;
  el.body.textContent=step.body;
  el.next.textContent=state.index===STEPS.length-1?'마치기':'다음';
- el.prev.disabled=state.index===0;
- el.prev.hidden=state.index===0;
- el.stop.textContent=mob?'화면을 탭하면 안내를 멈춰요':'Esc 또는 화면을 클릭하면 안내를 멈춰요';
+ el.prev.disabled=el.prev.hidden=state.index===0;
+ el.stop.textContent=mob?'안내창 바깥을 누르면 안내가 끝나요':'Esc를 누르거나 안내창 바깥을 클릭하면 끝나요';
  el.stop.classList.toggle('is-mobile',mob);
- if(state.phase==='menu'){el.lead.hidden=false;el.lead.textContent='☰ 메뉴 버튼을 눌러 메뉴를 열어 드릴게요';}
- else{el.lead.hidden=true;}
- var dots=el.dots.children;
- for(var i=0;i<dots.length;i++)dots[i].className='beagu-tour-dot'+(i===state.index?' is-current':(i<state.index?' is-done':''));
- el.card.classList.remove('is-enter');void el.card.offsetWidth;el.card.classList.add('is-enter');
- var t=(state.phase==='menu')?pocketToggle():findMenuLink(step);
- if(!t)t=findPageElement();
- var dlg=pocketDialog();
- if(t&&dlg&&dlg.open&&dlg.contains(t)){try{t.scrollIntoView({block:'center',inline:'nearest'});}catch(e){}}
- state.targetEl=t||null;
+ el.lead.hidden=state.phase!=='menu';
+ if(!el.lead.hidden)el.lead.textContent='☰ 메뉴를 열어 드릴게요';
+ if(el.dots.children.length!==STEPS.length){
+  el.dots.replaceChildren(...STEPS.map(()=>document.createElement('span')));
+ }
+ Array.from(el.dots.children).forEach((dot,i)=>{dot.className='beagu-tour-dot'+(i===state.index?' is-current':(i<state.index?' is-done':''));});
+ state.targetEl=state.phase==='menu'?pocketToggle():findMenuLink(step);
+ if(!state.targetEl){close(true);return;}
+ el.card.scrollTop=0;
  place();
 }
 function go(delta){
  var n=state.index+delta;
  if(n<0||n>=STEPS.length)return;
  state.index=n;
- /* 새 단계의 대상이 열어 둔 메뉴 밖이면 이전에 연 메뉴를 닫는다 */
- if(state.openedDrawer&&state.phase!=='menu'){
-  var dlg=pocketDialog();
-  if(dlg&&dlg.open&&!findMenuLink(STEPS[n]))closePocket();
- }
- paint();
- var f=state.el&&state.el.card.querySelector('.beagu-tour-next');if(f&&f.focus)f.focus({preventScroll:true});
+ if(state.phase==='menu')openMenuThenStep();else paint();
+ state.el?.next.focus({preventScroll:true});
 }
 function finish(reason){
  if(!state.open)return;
@@ -195,6 +185,13 @@ function finish(reason){
 function close(restoreFocus){
  clearTimeout(state.menuTimer);state.menuTimer=null;
  if(!state.el)return;
+ window.cancelAnimationFrame(state.frame);
+ state.saved.forEach((saved,nav)=>{
+  if(!nav.isConnected)return;
+  nav.querySelector('.bsm-more').open=saved.more;
+  saved.scroll.scrollTop=saved.top;
+ });
+ state.saved.clear();
  window.removeEventListener('keydown',onKey,true);
  window.removeEventListener('resize',onResize);
  var layer=state.el.layer;
@@ -206,7 +203,14 @@ function close(restoreFocus){
  if(restoreFocus&&state.lastFocus&&state.lastFocus.focus){try{state.lastFocus.focus({preventScroll:true});}catch(e){}}
  state.lastFocus=null;
 }
-function onResize(){if(state.open&&state.el){place();}}
+function onResize(){
+ window.cancelAnimationFrame(state.frame);
+ state.frame=window.requestAnimationFrame(()=>{
+  if(!state.open)return;
+  if(isMobile()&&!pocketDialog().open){state.phase='menu';openMenuThenStep();}
+  else{state.phase='';paint();}
+ });
+}
 function onKey(e){
  if(e.key==='Escape'){e.preventDefault();e.stopPropagation();finish('escape');return;}
  if(e.key==='ArrowRight'){e.preventDefault();if(state.index<STEPS.length-1)go(1);else finish('done');return;}
@@ -217,25 +221,21 @@ function onKey(e){
    메뉴 항목을 스포트라이트한다. (먼저 연 모달이 top layer 아래로 가므로 순서를 지킨다.) */
 function openMenuThenStep(){
  if(!state.open||state.phase!=='menu'||!state.el)return;
- var layer=state.el.layer;
- try{if(layer.open)layer.close();}catch(e){}
- var ok=openPocket();
- try{layer.showModal();}catch(e){try{layer.setAttribute('open','');}catch(_){}}
- if(!ok){state.phase='none';paint();return;}
- /* 서랍이 왼쪽에서 미끄러져 들어오는 동안(0.22s)은 좌표가 어긋나므로 다 들어온 뒤에 짚는다. */
- var settle=reduced()?40:260;
  clearTimeout(state.menuTimer);
- state.menuTimer=window.setTimeout(function(){
-  state.menuTimer=null;
-  if(!state.open||!state.el||state.phase!=='menu')return;
-  state.phase='';
-  paint();
- },settle);
- try{if(state.el&&state.el.close)state.el.close.focus({preventScroll:true});}catch(e){}
+ var layer=state.el.layer;
+ if(layer.open)layer.close();
+ if(!openPocket()){close(true);return;}
+ layer.showModal();
+ state.phase='';
+ paint();
+ state.el?.next.focus({preventScroll:true});
 }
 function open(reopen){
  if(state.open)return;
  state.index=0;
+ state.replay=!!reopen;
+ STEPS=stepsFor(getNav(),state.replay);
+ if(!STEPS.length)return;
  var el=build();state.el=el;state.open=true;
  state.lastFocus=document.activeElement;
  el.layer.addEventListener('click',function(e){if(e.target&&e.target.closest&&e.target.closest('.beagu-tour-card'))return;finish('backdrop');});
@@ -254,7 +254,7 @@ function open(reopen){
   state.phase='menu';
   paint();
   clearTimeout(state.menuTimer);
-  state.menuTimer=window.setTimeout(function(){state.menuTimer=null;openMenuThenStep();},reduced()?420:950);
+  state.menuTimer=window.setTimeout(function(){state.menuTimer=null;openMenuThenStep();},reduced()?100:650);
  }else{
   state.phase='';
   paint();
@@ -277,9 +277,9 @@ function auto(){
 }
 function start(){
  if(window.BeaguFirstVisitTour)return;
- window.BeaguFirstVisitTour={open:function(){open(true);},close:function(){close(false);},steps:STEPS.slice()};
+ window.BeaguFirstVisitTour={open:function(){open(true);},close:function(){close(false);},get steps(){return state.open?STEPS.slice():stepsFor(getNav(),true);}};
  document.addEventListener('click',function(e){
-  var t=e.target&&e.target.closest?e.target.closest('[data-beagu-tour-open]'):null;
+  var t=e.target&&e.target.closest?e.target.closest('button[data-beagu-tour-open]'):null;
   if(!t)return;e.preventDefault();open(true);
  });
  if(stored())return;

@@ -84,7 +84,7 @@ const REV = '20270101-polish1';
   check('widget guest fallback includes Lv.3=400', pw.includes('const fallback = level === 3 ? 400 : level === 2 ? 200 : level === 1 ? 100 : 0;'));
   check('widget guest hints Lv.3', pw.includes("hintEl.textContent = 'Lv.3(경험치 400 기준) 상태예요.") && pw.includes('경험치(EXP) 400을 모으면 Lv.3이 열려'));
   check('widget member effLevel >= 3 branch', pw.includes('if (effLevel >= 3) {') && pw.includes('if (effLevel === 2) {') && pw.includes('const remain = Math.max(0, 400 - earnedPoints);'));
-  check('widget no 댓글 · no 5스테이지 주관식', !pw.includes('댓글') && !pw.includes('5스테이지 주관식') && pw.includes('6스테이지 주관식'));
+  check('widget no 댓글 · no 5스테이지 주관식', !pw.replace("TWEET: '트윗 작성', REPLY: '댓글 작성', HEART: '하트', HEART_UNDO: '하트 취소',", '').includes('댓글') && !pw.includes('5스테이지 주관식') && pw.includes('6스테이지 주관식'));
 }
 
 // ── 4. 볼리 토스 순위표 — 겹침 없음(변경 없음) 규칙 유지 확인 ─────────────────

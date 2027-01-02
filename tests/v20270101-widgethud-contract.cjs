@@ -17,7 +17,7 @@ const check = (name, cond, extra) => {
 };
 
 const WIDGET_KEY = '20270101-copy1';
-const DWELL_KEY = '20270101-dwell4';
+const DWELL_KEY = '20270103-dwell5';
 const SKINS_KEY = '20261231-v202243';
 
 const htmlFiles = fs.readdirSync(root).filter((f) => f.endsWith('.html')).sort();
@@ -29,7 +29,7 @@ const htmlHud = widgetJs.slice(widgetJs.indexOf('<div class="beagu-bw-hud" id="b
 {
   const widgetTag = 'js/beagu-bolly-widget-v1.js?v=' + WIDGET_KEY;
   const withWidget = htmlFiles.filter((f) => read(f).includes(widgetTag));
-  check('위젯 JS 새 캐시 키 ' + WIDGET_KEY + ' — 46쪽 모두 정확히 1번', withWidget.length === 46 && withWidget.every((f) => read(f).split(widgetTag).length === 2), withWidget.length);
+  check('위젯 JS 새 캐시 키 ' + WIDGET_KEY + ' — 47쪽 모두 정확히 1번', withWidget.length === 47 && withWidget.every((f) => read(f).split(widgetTag).length === 2), withWidget.length);
   check('옛 위젯 키(20270101-v202244a) 잔존 0', !htmlFiles.some((f) => read(f).includes('js/beagu-bolly-widget-v1.js?v=20270101-v202244a')));
   check('위젯 JS 안의 CSS 로더 키도 ' + WIDGET_KEY + ' (2곳)', widgetJs.includes('/styles/beagu-bolly-widget-v1.css?v=' + WIDGET_KEY) && widgetJs.includes("'styles/beagu-bolly-widget-v1.css?v=" + WIDGET_KEY + "'") && !widgetJs.includes('beagu-bolly-widget-v1.css?v=20270101-v202244a'));
   check('체류 배구공 키는 그대로 ' + DWELL_KEY, htmlFiles.filter((f) => read(f).includes('js/beagu-dwell-ball-v1.js?v=' + DWELL_KEY)).length === 48);

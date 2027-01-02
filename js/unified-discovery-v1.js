@@ -329,7 +329,10 @@ form.addEventListener('submit',e=>{
   e.preventDefault();e.stopImmediatePropagation();
  }
 },true);
-root.addEventListener('beagu:unified-search-restored',()=>{pendingTerm='';submit(input.value);});
+root.addEventListener('beagu:unified-search-restored',()=>{
+ if(input.value&&new URLSearchParams(location.search).get('region')===input.value)mode='school';
+ pendingTerm='';submit(input.value);
+});
 input.addEventListener('input',()=>{pendingTerm='';submitted='';queryRegion('');paint();if(!input.value.trim())setSearchFocus(false);else setSearchFocus(true);candidates();});
 input.addEventListener('focus',()=>{setSearchFocus(true);candidates();});
 form.addEventListener('focusout',e=>{if(!form.contains(e.relatedTarget)&&doc.activeElement!==input)setSearchFocus(false);});

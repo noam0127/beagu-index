@@ -55,13 +55,13 @@ check('communication-court builds the wordmark for pages without a header brand 
     css.includes('#beagu-primary-nav.beagu-home-service-nav > a.beagu-menu-brand{display:inline-flex!important;flex-direction:row;align-items:center;align-self:center;justify-content:flex-start;gap:0;min-height:44px;padding:6px 12px 2px;color:#111827;font:900 19px/1 Arial,Helvetica,sans-serif;letter-spacing:-.02em;white-space:nowrap;text-decoration:none}') &&
     css.includes('.beagu-menu-wordmark-accent{color:#2458d3}') &&
     !home.includes('beagu-menu-wordmark-accent'));
-  check('harmonious-court css cache key is v202220 on 45 pages',
-    htmlFiles.filter((f) => read(f).includes('styles/beagu-harmonious-court-v11500.css?v=20261226-v202220')).length === 45 && // v2.02.28f: privacy·terms 신설 · v2.02.28l: participate 신설 · v2.02.30d: teacher-bolly-toss
+  check('harmonious-court css cache key is v202220 on 47 pages',
+    htmlFiles.filter((f) => read(f).includes('styles/beagu-harmonious-court-v11500.css?v=20261226-v202220')).length === 47 && // v2.02.28f: privacy·terms 신설 · v2.02.28l: participate 신설 · v2.02.30d: teacher-bolly-toss · v2.02.47 tweet.html 신설
     htmlFiles.every((f) => !read(f).includes('styles/beagu-harmonious-court-v11500.css?v=20261223-menu-unify-r1')));
 }
 // v2.02.28m: communication-court 로더 키 m(구독 Lv.0 잠금).
-check('communication-court menu brand key m on 45 pages',
-  htmlFiles.filter((f) => read(f).includes('js/beagu-communication-court-v11406.js?v=20261227-v202228m')).length === 45 && // v2.02.28l: participate 신설 · v2.02.30d: teacher-bolly-toss
+check('communication-court menu brand key m on 47 pages',
+  htmlFiles.filter((f) => read(f).includes('js/beagu-communication-court-v11406.js?v=20261227-v202228m')).length === 47 && // v2.02.28l: participate 신설 · v2.02.30d: teacher-bolly-toss · v2.02.47 tweet.html 신설
   htmlFiles.every((f) => !read(f).includes('js/beagu-communication-court-v11406.js?v=20261225-v20204')));
 
 // ── 2. 설문 시작 버튼 가운데 정렬 ─────────────────────────────────────────────
@@ -140,8 +140,8 @@ check('widget uses rateLimitNotice(res) in both submit paths', (widget.match(/er
     rl.rateLimitNotice({ data: { error: 'RATE_LIMITED', retry_after_seconds: 30, limit_window: '10m', limit_count: 12 } }) ===
       '짧은 시간에 접수를 여러 번 보내 잠시 쉬어요. 같은 기기에서 10분에 12건까지 접수할 수 있어요. 약 30초 뒤에 다시 시도해 주세요.');
 }
-check('widget script is v202220 on 45 pages (old v202219 gone)',
-  htmlFiles.filter((f) => read(f).includes('js/beagu-bolly-widget-v1.js?v=20261230-v202238p')).length === 45 && // v2.02.28l: participate 신설 · v2.02.30d: teacher-bolly-toss
+check('widget script is v202220 on 47 pages (old v202219 gone)',
+  htmlFiles.filter((f) => read(f).includes('js/beagu-bolly-widget-v1.js?v=20270101-copy1')).length === 47 && // v2.02.28l: participate 신설 · v2.02.30d: teacher-bolly-toss · v2.02.47 tweet.html 신설
   htmlFiles.every((f) => !read(f).includes('js/beagu-bolly-widget-v1.js?v=20261226-v202219')));
 
 console.log('PASS: v2.02.20 menu brand · survey start centering · privacy sheet a11y · rate-limit notice (' + passed + ' checks)');

@@ -58,7 +58,12 @@ function directory(){
  }).catch(e=>{directoryPromise=null;throw e});
  return directoryPromise;
 }
+const regionQuery=new URLSearchParams(location.search).get('region');
 function find(q,p,size){
+ if(regionQuery===q&&/^[가-힣]{2,12}$/.test(q))return directory().then(rows=>{
+   const matches=rows.filter(({row})=>row[2]===q||row[3]?.includes(q));
+   return {rows:matches.slice(p*size,(p+1)*size).map(({row:[school_id,school_name,sido_standard,support_office,establishment]})=>({school_id,school_name,sido_standard,support_office,establishment})),total:matches.length,fallback:true};
+ });
  const key=JSON.stringify([q,p,size]),previous=searchInFlight.get(key);
  // An identical pending public lookup is still the same request after one second.
  if(previous)return previous.promise;
@@ -106,7 +111,7 @@ function updatePublicPanels(index,records,failed){
 async function search(reset,explicit=false,forcePublic=false,retryPublicHistory=true,fromPager=false){
  if(!allowed()){clearSearch();return;}
  if(reset){PAGE_SIZE=pageSizeForViewport();page=0;keyword=input.value.trim().slice(0,80);}
- const gen=++serial;cards.replaceChildren();activeCards=[];pager.hidden=true;clearFrame();shownTier=forcePublic?0:tier();
+ const gen=++serial;cards.replaceChildren();activeCards=[];pager.hidden=true;clearFrame();shownTier=forcePublic||regionQuery===keyword?0:tier();
  if(!compactQuery(keyword)){section.hidden=true;return;}
  section.hidden=false;if(shownTier>=1){protectedResults(keyword,explicit);return;}if(retry)retry.hidden=true;section.setAttribute('aria-busy','true');status.textContent='학교를 찾는 중…';
  try{const size=PAGE_SIZE;const result=await find(keyword,page,size);if(gen!==serial)return;const {rows,total,fallback}=result;
@@ -138,7 +143,7 @@ window.addEventListener('pageshow',e=>{if(!e.persisted||!allowed())return;if(ret
 prev.addEventListener('click',()=>{if(page>0){page--;void search(false,false,false,true,true);}});next.addEventListener('click',()=>{if(!next.disabled){page++;void search(false,false,false,true,true);}});retry?.addEventListener('click',()=>{if(keyword||input.value.trim()){if(!keyword)keyword=input.value.trim().slice(0,80);void search(false);}});
 honorReturn?.bind(()=>({surface:'home',mode:'school',q:keyword||input.value,page:keyword&&input.value.trim()===keyword?page:0}));
 const back=honorReturn?.consume('home');
-const initial=(new URLSearchParams(location.search).get('q')||'').trim().slice(0,80);
+const initial=(regionQuery||new URLSearchParams(location.search).get('q')||'').trim().slice(0,80);
 if(back?.q){input.value=keyword=back.q;page=back.page;window.dispatchEvent(new Event('beagu:unified-search-restored'));void search(false).then(()=>honorReturn.restoreScroll(back));}
 else if(initial){input.value=initial;window.dispatchEvent(new Event('beagu:unified-search-restored'));void search(true,false,false,false);}
 })();

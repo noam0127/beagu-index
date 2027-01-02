@@ -58,15 +58,20 @@ const historyData={scope:'history',level:2,school_id:id,historyStatus:'OK',schoo
    assert.equal(await panel.locator('[role=meter]').count(),3);
    assert.equal(await panel.locator('[aria-valuenow="0"],[aria-valuenow="100"]').count(),2);
    assert.equal(await page.locator('[data-domain26]').count(),1);
-   assert.match(await panel.innerText(),/높을수록 교사 부담/);
+   // #140(2027-01-02): 「…높을수록 교사 부담…」·「연도별 문항과 산식…」 작은 안내문은 화면에서 지우고
+   // js/beagu-report-a1-layout-v1.js 의 ⓘ 정보 팝오버로 옮겼다(문구는 그대로 보존). R4 표기도 삭제.
+   assert.equal((await panel.locator('h5').innerText()).trim(),'분야별 지수');
+   assert.doesNotMatch(await panel.innerText(),/R4|분야를 눌러 해석|높을수록 교사 부담/);
+   {const a1=fs.readFileSync('js/beagu-report-a1-layout-v1.js','utf8');
+    assert.ok(a1.includes('점수가 높을수록 교사 부담이 큽니다.'));}
    const fields=['교직 자율성과 역할','교직원 관계와 문화','근무와 휴가','수업과 업무 부담','업무분장과 학교 운영','교외 체험학습','교사 근무환경','학생·학부모 관계와 대응'];
    const prior=page.locator('#approvedSummary-2025');
    for(const card of [panel,prior]){
     assert.deepEqual(await card.locator('.db-name').allTextContents(),fields);
     assert.equal(await card.locator('.db-name svg[aria-hidden="true"]').count(),8);
     assert.equal(await card.locator('.db-ref').count(),24);
-    assert.equal(await card.locator('.db-legend').count(),1);
-    assert.match(await card.innerText(),/연도별 문항과 산식/);
+    assert.equal(await card.locator('.db-legend').count(),0);
+    assert.doesNotMatch(await card.innerText(),/연도별 문항과 산식/);
    }
    const icons=card=>card.locator('.db-name svg path').evaluateAll(paths=>paths.map(p=>p.getAttribute('d')));
    assert.deepEqual(await icons(panel),await icons(prior));

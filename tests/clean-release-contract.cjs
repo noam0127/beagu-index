@@ -34,7 +34,7 @@ if(require('./helpers/release-contract.cjs').hasFeature('surveyParticipationDeta
  const authAssetSurvey=survey.replaceAll('js/beagu-participation-auth-v2.js?v=auth20261211stability"','js/beagu-participation-auth-v2.js?v=auth20261208recovery"').replaceAll('js/beagu-participation-auth-v2.js?v=auth20261208recovery"','js/beagu-participation-auth-v2.js?v=12309-session"');
  assert.match(authAssetSurvey,require('./helpers/release-contract.cjs').compare(m.version,'v1.23.09')>=0?/js\/beagu-participation-auth-v2\.js\?v=12309-session/:/js\/beagu-participation-auth-v2\.js\?v=12305-welcome/);
  assert.match(participate,/id="surveyFormLink" href="\/go\/survey\//);
- assert.ok(menu.includes("['survey.html','통계']"));
+ assert.ok(read('js/beagu-school-menu-v1.js').includes("'설문 결과·참여 현황', 'survey.html'"),'v2.02.48 통합 메뉴 모델에 설문 결과·참여 현황 항목');
  assert.match(worker,/BEAGU_SURVEY_DETAIL_V1_DAY=86400000/);
  assert.doesNotMatch(worker,/ScriptApp\.newTrigger|ScriptApp\.deleteTrigger/);
  assert.match(receiver,/BEAGU_SURVEY_DETAIL_V1_ENABLED'\)!=='true'/);

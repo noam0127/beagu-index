@@ -118,7 +118,9 @@ const enrollment=`
   }
   await show({domains26:legacy});
   assert.match(await panel.innerText(),/47.3점/);
-  assert.match(await panel.locator('h5').innerText(),/분야별 지수 · R4/);
+  // #140(석담님 2027-01-02 20:46 「분야별 지수 r4에서 r4를 삭제해」): 제목에서 R4 표기를 지운다.
+  assert.equal((await panel.locator('h5').innerText()).trim(),'분야별 지수');
+  assert.doesNotMatch(await panel.innerText(),/· R4/);
   assert.doesNotMatch(await panel.innerText(),/B안/);
   assert.equal(await chart.count(),0);
   for(const change of [{status:'WITHDRAWN'},{school_id:'Z000002'},{year:2025},{access_level:2},

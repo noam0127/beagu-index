@@ -2,11 +2,11 @@
 const assert=require('node:assert/strict'),fs=require('node:fs'),path=require('node:path');
 const read=p=>fs.readFileSync(path.join(__dirname,'../..',p),'utf8');
 const SCRIPT='<script defer src="js/beagu-pocket-court-v2.js?v=20261225-v20204"></script>',STYLE='<link rel="stylesheet" href="styles/beagu-pocket-court-v2.css?v=20261223-menu-unify-r1">';
-const ROUTES=['index.html','home.html','participate.html','recent-schools.html','challenge.html','member-card.html','store.html','region-finder.html','statistics.html','survey.html','honor-hall.html','school-mbti.html','games.html','culture-reports.html','guide.html'];
-const LABELS=['기본대화','둘러보기','설문참여','나의 기록','챌린지','회원증','스토어','지역찾기','지역·학교비교','통계','명예의 전당','학교 MBTI','플레이','리포트','안내'];
+const {routes:ROUTES,labels:LABELS,beforeMenu,checkModel}=require('./school-menu-contract.cjs');
 // Undo only the reviewed navigation cache revision before historical HTML checks.
 // The home used a distinct revision; all other root pages used 13115-light.
 function restoreRecentMenuRevision(html){
+ html=beforeMenu(html);
  const asset='js/beagu-communication-court-v11406.js';
  const rev=['20261227-v202228m','20261227-v202228l','20261226-v202228i','20261226-v202228c','20261230-v202238p','20261226-v202220','20261225-v20204','20261224-v20159','20261223-menu-unify-r1'].find(v=>html.includes(asset+'?v='+v+'"'));
  const current=asset+'?v='+(rev||'20261223-menu-unify-r1')+'"';
@@ -43,8 +43,8 @@ function stripPocketAssets(html){
  assert.doesNotMatch(js,/\b(?:fetch|XMLHttpRequest|WebSocket|EventSource|localStorage|sessionStorage|sendBeacon|innerHTML|outerHTML|postMessage|supabase|eval)\b|document\.cookie|\bimport\s*\(/i,'presentation-only script has no data transport, storage or HTML injection');
  assert.match(js,/window\.self!==window\.top/);
  assert.match(js,/matchMedia\('\(max-width: 768px\)'\)/);
- assert.deepEqual([...js.matchAll(/\['(chat|home|recent|compare|region|ask|stats|honor|mbti|play|challenge|member|store|report|guide)','([^']+)','([^']+)'/g)].map(x=>x[3]),ROUTES);
-assert.deepEqual([...js.matchAll(/\['(chat|home|recent|compare|region|ask|stats|honor|mbti|play|challenge|member|store|report|guide)','([^']+)','([^']+)'/g)].map(x=>x[2]),LABELS);
+ assert.ok(js.includes('window.BeaguSchoolMenu'));
+ checkModel();
  return html.replace('\n'+pocketScript,'').replace(STYLE+'\n','');
 }
 async function checkPocketMenu(page,width,{resize=false,active}={}){
@@ -84,10 +84,9 @@ async function checkPocketMenu(page,width,{resize=false,active}={}){
  const before=await pressToggle();
  assert.equal(await toggle.getAttribute('aria-expanded'),'true');
  await require('./desktop-menu-contract.cjs').checkSubscriptionMenu(page,drawer.locator('nav .beagu-subscription-section'));
- assert.deepEqual(await drawer.locator('nav h3').allTextContents(),['나의 페이지','구독']);
- // v2.01.17: exclude the subscription section's level-guide link from route links.
- assert.deepEqual(await drawer.locator('nav a').evaluateAll(a=>a.filter(e=>!e.closest('.beagu-subscription-section')).map(e=>e.getAttribute('href'))),ROUTES);
- assert.deepEqual(await drawer.locator('nav a').evaluateAll(a=>a.filter(e=>!e.closest('.beagu-subscription-section')).map(e=>e.textContent)),LABELS);
+ assert.equal(await drawer.locator('nav .bsm-group').count(),3);
+ assert.deepEqual(await drawer.locator('nav a[data-school-route]').evaluateAll(as=>as.map(a=>a.getAttribute('href'))),ROUTES);
+ assert.deepEqual(await drawer.locator('nav a[data-school-route] .bsm-label').allTextContents(),LABELS);
  assert.ok(await drawer.locator('[aria-current="page"]').count()<=1);
  if(active)assert.equal(await drawer.locator('[aria-current="page"]').getAttribute('data-pocket-route'),active);
  assert.equal(await drawer.locator('nav a svg').count(),ROUTES.length);

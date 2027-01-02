@@ -67,8 +67,8 @@ check('member number auto-issue toggle/button kept', html.includes('id="memberNu
 check('toggles unchanged count (6 member toggles)', (html.match(/class="beagu-mc-panel beagu-mc-toggle(?: |")/g) || []).length >= 6);
 
 // 캐시 키
-check('css cache key v202230a', html.includes('styles/beagu-member-card-v1.css?v=20261230-v202238p'));
-check('js cache key 20270101-label1 (v202233c → 20270101-label1)', html.includes('js/beagu-member-card-v1.js?v=20270101-label1'));
+check('css cache key 20270103-kakao1 (카톡 나에게 저장 버튼)', html.includes('styles/beagu-member-card-v1.css?v=20270103-kakao1'));
+check('js cache key 20270103-kakao1 (label1 → 20270103-kakao1)', html.includes('js/beagu-member-card-v1.js?v=20270103-kakao1'));
 check('css key not on store.html contract', read('store.html').includes('styles/beagu-member-card-v1.css?v='));
 
 // ── 2. CSS ──────────────────────────────────────────────────────────────────
@@ -95,7 +95,7 @@ check('js clamps level 0..3', js.includes('Math.max(0, Math.min(3, Number(level)
 check('js writes data-current-level', js.includes('levelAxisEl.dataset.currentLevel = String(current);'));
 check('js hint short format', js.includes("hintEl.textContent = '지금 Lv.' + lv + ' · 경험치(EXP) ' + fmt(earned) + ' · ' + nextNote;"));
 check('js hint next-level thresholds 100/200/400', js.includes('nextThreshold - earned') && js.includes('lv === 0 ? 100 : lv === 1 ? 200 : 400') && js.includes("'Lv.' + (lv + 1) + '까지 '"));
-check('js hint top level text', js.includes("'최고 레벨(Lv.3)이에요 · 네온 회원증 디자인과 역대 주관식 정보가 열려 있어요.'") && !js.includes('댓글'));
+check('js hint top level text', js.includes("'최고 레벨(Lv.3)이에요 · 네온 회원증 디자인과 역대 주관식 정보가 열려 있어요.'") && !js.replace("TWEET: '트윗 작성', REPLY: '댓글 작성', HEART: '하트', HEART_UNDO: '하트 취소',", '').includes('댓글'));
 check('js no longer says Lv.3 준비 중', !js.includes('준비 중이에요') && !js.includes('Lv.3(400 EXP)은 준비 중'));
 check('js old long hint copy removed', !js.includes('현재 Lv.2예요') && !js.includes('현재 Lv.1이에요') && !js.includes('현재 Lv.0이에요') && !js.includes('경제 원칙') && !js.includes('const economy ='));
 check('js null-safe when axis missing', /function paintLevelAxis\(level\) \{\s*\n\s*if \(!levelAxisEl\) return;/.test(js));

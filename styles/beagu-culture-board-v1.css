@@ -12,6 +12,7 @@
 .culture-magazine .culture-sr-only{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
 .culture-magazine .culture-board-count{margin:4px 2px 8px;color:#5c7082;font-size:.85rem;font-weight:700}
 .culture-magazine .culture-board{display:flex;flex-direction:column;border:1px solid #dce6f1;border-radius:16px;background:#fff;overflow:hidden;box-shadow:0 4px 18px rgba(22,65,99,.045)}
+.culture-magazine .culture-board[hidden]{display:none}
 .culture-magazine .culture-board .culture-state{padding:26px 18px;margin:0;color:#5c7082;font-size:.92rem}
 .culture-magazine .culture-row{display:grid;grid-template-columns:minmax(0,1fr) auto;grid-template-areas:"head meta" "summary summary";gap:4px 14px;padding:14px 18px;border-bottom:1px solid #e6edf4;min-width:0}
 .culture-magazine .culture-row:last-child{border-bottom:0}

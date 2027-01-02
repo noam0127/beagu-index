@@ -50,6 +50,17 @@ html[data-report-a1="on"] body.beagu-page-report #reportA1ColLeft #reportBasicCa
 html[data-report-a1="on"] body.beagu-page-report #reportA1ColLeft #reportBasicCard [data-domain26-locked] {
   display: none !important;
 }
+/* #142(석담님 2027-01-02 22:23 「기본카드의 연도별 가로 백분위를 삭제하고 우측의 연도별 세로그래프를 집어넣어」):
+   기본카드의 연도별 가로 백분위 줄(전년 대비·2025·2024·2023)과 조사기록 줄을 감춘다.
+   그 자리에 들어오는 연도별 세로 막대그래프(#beaguYearGraph)가 네 해를 함께 보여 준다.
+   현재 연도(2026 배구지수)와 역대 평균은 그대로 둔다. */
+html[data-report-a1="on"] body.beagu-page-report #reportA1ColLeft #reportBasicCard .glory-four-year > .glory-year-row[data-year="2025"],
+html[data-report-a1="on"] body.beagu-page-report #reportA1ColLeft #reportBasicCard .glory-four-year > .glory-year-row[data-year="2024"],
+html[data-report-a1="on"] body.beagu-page-report #reportA1ColLeft #reportBasicCard .glory-four-year > .glory-year-row[data-year="2023"],
+html[data-report-a1="on"] body.beagu-page-report #reportA1ColLeft #reportBasicCard .glory-four-year > .glory-year-change,
+html[data-report-a1="on"] body.beagu-page-report #reportA1ColLeft #reportBasicCard .glory-record-years {
+  display: none !important;
+}
 html[data-report-a1="on"] body.beagu-page-report #reportA1ColLeft #reportFacilities {
   display: block;
   margin: 12px 0 0 !important;
@@ -486,10 +497,11 @@ html[data-report-a1="on"] #reportA1CenterCharts div.db-topic {
   border-radius: 10px;
   cursor: pointer;
 }
-html[data-report-a1="on"] #reportA1CenterCharts div.db-topic:hover {
+html[data-report-a1="on"] #reportA1CenterCharts div.db-topic:hover,
+html[data-report-a1="on"] #reportA1CenterCharts details.db-topic > summary:hover {
   background: #f3f8ff;
 }
-html[data-report-a1="on"] #reportA1CenterCharts div.db-topic.a1-selected {
+html[data-report-a1="on"] #reportA1CenterCharts .db-topic.a1-selected,
   background: #e4eeff;
   box-shadow: inset 3px 0 0 #2f63d1;
 }
@@ -772,12 +784,25 @@ html[data-report-a1="on"] body.beagu-page-report #reportA1ColRight #reportHistor
 html[data-report-a1="on"] body.beagu-page-report #reportA1ColRight #reportHistorySummary {
   margin: 0 2px 6px;
 }
-html[data-report-a1="on"] body.beagu-page-report #reportA1ColRight #beaguYearGraph {
-  margin: 0 0 8px;
+/* #142: 연도별 세로 막대그래프(#beaguYearGraph)는 왼쪽 기본카드 안(#reportA1Trend)으로 옮겼다. */
+html[data-report-a1="on"] body.beagu-page-report #reportA1ColLeft #reportA1Trend {
+  min-width: 0;
+  margin: 10px 0 0;
+}
+html[data-report-a1="on"] body.beagu-page-report #reportA1ColLeft #reportA1Trend:empty { display: none; }
+html[data-report-a1="on"] body.beagu-page-report #reportA1ColLeft #beaguYearGraph {
+  display: block;
+  width: 100%;
+  max-width: none;
+  min-width: 0;
+  margin: 0;
   border-radius: 12px;
   overflow: hidden;
-  min-width: 0;
 }
+html[data-report-a1="on"] body.beagu-page-report #reportA1ColLeft #beaguYearGraph[hidden] { display: none !important; }
+/* 기본카드 안 연도별 세로 막대그래프: 연도별 가로 백분위 줄과 중복되는 요약 상자(최초·전년 대비)는 감춘다. */
+html[data-report-a1="on"] body.beagu-page-report #reportA1ColLeft #beaguYearGraph .beagu-chart-changes { display: none !important; }
+html[data-report-a1="on"] body.beagu-page-report #reportA1ColLeft #beaguYearGraph .beagu-card-history-chart { min-width: 0; }
 html[data-report-a1="on"] body.beagu-page-report #reportA1ColRight #reportSurvey {
   display: none !important;
 }
@@ -1054,7 +1079,7 @@ html[data-report-a1="on"] #reportA1ColCenter .a1-pub-crit-table caption {
 }
 html[data-report-a1="on"] #reportA1ColCenter .a1-pub-crit-table th,
 html[data-report-a1="on"] #reportA1ColCenter .a1-pub-crit-table td {
-  padding: 5px 2px;
+  padding: 3px 2px;
   border-bottom: 1px solid #e8eef6;
   text-align: center;
   vertical-align: middle;
@@ -1077,11 +1102,8 @@ html[data-report-a1="on"] #reportA1ColCenter .a1-pub-crit-table th[scope="row"] 
   font-weight: 800;
   color: #183153;
 }
-html[data-report-a1="on"] #reportA1ColCenter .a1-pub-crit-table td b { display: block; font-size: 12.5px; font-weight: 800; }
-html[data-report-a1="on"] #reportA1ColCenter .a1-pub-crit-table td small { display: block; font-size: 9.5px; font-weight: 600; color: #5b6f8a; white-space: nowrap; }
 html[data-report-a1="on"] #reportA1ColCenter .a1-pub-crit-table tr.a1-pub-nat th,
 html[data-report-a1="on"] #reportA1ColCenter .a1-pub-crit-table tr.a1-pub-nat td { background: #eef4ff; }
-html[data-report-a1="on"] #reportA1ColCenter .a1-pub-crit-table tr.a1-pub-nat td b { color: #1d4694; }
 html[data-report-a1="on"] #reportA1ColCenter .a1-pub-crit-protected {
   margin: 8px 0 0;
   padding: 6px 8px;
@@ -1104,3 +1126,396 @@ html[data-report-a1="on"] #reportA1ColCenter .a1-pub-crit-notes {
   overflow-wrap: anywhere;
 }
 html[data-report-a1="on"] #reportA1ColCenter .a1-pub-crit-notes li { margin: 2px 0; }
+
+/* ═══ #140 (석담님 2027-01-02 20:44~20:47) 상세조회 개편 ═══
+   ① 데스크탑 오른쪽 연관학교 제거 → styles/school-discovery-v1.css (@media 1024px)에서 처리한다.
+   ② 회색 작은 안내문(「항목을 누르면~」·「연도를 고르고~」·해석 주의문)은 지우고, 제목 옆 ⓘ 팝오버로 옮긴다.
+   ③ 가운데 분야별 지수는 2026·2025·2024·2023 연도별 접힘/펼침(details.a1-year-panel), 2026년 기본 펼침. */
+html[data-report-a1="on"] .a1-head-row {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  min-width: 0;
+}
+html[data-report-a1="on"] .a1-head-row h2 { min-width: 0; }
+html[data-report-a1="on"] .a1-info-btn {
+  flex: 0 0 auto;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 30px;
+  height: 30px;
+  padding: 0;
+  border: 1px solid #cfdcee;
+  border-radius: 999px;
+  background: #f6f9ff;
+  color: #2f63d1;
+  font-size: 15px;
+  line-height: 1;
+  font-weight: 800;
+  cursor: pointer;
+}
+html[data-report-a1="on"] .a1-info-btn:hover,
+html[data-report-a1="on"] .a1-info-btn:focus-visible {
+  background: #e7f0ff;
+  border-color: #9dbcf3;
+  outline: none;
+}
+html[data-report-a1="on"] .a1-info-btn[aria-expanded="true"] {
+  background: #2f63d1;
+  border-color: #2f63d1;
+  color: #fff;
+}
+@media (max-width: 1099px) {
+  html[data-report-a1="on"] .a1-info-btn { width: 40px; height: 40px; font-size: 17px; }
+}
+html[data-report-a1="on"] .a1-info-pop {
+  position: fixed;
+  z-index: 1800; /* 페이지 크롬(70)·체류 배구공(1900)·볼리 위젯(2000)보다 낮게 */
+  box-sizing: border-box;
+  max-width: min(340px, calc(100vw - 20px));
+  padding: 10px 12px;
+  border: 1px solid #c7d5ea;
+  border-radius: 12px;
+  background: #fff;
+  color: #253754;
+  box-shadow: 0 12px 30px rgba(18, 45, 83, .22);
+  font: 500 12.5px/1.6 Pretendard, -apple-system, 'Apple SD Gothic Neo', 'Noto Sans KR', sans-serif;
+  letter-spacing: -.02em;
+  word-break: keep-all;
+  overflow-wrap: anywhere;
+  text-align: left;
+}
+html[data-report-a1="on"] .a1-info-pop[hidden] { display: none !important; }
+html[data-report-a1="on"] .a1-info-pop p { margin: 0 0 6px; font-size: 12.5px; line-height: 1.6; color: #253754; }
+html[data-report-a1="on"] .a1-info-pop p:last-child { margin-bottom: 0; }
+
+/* 연도 패널 제목은 summary가 맡는다 — 차트 안의 작은 제목·해석 안내 문단은 감춘다. */
+html[data-report-a1="on"] #reportA1CenterCharts .beagu-report-domain-chart > h5,
+html[data-report-a1="on"] #reportA1CenterCharts .d50-intro,
+html[data-report-a1="on"] #reportA1CenterCharts .beagu-analysis-note {
+  display: none !important;
+}
+
+/* ── 연도 드롭다운 (#142 · 2027-01-02 22:23 석담님 지시) ──
+   가운데 ‘분야별 지수’ 접힘 아코디언 4개 → 연도 선택 드롭다운 하나. 고른 연도의 패널 하나만 보인다. */
+html[data-report-a1="on"] #reportA1CenterHead #reportA1CenterYearBar {
+  margin: 6px 0 0;
+}
+html[data-report-a1="on"] #reportA1CenterHead #reportA1CenterYearBar[hidden] { display: none !important; }
+html[data-report-a1="on"] #reportA1CenterHead .a1-year-select {
+  display: block;
+  width: 100%;
+  min-height: 44px;
+  box-sizing: border-box;
+  padding: 8px 38px 8px 12px;
+  border: 1px solid #b9cdeb;
+  border-radius: 10px;
+  background-color: #f4f8ff;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='14' height='9' viewBox='0 0 14 9'%3E%3Cpath d='M1 1l6 6 6-6' fill='none' stroke='%232b59c3' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");
+  background-repeat: no-repeat;
+  background-position: right 13px center;
+  -webkit-appearance: none;
+  appearance: none;
+  color: #163d85;
+  font: inherit;
+  font-size: 15px;
+  font-weight: 800;
+  letter-spacing: -.02em;
+  cursor: pointer;
+}
+html[data-report-a1="on"] #reportA1CenterHead .a1-year-select:hover,
+html[data-report-a1="on"] #reportA1CenterHead .a1-year-select:focus-visible {
+  border-color: #2b59c3;
+  background-color: #eaf2ff;
+  outline: none;
+}
+html[data-report-a1="on"] #reportA1CenterHead .a1-year-select:focus-visible {
+  box-shadow: 0 0 0 2px #2b59c3;
+}
+
+html[data-report-a1="on"] #reportA1CenterCharts > .a1-year-panel {
+  margin: 0 0 10px;
+  padding: 0;
+  border: 1px solid #dbe5f2;
+  border-radius: 12px;
+  background: #fff;
+  min-width: 0;
+}
+html[data-report-a1="on"] #reportA1CenterCharts > .a1-year-panel:last-child { margin-bottom: 0; }
+html[data-report-a1="on"] #reportA1CenterCharts > .a1-year-panel[hidden] { display: none !important; }
+html[data-report-a1="on"] #reportA1CenterCharts .a1-year-body { padding: 10px 4px 4px; min-width: 0; }
+html[data-report-a1="on"] #reportA1CenterCharts .a1-year-empty {
+  margin: 0;
+  padding: 10px 10px;
+  border-radius: 9px;
+  background: #f6f8fb;
+  color: #5b6c83;
+  font-size: 13px;
+  font-weight: 700;
+}
+
+/* ── 연도별 3기준·8분야 연결 항목 (#142) ──
+   · 3기준 버튼(.a1-link-btn): 2026 R4·2025 차트 위에 얹는 기준 연결, 그리고 2024·2023의 3기준·8분야 목록.
+   · 누르면 오른쪽 ‘역대 설문결과’가 그 해·그 기준/분야의 연결 문항만 남긴다(aria-pressed로 눌림 표시).
+   · 연결 문항이 없는 분야는 잠근다(disabled · 점선). */
+html[data-report-a1="on"] #reportA1CenterCharts .a1-group-title {
+  margin: 6px 8px 6px;
+  font-size: 13px;
+  line-height: 1.4;
+  font-weight: 800;
+  letter-spacing: -.02em;
+  color: #27436f;
+}
+html[data-report-a1="on"] #reportA1CenterCharts .a1-link-items {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin: 0 8px 8px;
+  min-width: 0;
+}
+html[data-report-a1="on"] #reportA1CenterCharts button.a1-link-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 40px;
+  max-width: 100%;
+  box-sizing: border-box;
+  padding: 6px 11px;
+  border: 1px solid #c5d6ee;
+  border-radius: 999px;
+  background: #f6f9ff;
+  color: #1d4694;
+  font: inherit;
+  font-size: 12.5px;
+  font-weight: 800;
+  line-height: 1.35;
+  text-align: left;
+  word-break: keep-all;
+  overflow-wrap: anywhere;
+  cursor: pointer;
+}
+html[data-report-a1="on"] #reportA1CenterCharts button.a1-link-btn:hover,
+html[data-report-a1="on"] #reportA1CenterCharts button.a1-link-btn:focus-visible {
+  border-color: #2b59c3;
+  background: #eaf2ff;
+  outline: none;
+}
+html[data-report-a1="on"] #reportA1CenterCharts button.a1-link-btn:focus-visible {
+  box-shadow: 0 0 0 2px #2b59c3;
+}
+html[data-report-a1="on"] #reportA1CenterCharts button.a1-link-btn[aria-pressed="true"] {
+  border-color: #2b59c3;
+  background: #2b59c3;
+  color: #fff;
+}
+html[data-report-a1="on"] #reportA1CenterCharts button.a1-link-btn[disabled] {
+  border-style: dashed;
+  border-color: #d5deea;
+  background: #f6f8fb;
+  color: #7b8ba1;
+  cursor: default;
+}
+html[data-report-a1="on"] #reportA1CenterCharts .a1-year-none {
+  margin: 2px 8px 8px;
+  padding: 10px 11px;
+  border-radius: 9px;
+  background: #f4f7fc;
+  color: #41567a;
+  font-size: 12.5px;
+  line-height: 1.6;
+  font-weight: 700;
+  word-break: keep-all;
+  overflow-wrap: anywhere;
+}
+/* 2023·2024 소급 점수 자리(#142 데이터 슬롯) — 닷 인계 전에는 안내문만, 인계 뒤에는 점수가 붙는다. */
+html[data-report-a1="on"] #reportA1CenterCharts .a1-retro-list { min-width: 0; }
+html[data-report-a1="on"] #reportA1CenterCharts .a1-retro-note {
+  margin: 2px 8px 8px;
+  padding: 9px 11px;
+  border-radius: 9px;
+  background: #f4f7fc;
+  color: #41567a;
+  font-size: 12px;
+  line-height: 1.55;
+  font-weight: 700;
+  word-break: keep-all;
+  overflow-wrap: anywhere;
+}
+html[data-report-a1="on"] #reportA1CenterCharts button.a1-link-btn { gap: 5px; }
+html[data-report-a1="on"] #reportA1CenterCharts .a1-link-score {
+  font-size: 13px;
+  font-weight: 800;
+  font-variant-numeric: tabular-nums;
+  color: #163d85;
+}
+html[data-report-a1="on"] #reportA1CenterCharts .a1-link-score small { font-size: 10.5px; font-weight: 700; margin-left: 1px; }
+html[data-report-a1="on"] #reportA1CenterCharts button.a1-link-btn[aria-pressed="true"] .a1-link-score { color: #fff; }
+html[data-report-a1="on"] #reportA1CenterCharts button.a1-link-btn[disabled] .a1-link-score { color: #6f8098; }
+html[data-report-a1="on"] #reportA1CenterCharts .a1-link-tag {
+  padding: 1px 6px;
+  border-radius: 999px;
+  background: #e6ebf3;
+  color: #52657f;
+  font-size: 10.5px;
+  font-weight: 800;
+  white-space: nowrap;
+}
+html[data-report-a1="on"] #reportA1CenterCharts .a1-crit-links { padding-top: 2px; }
+html[data-report-a1="on"] #reportA1CenterCharts .a1-fields-title { margin-top: 10px; }
+
+/* #140: 오른쪽 ‘역대 설문결과’ 열(≈390px)은 2열 문항 카드가 너무 좁아 글자가 꺾이므로
+   데스크탑 3열에서는 문항 카드를 1열로 세로로 크게 보여 준다(styles/beagu-fullset-school-v11111.css의 2열 규칙을 덮는다). */
+@media (min-width: 1100px) {
+  html[data-report-a1="on"] body.beagu-page-report #reportA1ColRight #historyYears .question-list {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 10px;
+  }
+}
+
+/* ── 3기준 공개 표 5단계·숫자 팝오버 criteria5 (2027-01-02 20:47 웹 불편 #141) ──
+   석담님: 「전국을 평균내고 매우높음~매우낮음 5단계로 나눠서 표시해. 기존 수치는 팝오버로 띄우고」
+   · 셀 버튼(.a1-crit-cell): 5단계 배지(글자 라벨 병기 · 색만으로 구분하지 않음) + 5칸 단계 막대(pip) + ⓘ.
+     대비: 배지 글자/배경 7:1 안팎(AA 4.5:1 이상) · 매우높음 #9a3412/흰색 · 높음 #fde4d3/#7c2d12 ·
+     보통 #eef2f7/#334155 · 낮음 #d5efea/#004f46 · 매우낮음 #00594f/흰색 · 기준 #eef4ff/#1d4694.
+   · 팝오버(#reportCriteriaInfoPop, body 끝 fixed, z 1100 — 스토어 ⓘ 팝오버와 같고 위젯 2000 아래):
+     점수 · 유효 학교 수 n · 전국 평균 · 차이 · 5단계 구간 설명. 표 HTML에는 숫자를 두지 않는다. */
+html[data-report-a1="on"] #reportA1ColCenter .a1-crit-legend {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px 4px;
+  margin: 9px 0 0;
+  font-size: 10.5px;
+  line-height: 1.45;
+  color: #516782;
+  word-break: keep-all;
+  overflow-wrap: anywhere;
+}
+html[data-report-a1="on"] #reportA1ColCenter .a1-crit-legend-note { flex: 1 1 100%; }
+html[data-report-a1="on"] .a1-crit-badge {
+  display: inline-block;
+  box-sizing: border-box;
+  padding: 2px 7px;
+  border: 1px solid #c3d0e0;
+  border-radius: 999px;
+  background: #eef2f7;
+  color: #334155;
+  font-size: 11px;
+  font-weight: 800;
+  line-height: 1.3;
+  letter-spacing: -0.01em;
+  white-space: nowrap;
+}
+html[data-report-a1="on"] .a1-crit-badge[data-a1-level="5"] { background: #9a3412; border-color: #7c2d12; color: #fff; }
+html[data-report-a1="on"] .a1-crit-badge[data-a1-level="4"] { background: #fde4d3; border-color: #e5692d; color: #7c2d12; }
+html[data-report-a1="on"] .a1-crit-badge[data-a1-level="3"] { background: #eef2f7; border-color: #c3d0e0; color: #334155; }
+html[data-report-a1="on"] .a1-crit-badge[data-a1-level="2"] { background: #d5efea; border-color: #2f9e8f; color: #004f46; }
+html[data-report-a1="on"] .a1-crit-badge[data-a1-level="1"] { background: #00594f; border-color: #00443c; color: #fff; }
+html[data-report-a1="on"] .a1-crit-badge-base { background: #eef4ff; border-color: #c5d6f3; color: #1d4694; }
+html[data-report-a1="on"] #reportA1ColCenter .a1-crit-cell {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 3px;
+  width: 100%;
+  min-height: 34px;
+  box-sizing: border-box;
+  margin: 0;
+  padding: 3px 1px;
+  border: 1px solid transparent;
+  border-radius: 8px;
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+  touch-action: manipulation;
+}
+html[data-report-a1="on"] #reportA1ColCenter .a1-crit-cell:hover { background: #f1f6fe; }
+html[data-report-a1="on"] #reportA1ColCenter .a1-crit-cell[aria-expanded="true"] { background: #e8f1ff; border-color: #9dbbf0; }
+html[data-report-a1="on"] #reportA1ColCenter .a1-crit-cell:focus-visible { outline: 2px solid #2f63d1; outline-offset: 1px; }
+html[data-report-a1="on"] #reportA1ColCenter .a1-crit-cell-top {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 2px;
+  max-width: 100%;
+}
+html[data-report-a1="on"] #reportA1ColCenter .a1-crit-glyph {
+  flex: 0 0 auto;
+  font-size: 11px;
+  font-weight: 700;
+  line-height: 1;
+  color: #4a6182;
+}
+html[data-report-a1="on"] #reportA1ColCenter .a1-crit-meter { display: inline-flex; gap: 2px; }
+html[data-report-a1="on"] #reportA1ColCenter .a1-crit-pip {
+  display: block;
+  width: 6px;
+  height: 3px;
+  border-radius: 1px;
+  background: #dfe7f1;
+}
+html[data-report-a1="on"] #reportA1ColCenter .a1-pub-crit-table td[data-a1-level="5"] .a1-crit-pip.on { background: #9a3412; }
+html[data-report-a1="on"] #reportA1ColCenter .a1-pub-crit-table td[data-a1-level="4"] .a1-crit-pip.on { background: #e5692d; }
+html[data-report-a1="on"] #reportA1ColCenter .a1-pub-crit-table td[data-a1-level="3"] .a1-crit-pip.on { background: #7b8ea8; }
+html[data-report-a1="on"] #reportA1ColCenter .a1-pub-crit-table td[data-a1-level="2"] .a1-crit-pip.on { background: #2f9e8f; }
+html[data-report-a1="on"] #reportA1ColCenter .a1-pub-crit-table td[data-a1-level="1"] .a1-crit-pip.on { background: #00594f; }
+html[data-report-a1="on"] .a1-crit-pop {
+  position: fixed;
+  z-index: 1100;
+  box-sizing: border-box;
+  width: min(300px, calc(100vw - 20px));
+  max-width: calc(100vw - 20px);
+  margin: 0;
+  padding: 10px 12px 11px;
+  border: 1px solid #324c70;
+  border-radius: 12px;
+  background: #f4f8ff;
+  color: #183153;
+  box-shadow: 0 8px 28px rgba(16, 33, 58, .19);
+  font: 400 12.5px/1.55 system-ui, -apple-system, "Apple SD Gothic Neo", sans-serif;
+  text-align: left;
+  white-space: normal;
+  overflow-wrap: anywhere;
+  word-break: keep-all;
+}
+html[data-report-a1="on"] .a1-crit-pop[hidden] { display: none !important; }
+html[data-report-a1="on"] .a1-crit-pop-title {
+  display: block;
+  margin: 0 0 5px;
+  font-size: 13px;
+  font-weight: 800;
+  line-height: 1.45;
+  color: #0f2b52;
+}
+html[data-report-a1="on"] .a1-crit-pop-title .a1-crit-badge { margin-left: 3px; vertical-align: 1px; }
+html[data-report-a1="on"] .a1-crit-pop-line {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 2px 6px;
+  margin: 2px 0;
+  font-size: 12.5px;
+  line-height: 1.5;
+  color: #2a4365;
+}
+html[data-report-a1="on"] .a1-crit-pop-line span { flex: 0 0 auto; color: #516782; }
+html[data-report-a1="on"] .a1-crit-pop-line b { font-weight: 800; color: #0f2b52; font-variant-numeric: tabular-nums; }
+html[data-report-a1="on"] .a1-crit-pop-line em { font-style: normal; font-weight: 700; color: #7c2d12; font-variant-numeric: tabular-nums; }
+html[data-report-a1="on"] .a1-crit-pop-band {
+  margin: 6px 0 0;
+  padding-top: 6px;
+  border-top: 1px solid #d8e3f3;
+  font-size: 11.5px;
+  line-height: 1.5;
+  color: #334e6f;
+}
+html[data-report-a1="on"] .a1-crit-pop-note { margin: 5px 0 0; font-size: 11px; line-height: 1.5; color: #516782; }
+@media (forced-colors: active) {
+  html[data-report-a1="on"] .a1-crit-badge { border: 1px solid CanvasText; }
+  html[data-report-a1="on"] .a1-crit-pop { background: Canvas; color: CanvasText; border: 1px solid CanvasText; }
+}

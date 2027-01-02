@@ -101,7 +101,7 @@
     finally{busy=false;if(widget!==null){window.turnstile?.remove(widget);widget=null;}syncCreate();if(mine!==generation)void refresh();}
   });
   const valid=s=>s&&s===state&&s.credential===(get(levelKey)||get(memberKey)||get(key))&&Date.parse(s.expiresAt)>Date.now();
-  const copyLv0=byId('copyLv0MemberCode'),saveLv0=byId('saveLv0MemberCard');
+  const copyLv0=byId('copyLv0MemberCode'),saveLv0=byId('saveLv0MemberCard'),saveLv0Kakao=byId('saveLv0MemberKakao');
   copyLv0&&copyLv0.addEventListener('click',async()=>{
     const current=state;if(!valid(current)){clear();return;}
     try{await navigator.clipboard.writeText(current.code);if(valid(current)&&feedback)feedback.textContent='회원번호를 복사했습니다. 개인적으로 보관해 주세요.';}
@@ -116,6 +116,15 @@
       if(feedback)feedback.textContent='회원증 PNG 다운로드를 요청했습니다.';
     }catch{if(valid(current)&&feedback)feedback.textContent='회원증을 저장하지 못했습니다. 다시 시도해 주세요.';}
     finally{byId('saveLv0MemberCard').disabled=false;}
+  });
+  // 2027-01-03 석담님 지시: Lv.0 레거시 회원증에서도 「카톡 나에게 저장」 — 본체 회원증(beagu-member-card-v1.js)의 공용 저장 동작을 쓴다.
+  saveLv0Kakao&&saveLv0Kakao.addEventListener('click',async()=>{
+    const current=state;if(!valid(current)||saveLv0Kakao.disabled)return;
+    saveLv0Kakao.disabled=true;
+    try{
+      if(typeof window.BeaguMemberKakaoSave==='function')await window.BeaguMemberKakaoSave({code:current.code,feedbackEl:feedback});
+      else if(feedback)feedback.textContent='카톡 저장 기능을 불러오지 못했습니다. 잠시 후 다시 시도해 주세요.';
+    }finally{saveLv0Kakao.disabled=false;}
   });
   for(const type of ['beagu:participation-authenticated','beagu:challenge-access-granted'])window.addEventListener(type,()=>{generation++;clear();void refresh();});
   window.addEventListener('beagu:level-state-updated',event=>{

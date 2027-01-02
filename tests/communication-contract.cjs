@@ -1,6 +1,6 @@
 const assert=require('node:assert/strict'),fs=require('node:fs');const read=p=>fs.readFileSync(p,'utf8');
 
-const quietHome=read('home.html').includes('js/beagu-home-navigation-v1.js?v=20261216-together-r2')||['20261211-dev0728-r2','20261214-feed-first-r1'].some(rev=>read('home.html').includes('<script defer src="js/beagu-quiet-home-v1.js?v='+rev+'"></script>'));
+const quietHome=read('home.html').includes('js/beagu-home-navigation-v1.js?v=20261216-together-r2')||read('home.html').includes('js/beagu-home-navigation-v1.js?v=20270102-menu2')||['20261211-dev0728-r2','20261214-feed-first-r1'].some(rev=>read('home.html').includes('<script defer src="js/beagu-quiet-home-v1.js?v='+rev+'"></script>'));
 function checkHelp(h,p){
  // v2.02.28 챌린지 · v2.02.28r 지역검색·학교비교 석담님 지시: 우측 하단 플로팅 유튜브 버튼 제거. 헤더 「커뮤니티」 링크는 유지.
  if(quietHome){

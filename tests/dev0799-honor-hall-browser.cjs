@@ -69,6 +69,12 @@ module.exports=async function honorHallBrowser(browser){
    check(await page.locator('.region-honor-tabs a[href="region-honor-hall.html?scope=province"],.region-honor-tabs a[href="region-honor-hall.html?scope=office"]').count()===2,'region tabs route to region hall');
    check(await page.locator('#honor-collective-province, #honor-collective-office').count()===0,'region sections moved off the school hall');
    check(await school.locator('.hex-scope-summary').count()===0,'v2.02.28i #114 top national scope summary box removed');
+   // v20270102 #73796: 학교 첫 화면(범위=전국)에서는 「학교」 아래 중복 «대한민국» 칩 버튼과 «대한민국» 소제목을 숨긴다.
+   check(await school.locator(':scope > .hex-nav').evaluate(n=>n.hidden&&n.children.length===0&&getComputedStyle(n).display==='none'),'default school hall hides national scope nav');
+   check(await school.locator('h3').first().evaluate(n=>n.hidden&&n.textContent===''&&getComputedStyle(n).display==='none'),'default school hall hides national scope heading');
+   check(await school.evaluate(n=>[...n.querySelectorAll('*')].filter(x=>x.children.length===0&&x.offsetParent!==null&&x.textContent.trim()==='대한민국').length)===0,'no visible redundant 대한민국 text inside school section');
+   check(await school.locator('h2').innerText()==='학교'&&(await school.locator('h3').allTextContents()).filter(t=>t==='역대참여율훈장').length===1,'school heading and participation medal title remain');
+   check(await page.locator('.region-honor-tabs a').count()===4&&(await page.locator('.region-honor-tabs a').nth(3).innerText())==='대한민국','top scope tabs intact including 대한민국');
    await schoolCards.nth(4).locator('strong').filter({hasText:'14개교'}).waitFor();
    check(await schoolCards.count()===9,'five school medals and four trophy categories');
    check(await schoolCards.nth(0).locator('.beagu-honor-medal').count()===1,'school uses real glyph');
@@ -130,6 +136,8 @@ module.exports=async function honorHallBrowser(browser){
    await boot('?hall_scope=office&hall_region=부산&hall_office=동래교육지원청');
    check(await school.locator('.hex-scope-summary').count()===0,'v2.02.28i #114 no scope summary after office boot');
    check(await schoolCards.nth(0).evaluate(n=>n.hidden)&&await schoolCards.nth(1).evaluate(n=>n.hidden)&&await schoolCards.nth(2).evaluate(n=>n.hidden),'zero-count medal cards hidden in scope');
+   check(await school.locator(':scope > .hex-nav').evaluate(n=>!n.hidden&&getComputedStyle(n).display!=='none')&&(await school.locator(':scope > .hex-nav').innerText()).includes('대한민국')&&(await school.locator(':scope > .hex-nav').innerText()).includes('부산 전체'),'office scope keeps scope nav');
+   check(await school.locator('h3').first().evaluate(n=>!n.hidden&&n.textContent==='동래교육지원청'),'office scope shows scope heading');
    check(await schoolCards.nth(3).getAttribute('aria-pressed')==='true','highest available medal selected in scope');
    await schoolCards.nth(5).locator('strong').filter({hasText:'1개교'}).waitFor();
    check(await school.locator('.hex-detail').last().locator('li').count()===1,'office filters global trophy without reranking');

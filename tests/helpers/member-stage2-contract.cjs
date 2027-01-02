@@ -84,6 +84,13 @@ function beforeUnified(read){
  return current;
 }
 function beforeAuthCache(path,html){
+ if(path.endsWith('.html'))html=require('./school-menu-contract.cjs').beforeMenu(html);
+ // 2027-01-03 회원증 「카톡 나에게 저장」 버튼: member-card JS·CSS·stage1 키를 20270103-kakao1로 올렸다(뒤 단계 역순 적용).
+ if(path.endsWith('.html')){
+  html=html.split('js/beagu-member-card-v1.js?v=20270103-kakao1"').join('js/beagu-member-card-v1.js?v=20270101-label1"');
+  html=html.split('styles/beagu-member-card-v1.css?v=20270103-kakao1"').join('styles/beagu-member-card-v1.css?v=20261230-v202238p"');
+  html=html.split('js/beagu-member-stage1-v1.js?v=20270103-kakao1"').join('js/beagu-member-stage1-v1.js?v=20261227-v202228m"');
+ }
  // 2027-01-02 member-card·포인트 위젯 초대 링크 힌트(Lv.0부터 발급): 포인트 위젯을 20270102-invitehint1로 올렸다(뒤 단계 역순 적용).
  if(path.endsWith('.html')){
   html=html.split('js/beagu-points-widget-v1.js?v=20270102-invitehint1"').join('js/beagu-points-widget-v1.js?v=20270101-label1"');
@@ -97,7 +104,8 @@ function beforeAuthCache(path,html){
   html=html.split('js/promotion-designation-extended-v1.js?v=20270101-tiers2"').join('js/promotion-designation-extended-v1.js?v=20261230-v202238p"');
   html=html.split('js/school-search-card-v1.js?v=20270101-tiers2"').join('js/school-search-card-v1.js?v=20261230-v202238p"');
   // 2027-01-02 v2.02.45c: transfer-tier-v1.js 키가 20270102-reportfix1로 올라갔다 — 두 키 모두 역순 처리한다.
-  html=html.replace(/<script(?: defer)? src="js\/transfer-tier-v1\.js\?v=(?:20270101-tiers2|20270102-reportfix1)"><\/script>\n?/g,'');
+  // 2027-01-02 v2.02.47 후보(빈 값 문구 「미확인」): 키가 20270102-tierlabel1로 다시 올라갔다 — 지난 키들도 함께 역순 처리한다.
+  html=html.replace(/<script(?: defer)? src="js\/transfer-tier-v1\.js\?v=(?:20270101-tiers2|20270102-reportfix1|20270102-tierlabel1)"><\/script>\n?/g,'');
  }
  // v2.02.37c 로컬 배치 40차(2026-12-30): Lv.3 댓글 삭제·승진 배지/주제 행·주차 안내·스토어 사유 메시지 — 수정한 로더 키를 20261230-v202238p로 올렸다(뒤 단계 역순 적용).
  if(path.endsWith('.html')){
