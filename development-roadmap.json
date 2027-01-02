@@ -8875,6 +8875,29 @@
         "v121-ai-mcp-publication.yml",
         "v121-games-challenge.yml"
       ]
+    },
+    {
+      "order": 393,
+      "version": "v2.02.46",
+      "name": "빈틈을 메우고 길을 잇는 코트",
+      "scope": "빈틈을 메우고 길을 잇는 코트 · 정오 통합 배포로 확정 커밋 4건을 올렸습니다. 상세조회와 기본카드의 결함 네 가지를 고쳤습니다 — 전보 급지 자료가 없는 학교도 기본카드에 「확인된 자료 없음」 행을 보여 주고, 상세조회 3칩 위에 「분야별 점수·전국·시도·학교규모」 머리글을 되살렸으며, 작은 안내문은 한 줄 요약과 접힘 토글로 줄이고, 2026 R4 8분야 막대의 전국 평균 세로선과 주황·초록 구분을 복구했습니다. 스토어에서는 구매·적용 뒤 다른 섹션 버튼이 잠기던 문제를 풀었고, 회원증과 레벨 화면의 낡은 Lv.1 제한 안내를 회원번호가 있으면 Lv.0부터 초대 링크를 만들 수 있다는 문구로 정리했습니다. 볼리 대화방과 홈 볼리는 대화 맥락 상태 6키를 저장해 다음 질문에 이어 보낼 준비를 마쳤습니다(운영 볼리 v380에서는 무해, 서버·Edge·DB 변경 없음).",
+      "scope_type": "reportfix4-store-renderall-invite-lv0-qastate",
+      "status": "CANDIDATE_CI_PENDING",
+      "branch": "release/v2.02.46",
+      "baseline_sha": "12533502c5e7d62199e89ae9e1536217ff201635",
+      "dependencies": [
+        "v2.02.45"
+      ],
+      "admin_registration": "NOT_REGISTERED",
+      "production": "NOT_APPROVED",
+      "tests": [
+        "clean-release-validation.yml",
+        "v121-authorization-privacy.yml",
+        "v121-school-data.yml",
+        "v121-browser-ui.yml",
+        "v121-ai-mcp-publication.yml",
+        "v121-games-challenge.yml"
+      ]
     }
   ],
   "source_manifest": {
