@@ -157,6 +157,34 @@ if(releaseContract.hasFeature('trustAndPrivateVisitCache',JSON.parse(read('relea
     assert.equal(doc.category,'analysis2026');
     continue;
    }
+   // v2.02.47: the owner explicitly approved revision of the 30 existing public reports.
+   // Pin the reviewed bytes and verify all prior metadata, public policy, source and
+   // limitations remain unchanged. Q&A and agent editorials retain the old strict lock.
+   const reviewedReports=releaseContract.compare(JSON.parse(read('release-info.json')).version,'v2.02.47')>=0
+      ? JSON.parse(read('tests/helpers/culture-report-editorial-v202247.json')):{};
+   if(dir==='publications/human'&&Object.hasOwn(reviewedReports,file)){
+    assert.equal(Object.keys(reviewedReports).length,31,'only index and 30 reviewed reports');
+    assert.equal(createHash('sha256').update(read(file)).digest('hex'),reviewedReports[file],file+' reviewed revised content');
+    const current=JSON.parse(read(file)),original=JSON.parse(old(file));
+    if(p.name==='index.json'){
+     assert.equal(current.items.length,original.items.length,'no new disclosures');
+     const restored=current.items.map((x,i)=>{
+      const o=original.items[i];
+      if(x.category==='report'&&/^r\d{3}$/.test(x.slug)){
+       assert.equal(x.slug,o.slug);assert.equal(x.updated_at,'2027-01-02');
+       assert.equal(x.title,JSON.parse(read('publications/human/'+x.slug+'.json')).title);
+       return {...x,title:o.title,updated_at:o.updated_at};
+      }
+      return x;
+     });
+     assert.deepEqual({...current,items:restored},original,'unchanged index except reviewed report titles and edit dates');
+    }else{
+     assert.match(p.name,/^r0(?:0[1-9]|[12]\d|30)\.json$/);
+     assert.equal(current.updated_at,'2027-01-02');
+     assert.deepEqual({...current,title:original.title,body:original.body,updated_at:original.updated_at},original,file+' unchanged sources/limitations/publication scope');
+    }
+    continue;
+   }
    assert.equal(read(file),old(file),file+' unchanged');
   }
  }
