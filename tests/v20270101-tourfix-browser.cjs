@@ -74,6 +74,14 @@ async function openPage(browser, origin, opts) {
     if (u.hostname === 'fonts.googleapis.com' || u.hostname === 'fonts.gstatic.com') return route.fulfill({ status: 200, contentType: 'text/css', body: '' });
     if (u.hostname.endsWith('.supabase.co')) {
       let body = null; try { body = JSON.parse(request.postData() || '{}'); } catch (e) {}
+      if (body && body.action === 'session') {
+        return route.fulfill({json:{status:'ok',user_level:opts.login?(opts.level??2):0,auth_kind:opts.login?'personal':'public',
+          history_allowed:false,history_kind:'locked',remaining:5}});
+      }
+      if (body && body.action === 'verify' && opts.login) {
+        const level = opts.level ?? 2;
+        return route.fulfill({json:{ok:true,level,provisional:false,authKind:'personal',accountLevel:level,expLevel:level,memberId:'11111111-1111-4111-8111-111111111111'}});
+      }
       if (body && body.action === 'stay_ball_award') {
         awards.push(body); const n = awards.length;
         return route.fulfill({ status: 200, contentType: 'application/json', body: JSON.stringify({ ok: true, awarded: true, outcome: 'awarded', delta: 1, balls: 1, exp: 0, daily_used: 2 + n, daily_limit: 12, total_points: 100 + n, level: 2 }) });
@@ -153,7 +161,8 @@ function assertFooterRow(st, label) {
   ok(label + ' 카드가 화면 안', st.card.l >= 0 && st.card.r <= 390.5 && st.card.t >= 0 && st.card.b <= 845, st.card);
 }
 
-(async () => {
+module.exports = { openPage, server };
+if (require.main === module) (async () => {
   await new Promise((r) => server.listen(0, '127.0.0.1', r));
   const origin = 'http://127.0.0.1:' + server.address().port;
   const browser = await chromium.launch({ headless: true, args: ['--no-sandbox'], ...(process.env.BEAGU_CHROMIUM_PATH ? { executablePath: process.env.BEAGU_CHROMIUM_PATH } : {}) });
@@ -168,19 +177,19 @@ function assertFooterRow(st, label) {
       const tgl = await rectOf(page, '#beagu-pocket-toggle');
       ok('C1 스포트라이트가 실제 메뉴 버튼(#beagu-pocket-toggle)을 감쌈', st.spot && tgl && near(st.spot.l, tgl.l - 5, 8) && near(st.spot.t, tgl.t - 5, 8) && near(st.spot.w, tgl.w + 10, 12), { spot: st.spot, tgl });
       ok('C1 화살표가 메뉴 버튼을 가리킨다(아래에서 위로: rotate(-90deg))', !st.arrowHidden && st.arrowT === 'rotate(-90deg)' && st.arrow.t >= tgl.b - 2, { arrow: st.arrow, arrowT: st.arrowT, tgl });
-      ok('C1 중지 안내(모바일): 화면을 탭하면 안내를 멈춰요', st.stop.includes('화면을 탭하면 안내를 멈춰요'), st.stop);
+      ok('C1 중지 안내(모바일): 안내창 바깥을 누르면 안내가 끝나요', st.stop.includes('안내창 바깥을 누르면 안내가 끝나요'), st.stop);
       await shot(page, 'after-tour-mobile-menu-button.png');
       // 실제로 메뉴(서랍)가 열린다
       ok('C1 안내가 「☰ 메뉴」를 실제로 눌러 서랍(#beaguPocketDrawer)을 연다', await waitFor(page, () => { const d = document.getElementById('beaguPocketDrawer'); return !!(d && d.open); }, null, 6000));
       ok('C1 열린 서랍이 토글 aria-expanded=true', (await tourState(page)).expanded === 'true');
       ok('C1 서랍이 열린 뒤 리드 문구가 사라진다', await waitFor(page, () => document.querySelector('.beagu-tour-lead').hidden, null, 3000));
-      const steps = [['기본대화', 'index.html'], ['지역찾기', 'region-finder.html'], ['지역·학교비교', 'statistics.html'], ['참여통계', 'survey.html'], ['리포트', 'culture-reports.html'], ['안내', 'guide.html'], ['플레이', 'games.html']];
+      const steps = ['home','region','compare','chat','ask','stats','report','guide','more'];
       for (let i = 0; i < steps.length; i++) {
-        const [label, href] = steps[i];
-        const sel = '#beaguPocketDrawer a[href="' + href + '"]:not(.beagu-pocket-brand)';
+        const label = steps[i];
+        const sel = '#beaguPocketDrawer [data-school-route="' + label + '"]';
         const { st: s } = await assertSpotOn(page, sel, 'C1 모바일 ' + (i + 1) + '단계(' + label + ')');
         ok('C1 모바일 ' + (i + 1) + '단계 제목 바뀜', s.title.length > 3 && !s.title.includes('☰ 메뉴'), s.title);
-        ok('C1 모바일 ' + (i + 1) + '단계 중지 안내 유지', s.stop.includes('화면을 탭하면 안내를 멈춰요'));
+        ok('C1 모바일 ' + (i + 1) + '단계 중지 안내 유지', s.stop.includes('안내창 바깥을 누르면 안내가 끝나요'));
         ok('C1 모바일 ' + (i + 1) + '단계 서랍 열린 채 유지', s.drawerOpen);
         assertFooterRow(s, 'C1 모바일 ' + (i + 1) + '단계');
         if (i === 0) await shot(page, 'after-tour-mobile-step1.png');
@@ -234,7 +243,7 @@ function assertFooterRow(st, label) {
       ok('C4 이미 본 브라우저: 자동으로 뜨지 않음', !st.layer, st);
       await page.evaluate(() => document.querySelector('[data-beagu-tour-open]').scrollIntoView({ block: 'center' }));
       await page.click('[data-beagu-tour-open]');
-      ok('C4 「화면 둘러보기」 수동 진입 — 레이어와 서랍이 열린다', await waitFor(page, () => { const l = document.querySelector('.beagu-tour-layer'); const d = document.getElementById('beaguPocketDrawer'); return !!(l && l.open && d && d.open); }, null, 5000));
+      ok('C4 「메뉴 안내 다시 보기」 수동 진입 — 레이어와 서랍이 열린다', await waitFor(page, () => { const l = document.querySelector('.beagu-tour-layer'); const d = document.getElementById('beaguPocketDrawer'); return !!(l && l.open && d && d.open); }, null, 5000));
       await page.waitForTimeout(500);
       await page.click('.beagu-tour-skip');
       await page.waitForTimeout(300);
@@ -249,12 +258,12 @@ function assertFooterRow(st, label) {
       ok('C5 데스크탑 둘러보기 열림', await waitFor(page, () => { const l = document.querySelector('.beagu-tour-layer'); return !!(l && l.open); }));
       await page.waitForTimeout(350);
       let st = await tourState(page);
-      ok('C5 데스크탑 중지 안내: Esc 또는 화면을 클릭하면 안내를 멈춰요', st.stop.includes('Esc 또는 화면을 클릭하면 안내를 멈춰요'), st.stop);
-      const steps = ['index.html', 'region-finder.html', 'statistics.html', 'survey.html', 'culture-reports.html', 'guide.html', 'games.html'];
+      ok('C5 데스크탑 중지 안내: Esc를 누르거나 안내창 바깥을 클릭하면 끝나요', st.stop.includes('Esc를 누르거나 안내창 바깥을 클릭하면 끝나요'), st.stop);
+      const steps = ['home','region','compare','chat','ask','stats','report','guide','more'];
       for (let i = 0; i < steps.length; i++) {
-        const sel = '#beagu-primary-nav a[href="' + steps[i] + '"]:not(.beagu-unified-brand):not(.beagu-menu-brand)';
+        const sel = '#beagu-primary-nav [data-school-route="' + steps[i] + '"]';
         const { st: s, t } = await assertSpotOn(page, sel, 'C5 데스크탑 ' + (i + 1) + '단계');
-        ok('C5 데스크탑 ' + (i + 1) + '단계는 브랜드 로고(BAEGUINDEX)가 아니라 메뉴 항목', t && t.l >= 0 && t.w > 100 && !(await page.evaluate((h) => document.querySelector('#beagu-primary-nav a.beagu-unified-brand') && document.querySelector('#beagu-primary-nav a.beagu-unified-brand').getBoundingClientRect().left === document.querySelector('#beagu-primary-nav a[href="' + h + '"]:not(.beagu-unified-brand):not(.beagu-menu-brand)').getBoundingClientRect().left, steps[i])), t);
+        ok('C5 실제 메뉴 항목을 강조',t && t.l >= 0 && t.w > 100 && s.stepLabel.includes(await page.locator(sel+' .bsm-label').innerText()),t);
         ok('C5 데스크탑 카드는 대상 오른쪽에 있고 화살표가 왼쪽을 가리킨다(rotate(180deg))', s.card.l >= t.r - 2 && s.arrowT === 'rotate(180deg)', { card: s.card, target: t, arrowT: s.arrowT });
         ok('C5 데스크탑 가로 넘침 0', s.overflow <= 0);
         if (i === 0) await shot(page, 'after-tour-desktop-step1.png');

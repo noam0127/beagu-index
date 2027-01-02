@@ -1,25 +1,20 @@
-/* 첫 방문 선생님을 위한 메뉴 둘러보기 — 스포트라이트 안내 (v2.02.44 로컬 후보).
-   레이어는 최상위 레이어(top layer)의 <dialog>다. 모바일 메뉴 서랍(#beaguPocketDrawer, 모달 dialog)을
-   실제로 연 뒤 그 위에 올라가 메뉴 항목을 스포트라이트 + 화살표로 짚는다.
-   데스크탑: 실제 메뉴 항목(사이드바 #beagu-primary-nav)을 짚고 옆에 설명 카드.
-   prefers-reduced-motion 존중. */
+/* Spotlight on the actual navigation row, including the open drawer. */
 .beagu-tour-layer{position:fixed;inset:0;width:100%;height:100%;max-width:none;max-height:none;margin:0;padding:0;border:0;background:transparent;overflow:hidden;color:#16263f;pointer-events:none;font-family:system-ui,-apple-system,"Apple SD Gothic Neo","Noto Sans KR",sans-serif}
 .beagu-tour-layer:not([open]){display:none}
 .beagu-tour-layer[open]{display:block}
 .beagu-tour-layer::backdrop{background:transparent}
 .beagu-tour-backdrop{position:fixed;inset:0;background:transparent;pointer-events:auto;cursor:default}
-.beagu-tour-spot{position:fixed;box-sizing:border-box;border:2px solid #fff;border-radius:14px;background:transparent;box-shadow:0 0 0 9999px rgba(15,23,42,.58),0 0 22px 4px rgba(96,165,250,.6);pointer-events:none;transition:left .24s ease,top .24s ease,width .24s ease,height .24s ease;z-index:1}
+.beagu-tour-spot{position:fixed;box-sizing:border-box;border:2px solid #fff;border-radius:14px;background:transparent;box-shadow:0 0 0 9999px rgba(15,23,42,.58),0 0 22px 4px rgba(96,165,250,.6);pointer-events:none;z-index:1}
 .beagu-tour-spot[hidden]{display:none}
 /* 화살표 — 카드에서 대상을 향해 가리킨다(기본 →, 회전해서 ↑ ↓ ←). */
 .beagu-tour-arrow{position:fixed;z-index:3;display:flex;align-items:center;justify-content:center;width:30px;height:30px;box-sizing:border-box;border-radius:50%;border:2px solid #fff;background:#2563eb;color:#fff;box-shadow:0 4px 12px rgba(15,23,42,.4);pointer-events:none;animation:beaguTourArrowPulse 1s ease-in-out infinite}
 .beagu-tour-arrow svg{display:block;width:17px;height:17px}
 .beagu-tour-arrow[hidden]{display:none}
 @keyframes beaguTourArrowPulse{0%,100%{opacity:1}50%{opacity:.72}}
-.beagu-tour-card{position:fixed;z-index:2;box-sizing:border-box;width:min(360px,calc(100vw - 24px));padding:18px 16px 12px;border:1px solid #dbe5f2;border-radius:18px;background:#fff;color:#16263f;box-shadow:0 24px 60px rgba(15,23,42,.30);pointer-events:auto;transition:left .24s ease,top .24s ease}
-.beagu-tour-card.is-enter{animation:beaguTourCardIn .24s ease-out both}
+.beagu-tour-card{position:fixed;z-index:2;box-sizing:border-box;width:min(360px,calc(100vw - 24px));padding:18px 16px 12px;border:1px solid #dbe5f2;border-radius:18px;background:#fff;color:#16263f;box-shadow:0 24px 60px rgba(15,23,42,.30);pointer-events:auto;overflow:auto;overscroll-behavior:contain}
 .beagu-tour-card:not(.has-spot):not(.is-mobile){left:50%!important;top:50%!important;transform:translate(-50%,-50%)}
 .beagu-tour-card.is-mobile{left:50%!important;right:auto!important;transform:translateX(-50%);max-height:calc(100dvh - 24px);overflow:auto}
-@keyframes beaguTourCardIn{from{opacity:0}to{opacity:1}}
+
 .beagu-tour-close{position:absolute;top:6px;right:6px;display:inline-flex;align-items:center;justify-content:center;width:44px;height:44px;min-width:44px;min-height:44px;padding:0;border:0;border-radius:999px;background:transparent;color:#51637c;font-size:26px;line-height:1;cursor:pointer}
 .beagu-tour-close:hover{background:#eef3fa;color:#1c2f4c}
 .beagu-tour-close:focus-visible,.beagu-tour-btn:focus-visible{outline:2px solid #2563eb;outline-offset:2px}
@@ -27,20 +22,18 @@
 .beagu-tour-icon{display:inline-flex;align-items:center;justify-content:center;width:30px;height:30px;flex:0 0 30px;border-radius:9px;background:#eaf1ff;color:#1d4ed8}
 .beagu-tour-icon svg{width:19px;height:19px}
 .beagu-tour-step{font-size:12.5px;font-weight:750;color:#47638d;letter-spacing:.01em}
-/* 중지 안내 — 매 단계 눈에 띄게 */
-.beagu-tour-stop{margin:10px 0 0;padding:7px 10px;border:1px solid #f0d488;border-radius:10px;background:#fff5d6;color:#6a4b00;font-size:12.5px;font-weight:800;line-height:1.45;text-align:center;word-break:keep-all}
-.beagu-tour-stop::before{content:"✋ ";font-weight:400}
-.beagu-tour-stop.is-mobile::before{content:"👆 "}
-.beagu-tour-title{margin:10px 0 6px;font-size:19px;font-weight:850;line-height:1.35;letter-spacing:-.02em;color:#13233c;word-break:keep-all}
-.beagu-tour-body{margin:0;font-size:14.5px;line-height:1.65;color:#33465f;word-break:keep-all}
+/* Allow room for both the target row and controls on shorter phones. */
+.beagu-tour-layer .beagu-tour-stop{margin:5px 0 0;padding:0;color:#51637c;font-size:12px;line-height:1.4;word-break:keep-all}
+.beagu-tour-layer .beagu-tour-title{margin:9px 0 4px;font-size:18px;font-weight:800;line-height:1.35;letter-spacing:-.02em;color:#13233c;word-break:keep-all}
+.beagu-tour-layer .beagu-tour-body{margin:0;font-size:14px;line-height:1.5;color:#33465f;word-break:keep-all}
 .beagu-tour-lead{margin:10px 0 0;padding:8px 12px;border:1px solid #c4d7fb;border-radius:12px;background:#eaf1ff;color:#1d3f7d;font-size:13px;font-weight:800;line-height:1.45;text-align:center;word-break:keep-all}
 .beagu-tour-lead[hidden]{display:none}
 /* 하단 버튼 줄 — 390px에서도 건너뛰기 · 점 · 이전/다음이 한 줄에(버튼은 줄어들거나 글자가 꺾이지 않는다) */
-.beagu-tour-foot{display:grid;grid-template-columns:auto minmax(0,1fr) auto;align-items:center;gap:8px;margin-top:14px}
-.beagu-tour-dots{display:flex;align-items:center;justify-content:center;gap:5px;min-width:0;overflow:hidden}
-.beagu-tour-dot{width:6px;height:6px;flex:0 0 6px;border-radius:50%;background:#cbd6e6}
+.beagu-tour-foot{display:grid;grid-template-columns:auto minmax(0,1fr) auto;align-items:center;gap:8px;margin-top:9px}
+.beagu-tour-dots{display:flex;align-items:center;justify-content:center;gap:2px;min-width:0;overflow:hidden}
+.beagu-tour-dot{height:4px;flex:1 1 0%;border-radius:2px;background:#cbd6e6}
 .beagu-tour-dot.is-done{background:#93b0e6}
-.beagu-tour-dot.is-current{width:16px;flex-basis:16px;border-radius:999px;background:#2563eb}
+.beagu-tour-dot.is-current{flex-grow:3;border-radius:999px;background:#2563eb}
 .beagu-tour-nav{display:flex;align-items:center;justify-content:flex-end;gap:6px}
 .beagu-tour-btn{display:inline-flex;align-items:center;justify-content:center;flex:0 0 auto;width:auto;min-height:44px;min-width:44px;padding:0 14px;border:0;border-radius:999px;background:#eef3fa;color:#1c3355;font:inherit;font-size:14px;font-weight:750;line-height:1.2;white-space:nowrap;word-break:keep-all;cursor:pointer}
 .beagu-tour-btn:hover{background:#e2ebf8}
@@ -50,21 +43,29 @@
 .beagu-tour-next:hover{background:#1a45bd}
 .beagu-tour-prev[hidden]{display:none}
 @media(max-width:768px){
- .beagu-tour-card{padding:16px 14px 12px}
+ .beagu-tour-card{padding:10px 12px}
  .beagu-tour-title{font-size:18px}
 }
 @media(max-width:400px){
  .beagu-tour-foot{gap:6px}
  .beagu-tour-btn{padding:0 11px;font-size:13.5px}
  .beagu-tour-skip{padding:0 4px}
- .beagu-tour-dots{gap:4px}
+ .beagu-tour-dots{gap:1px}
  .beagu-tour-nav{gap:5px}
 }
 @media(prefers-reduced-motion:reduce){
  .beagu-tour-card,.beagu-tour-spot{transition:none}
- .beagu-tour-card.is-enter{animation:none}
+
  .beagu-tour-arrow{animation:none}
 }
 @media(prefers-contrast:more){
  .beagu-tour-card{border-color:#111;box-shadow:0 0 0 2px #111}
 }
+
+@media(max-height:550px){
+ .beagu-tour-layer .beagu-tour-stop{display:none}
+ .beagu-tour-layer .beagu-tour-card{padding:8px 12px}
+ .beagu-tour-layer .beagu-tour-title{margin:4px 0;font-size:16px}
+ .beagu-tour-foot{margin-top:4px}
+}
+html[data-beagu-tour-open] .beagu-tour-layer .beagu-tour-btn{width:auto;min-height:44px}

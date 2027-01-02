@@ -37,16 +37,16 @@
   const QA_API = 'https://snvzwrexuqavnfvzgxqj.supabase.co/functions/v1/beagu-school-qa-v1';
   /* v2.02.22 질문 실패 대안 — 답을 받지 못해도 공개 자료로 이어지는 길을 함께 보여 준다. */
   const QA_FAILURE_LINKS = [
-    { label: '지역검색', href: '/search.html' },
-    { label: '학교 비교', href: '/statistics.html' },
-    { label: '둘러보기', href: '/home.html' },
+    { label: '지역 검색', href: '/search.html' },
+    { label: '학교·지역 비교', href: '/statistics.html' },
+    { label: '학교 찾기', href: '/home.html' },
   ];
   const LEVEL_API = 'https://snvzwrexuqavnfvzgxqj.supabase.co/functions/v1/beagu-level-api';
   const DEVICE_KEY = 'beagu-widget-device-v1';
   const SCRIPT_SRC = (document.currentScript && document.currentScript.src) || '';
   const CSS_HREF = SCRIPT_SRC
-    ? SCRIPT_SRC.replace(/\/js\/beagu-bolly-widget-v1\.js.*$/, '/styles/beagu-bolly-widget-v1.css?v=20270101-copy1')
-    : 'styles/beagu-bolly-widget-v1.css?v=20270101-copy1';
+    ? SCRIPT_SRC.replace(/\/js\/beagu-bolly-widget-v1\.js.*$/, '/styles/beagu-bolly-widget-v1.css?v=20270102-menu1')
+    : 'styles/beagu-bolly-widget-v1.css?v=20270102-menu1';
   // v2.02.32b(석담님 steer 2026-12-28 IMG_7756): 「회원번호 찾기」 전용 창(#beaguMemberFinder)을 위젯에서도 필요할 때만 불러온다.
   const FINDER_JS_SRC = SCRIPT_SRC
     ? SCRIPT_SRC.replace(/\/js\/beagu-bolly-widget-v1\.js.*$/, '/js/beagu-member-finder-v1.js?v=20261230-v202238p')
@@ -182,7 +182,7 @@
         <div class="beagu-bw-hud-exp">
           <button type="button" class="beagu-bw-hud-exp-text beagu-bw-hud-help" id="beaguBwHudExpText" data-hud-explain="exp" title="경험치 — 누르면 설명" aria-label="경험치 설명 보기">EXP 0%</button>
           <button type="button" class="beagu-bw-hud-balls beagu-bw-hud-help" id="beaguBwHudBalls" data-hud-explain="balls" title="보유 배구공 — 누르면 설명" aria-label="보유 배구공 설명 보기">🏐 <strong id="beaguBwHudBallsValue">0</strong></button>
-          <a class="beagu-bw-hud-inv" id="beaguBwHudInventory" href="store.html#inventory" aria-label="스토어에서 산 아이템을 보는 인벤토리로 이동">🎒 인벤토리</a>
+          <a class="beagu-bw-hud-inv" id="beaguBwHudInventory" href="store.html#inventory" aria-label="배구공 상점에서 산 아이템을 보는 인벤토리로 이동">🎒 인벤토리</a>
         </div>
         <div class="beagu-bw-hud-exp-track" id="beaguBwHudExpBar" role="progressbar" aria-label="경험치" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0">
           <span class="beagu-bw-hud-exp-fill" id="beaguBwHudExpFill"></span>
@@ -361,17 +361,22 @@
    *     이미 링크가 붙은 답(QA answer_links·실패 대안 링크·HUD 설명)에는 중복으로 붙이지 않고,
    *     잡담·인사·오류 문구에는 붙이지 않는다. 없는 메뉴로는 칩을 만들지 않는다(모든 href 는 실제 페이지). */
   const MENU_LINK_RULES = [
-    { label: '🏪 스토어', href: 'store.html', re: /스토어|인벤토리|볼리\s*스킨|회원증\s*디자인|질문권|비교\s*칸|피드\s*카드/ },
+    { label: '🏪 배구공 상점', href: 'store.html', re: /스토어|배구공\s*상점|인벤토리|볼리\s*스킨|회원증\s*디자인|질문권|비교\s*칸|피드\s*카드/ },
     { label: '📊 레벨·경험치', href: 'levels.html', re: /경험치|\bEXP\b|레벨/ },
-    { label: '📝 설문참여', href: 'participate.html', re: /설문/ },
+    { label: '📊 설문 결과·참여 현황', href: 'survey.html', re: /설문\s*결과|참여\s*현황|참여\s*통계/ },
+    { label: '📝 설문 참여', href: 'participate.html', re: /설문(?!\s*결과)/ },
     { label: '🪪 회원증', href: 'member-card.html', re: /회원증|회원\s*번호/ },
-    { label: '🗺️ 지역찾기', href: 'region-finder.html', re: /지역\s*찾기/ },
-    { label: '🔍 지역검색', href: 'search.html', re: /지역\s*검색|학교\s*(?:찾기|검색)|학교를\s*찾/ },
-    { label: '📊 지역·학교비교', href: 'statistics.html', re: /지역\s*[·ㆍ,]?\s*학교\s*비교|학교\s*비교|지역\s*비교/ },
+    { label: '🗺️ 지역별 학교 목록', href: 'region-finder.html', re: /지역\s*찾기|지역별\s*학교\s*목록/ },
+    { label: '🔍 지역 검색', href: 'search.html', re: /지역\s*검색/ },
+    { label: '🔍 학교 찾기', href: 'home.html', re: /둘러보기|학교\s*(?:찾기|검색)|학교를\s*찾/ },
+    { label: '📊 학교·지역 비교', href: 'statistics.html', re: /지역\s*[·ㆍ,]?\s*학교\s*비교|학교\s*비교|지역\s*비교/ },
     { label: '📰 교직문화 리포트', href: 'culture-reports.html', re: /교직\s*문화\s*리포트|리포트/ },
-    { label: '🎮 플레이', href: 'games.html', re: /명예의\s*전당|플레이|게임/ },
-    { label: '🏆 챌린지', href: 'challenge.html', re: /챌린지|초대\s*링크/ },
-    { label: '💬 기본대화', href: 'index.html', re: /기본\s*대화/ },
+    { label: '🏅 학교 훈장·게임 순위', href: 'honor-hall.html', re: /명예의\s*전당|학교\s*훈장|게임\s*순위/ },
+    { label: '🎮 미니게임', href: 'games.html', re: /플레이|게임(?!\s*순위)/ },
+    { label: '🧩 재미로 보는 학교 유형', href: 'school-mbti.html', re: /학교\s*(?:MBTI|유형)/i },
+    { label: '💡 이용 안내', href: 'guide.html', re: /이용\s*(?:안내|가이드)|메뉴\s*안내/ },
+    { label: '🏆 참여 인증·동료 초대', href: 'challenge.html', re: /챌린지|참여\s*인증|동료\s*초대|초대\s*링크/ },
+    { label: '💬 볼리에게 묻기', href: 'index.html', re: /기본\s*대화|볼리에게\s*묻기/ },
   ];
   // 문장 하나에서 메뉴 바로가기 칩을 고른다 — 최대 2개. 인사·잡담·오류 문구에는 붙이지 않는다.
   function menuLinksForText(text) {
@@ -405,15 +410,15 @@
     if (kind === 'balls') {
       const status = logged
         ? '지금 보유 배구공은 ' + fmtNum(balls) + '개예요. 「🎒 인벤토리」에서 산 아이템을 확인하고 바로 적용할 수 있어요.'
-        : '회원번호로 로그인하면 모은 배구공을 스토어에서 쓸 수 있어요. 회원증에서 회원번호를 만들거나 로그인해 주세요.';
+        : '회원번호로 로그인하면 모은 배구공을 배구공 상점에서 쓸 수 있어요. 회원증에서 회원번호를 만들거나 로그인해 주세요.';
       return {
         userText: '배구공은 뭐예요? 어디에 쓰여요?',
-        text: '🏐 배구공은 배구지수 스토어에서 쓰는 재화예요.\n' +
+        text: '🏐 배구공은 배구지수 배구공 상점에서 쓰는 재화예요.\n' +
           '· 쓰는 곳: 볼리 캐릭터 스킨(60·90·120·150개), 회원증 디자인(60·90·120·150개), 볼리 질문권(30개 · 오늘 볼리 질문 +5회), 비교 칸 확장권(80개 · 학교·지역 비교 칸 +1칸, 최대 5칸), 피드카드 꾸미기(50·50·80개 · 7일)\n' +
-          '· 스토어에서 배구공을 써도 경험치(EXP)와 레벨은 줄지 않아요. 산 아이템은 「🎒 인벤토리」나 스토어의 인벤토리에서 확인하고 바로 적용할 수 있어요.\n' +
+          '· 배구공 상점에서 배구공을 써도 경험치(EXP)와 레벨은 줄지 않아요. 산 아이템은 「🎒 인벤토리」나 배구공 상점의 인벤토리에서 확인하고 바로 적용할 수 있어요.\n' +
           '· 모으는 곳: 설문 참여(1스테이지 완료 +100개, 6스테이지 주관식 「현장의 목소리」 최대 +120개), 동료 초대(1명당 +100개), 게임(1,000점당 +1개 · 경험치 없음), 체류 배구공(잡으면 +1개 · 하루 12개까지 · 경험치 없음)\n' +
           status,
-        links: [{ label: '🏪 스토어로 가기', href: 'store.html' }],
+        links: [{ label: '🏪 배구공 상점으로 가기', href: 'store.html' }],
       };
     }
     let status;
@@ -430,7 +435,7 @@
     }
     return {
       userText: '경험치는 뭐예요? 어디에 쓰여요?',
-      text: '✨ 경험치(EXP)는 레벨을 정하는 기준이에요. 스토어에서 배구공을 써도 경험치는 줄지 않아 레벨도 그대로예요.\n' +
+      text: '✨ 경험치(EXP)는 레벨을 정하는 기준이에요. 배구공 상점에서 배구공을 써도 경험치는 줄지 않아 레벨도 그대로예요.\n' +
         '· 레벨 기준: Lv.1 100 EXP · Lv.2 200 EXP · Lv.3 400 EXP\n' +
         '· 쌓이는 곳: 설문 6스테이지(1스테이지 완료 +100 EXP·배구공 +100개, 2~5스테이지 +30/+35/+15/+20, 6스테이지 주관식 「현장의 목소리」 최대 +120 EXP), 적립코드(회원당 1회 · Lv.2 기준 200까지 부족분), 동료 초대(1명당 +100 EXP·배구공 +100개)\n' +
         '· 게임(1,000점당 배구공 +1개)과 체류 배구공(+1개)은 경험치 없이 배구공만 늘어요\n' +
@@ -618,14 +623,14 @@
     ST(c => c.hasMember && c.level === 1, 'Lv.1이에요. 역대자료가 열려 있어요. 궁금한 학교를 눌러 보세요.'),
     ST(c => c.hasMember && c.level === 2, 'Lv.2예요. AI 상담과 학교 비교 기능도 쓸 수 있어요.'),
     ST(c => c.hasMember && c.level === 0 && c.balls >= 100, '배구공이 100개나 모여 있어요. 설문 1스테이지와 함께 확인해 보세요.'),
-    ST(c => c.hasMember, c => '지금 배구공은 ' + fmtNum(c.balls) + '개예요. 스토어에서 쓸 수 있어요.'),
+    ST(c => c.hasMember, c => '지금 배구공은 ' + fmtNum(c.balls) + '개예요. 배구공 상점에서 쓸 수 있어요.'),
     ST(c => c.hasMember && c.exp > 0, c => '경험치는 ' + fmtNum(c.exp) + ' EXP예요.'),
     ST(c => c.hasMember, '오늘은 볼리와 이야기해 봤어요? 궁금한 건 언제든 물어보세요.'),
     ST(c => c.hasMember, '회원증 화면에서 내 회원번호와 받은 배구공을 볼 수 있어요.'),
     ST(c => c.hasMember, '동료에게 초대 링크를 보내면 1명당 배구공이 쌓여요.'),
     ST(c => c.hasMember && c.level === 2, '경험치가 400이 되면 Lv.3이 열려요.'),
     ST(c => c.hasMember && c.balls === 0, '배구공은 설문 1~6스테이지에서 모을 수 있어요.'),
-    ST(c => c.hasMember, '학교를 구독해 두면 내 목록에서 한 번에 볼 수 있어요.'),
+    ST(c => c.hasMember, '구독한 학교는 ‘내 기록’의 ‘구독 학교’ 탭에서 한 번에 볼 수 있어요.'),
     ST(c => c.hasMember, '내 접수 상태는 볼리 창의 📋 칩에서 볼 수 있어요.'),
     ST(c => !c.hasMember, '회원증에서 회원번호를 만들면 구독과 저장이 열려요.'),
     // 선생님 응원 (12)
@@ -720,10 +725,10 @@
       ? '지금 경험치는 ' + points.exp.toLocaleString('ko-KR') + ' EXP, 배구공은 ' + points.balls.toLocaleString('ko-KR') + '개예요 🏐' : ''),
     // v2.02.33d(#126): 회원번호가 있는 로그인 회원에게 기록·클릭 복사 안내를 한 줄 더 말한다.
     () => (points.loaded && String(points.memberNumber || '').trim() ? MEMBER_NUMBER_REMINDER : ''),
-    () => '메뉴에서 챌린지를 열면 동료를 초대하고 미션을 할 수 있어요!',
+    () => '더보기에서 ‘참여 인증·동료 초대’를 누르면 동료를 초대할 수 있어요!',
     () => '가끔 페이지를 떠도는 배구공을 잡아 모아 보세요!',
-    () => '스토어에서 산 아이템은 인벤토리에서 볼 수 있어요 🎒',
-    () => '스토어에서 전자책도 곧 만나요 📚',
+    () => '배구공 상점에서 산 아이템은 인벤토리에서 볼 수 있어요 🎒',
+    () => '배구공 상점에서 전자책도 곧 만나요 📚',
     // v2.02.32(석담님 2026-12-28): 레벨이 높을수록 볼리가 더 똑똑해진다는 혼잣말 3줄.
     () => '레벨이 높을수록 저도 더 똑똑해져요!',
     () => '레벨이 오르면 제가 더 깊고 정확하게 답해 드려요 ✨',
@@ -2394,10 +2399,10 @@
       const nm = document.createElement('strong'); nm.textContent = s.name || '볼리';
       const sub = document.createElement('small');
       const isOwned = s.id === 'bolly_base' || !!(owned && owned.has(s.id));
-      sub.textContent = s.id === cur ? '지금 적용 중' : (isOwned ? (s.tagline || '가진 디자인') : ((Number(s.price_points) || 0) + ' 🏐 · 스토어'));
+      sub.textContent = s.id === cur ? '지금 적용 중' : (isOwned ? (s.tagline || '가진 디자인') : ((Number(s.price_points) || 0) + ' 🏐 · 배구공 상점'));
       copy.appendChild(nm); copy.appendChild(sub);
       const btn = document.createElement('button'); btn.type = 'button'; btn.className = 'beagu-bw-design-apply';
-      btn.textContent = s.id === cur ? '적용 중' : (isOwned ? '적용' : '스토어');
+      btn.textContent = s.id === cur ? '적용 중' : (isOwned ? '적용' : '배구공 상점');
       btn.disabled = s.id === cur || designState.busy;
       btn.addEventListener('click', () => {
         if (isOwned) void applyDesign(s.id);
@@ -2419,7 +2424,7 @@
       } else if (res.status === 401 || res.data && res.data.error === 'AUTH_REQUIRED') {
         if (designNote) designNote.textContent = '회원번호로 로그인하면 디자인을 바꿀 수 있어요.';
       } else {
-        if (designNote) designNote.textContent = '이 디자인은 아직 적용할 수 없어요. 스토어에서 먼저 준비해 주세요.';
+        if (designNote) designNote.textContent = '이 디자인은 아직 적용할 수 없어요. 배구공 상점에서 먼저 준비해 주세요.';
       }
     } catch (_) { if (designNote) designNote.textContent = '디자인을 바꾸지 못했어요. 잠시 후 다시 시도해 주세요.'; }
     designState.busy = false;

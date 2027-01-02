@@ -120,7 +120,6 @@
  }
  function visibleLoad(){if(document.visibilityState==='visible'&&(sections.size||bound.size))void load();}
  function refresh(){if(!busy&&document.visibilityState==='visible'&&(sections.size||bound.size))void load(true);}
- document.addEventListener('click',e=>{if(e.target?.closest?.('#beagu-pocket-toggle,#beaguHomeSidebarToggle'))refresh();},true);
  function register(node,set,value){set.add?set.add(node):set.set(node,value);queueMicrotask(()=>{if(!node.isConnected)return;render();visibleLoad();});}
  const onAuth=()=>{if(token!==getToken()){reset();visibleLoad();}};
  window.addEventListener('storage',e=>{if(e.key===key||e.key===memberKey||e.key===null)onAuth();else if(e.key==='beagu-school-subscription-change'&&!busy)void load(true)});

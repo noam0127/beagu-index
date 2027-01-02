@@ -19,8 +19,8 @@ async function checkSingleMenuDrawer(page,width){
  await toggle.click();await drawer.waitFor({state:'visible'});
  assert.equal(await toggle.getAttribute('aria-expanded'),'true');
  assert.equal(await drawer.evaluate(e=>e.matches(':modal')),true);
- assert.deepEqual(await drawer.locator('nav a').evaluateAll(as=>as.filter(a=>!a.closest('.beagu-subscription-section')).map(a=>a.getAttribute('href'))),require('../tests/helpers/pocket-court-contract.cjs').ROUTES);
- assert.equal(await drawer.locator('[data-pocket-route="recent"]').innerText(),'나의 기록');
+ assert.deepEqual(await drawer.locator('nav a[data-school-route]').evaluateAll(as=>as.map(a=>a.getAttribute('href'))),require('../tests/helpers/pocket-court-contract.cjs').ROUTES);
+ assert.equal(await drawer.locator('[data-pocket-route="recent"] .bsm-label').textContent(),'내 기록');
  assert.equal(await drawer.locator('[aria-current="page"]').getAttribute('data-pocket-route'),'home');
  assert.equal(await drawer.locator('nav a svg').count(),require('../tests/helpers/pocket-court-contract.cjs').ROUTES.length);
  assert.equal(await drawer.locator('#beaguUnifiedSettings summary').isVisible(),true,'mobile keeps recommendation controls');
@@ -242,7 +242,7 @@ async function checkSingleMenuDrawer(page,width){
       const nav=page.locator('#beagu-primary-nav');
       if(singleMenu&&width>=769){
        const {routes}=require('../tests/helpers/desktop-menu-contract.cjs');
-       assert.deepEqual(await nav.locator('a').evaluateAll(as=>as.filter(a=>!a.closest('.beagu-subscription-section')&&!a.matches('.beagu-unified-brand,.beagu-menu-brand')).map(a=>a.getAttribute('href'))),routes);
+       assert.deepEqual(await nav.locator('a[data-school-route]').evaluateAll(as=>as.map(a=>a.getAttribute('href'))),routes);
       }else for(const href of ['search.html','statistics.html','faq.html'])assert.equal(await nav.locator('a[href="'+href+'"]').count(),1);
       if(singleMenu){
        const strayReport=await page.evaluate(()=>[...document.querySelectorAll('.beagu-home-report-link,#beaguRecentViews,main a[href="culture-reports.html"]')].filter(a=>!a.closest('nav')&&!a.classList.contains('beagu-editorial-link')).map(a=>a.outerHTML.slice(0,240)));
@@ -344,7 +344,7 @@ async function checkSingleMenuDrawer(page,width){
     else if(rising&&width<=768)await page.locator('#beagu-nav-toggle').click();
     const target=unified?'home.html':'search.html';
     const cta=schoolSearch?activeMenu.locator('a[href="'+target+'"]'):hero.locator('a.beagu-landing-primary');assert.equal(await cta.getAttribute('href'),target);
-    if(unified){assert.equal(await cta.innerText(),'둘러보기');assert.equal(await page.locator('#beagu-primary-nav a[href="search.html"]').isVisible(),false);if(pocket)assert.equal(await activeMenu.locator('a[href="search.html"]').count(),0);}
+    if(unified){assert.equal(await cta.locator('.bsm-label').innerText(),'학교 찾기');assert.equal(await page.locator('#beagu-primary-nav a[href="search.html"]').isVisible(),false);if(pocket)assert.equal(await activeMenu.locator('a[href="search.html"]').count(),0);}
     // Keep the real pointer click and navigation assertion; menu was opened after the screenshot.
     await cta.scrollIntoViewIfNeeded();await cta.waitFor({state:'visible'});
     if(minimal){assert.equal(await navToggle.getAttribute('aria-expanded'),'true');await cta.evaluate(el=>{el.addEventListener('click',()=>console.log('landing menu link activated: '+el.getAttribute('href')),{once:true});});}
