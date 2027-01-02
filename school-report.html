@@ -1983,6 +1983,15 @@ html body.beagu-page-report #mainContent #reportSchoolBasics #reportReferenceFac
       '<br>승인판 '+row.edition+'<br>산식 '+row.formula+' · B안<br>산출 방식 '+row.method+'</p></details>'+
       group('3가지 기준',criteria26)+group('8개 분야',fields26)+'</section>';
   }
+  // #142(닷 #2946·#2947 · 2027-01-02 22:43): 인증·레벨 API가 이 학교·연도의 2023·2024 소급 점수만 내려주면
+  // (응답 키 retroSchool/retroSchools/retro — {method:'RETRO-20261229-v1', year, rows:[{school_code,T,J,P,D01…D08}]} 또는 years 묶음)
+  // 그대로 A1 데이터 슬롯으로 넘긴다. 전체 JSON(2,897·3,028행)은 공개 정적 파일로 싣지 않는다.
+  function installRetroSchool(response){
+    const retro=response&&typeof response==='object'?(response.retroSchool||response.retroSchools||response.retro):null;
+    if(!retro)return false;
+    try{return !!(window.BeaguReportA1&&window.BeaguReportA1.setRetroSchools(retro));}
+    catch(e){console.warn('2023·2024 소급 점수 슬롯 전달 실패',e);return false;}
+  }
   function installDomains26(response){
     // Legacy-only responses retain their existing display rules. Presence of
     // both keys is ambiguous even if one was serialized as null.
@@ -2334,6 +2343,7 @@ html body.beagu-page-report #mainContent #reportSchoolBasics #reportReferenceFac
       const r=existing||await tierCall('school',{schoolId:id,viewLevel:requested,scope:'history'});
       if(!current())return;
       applyReportHistory(r,requested,id);
+      installRetroSchool(r);
       render();
       if(requested===2){
         try{
@@ -2428,6 +2438,7 @@ html body.beagu-page-report #mainContent #reportSchoolBasics #reportReferenceFac
       state.approvedSummary['2026']=[];
       if([1,2].includes(requested)&&r.level===requested&&r.scope==='latest'&&projection.status==='ready'&&
          window.BeaguCardReportAnalysis?.allowed(reportAnalysisContext(),1))installDomains26(r);
+      installRetroSchool(r);
       state.facilityResults=projection.questions;
       const area=canonicalRegion(state.school?.sido_standard||state.school?.sido),geo=r.schoolGeography2026;
       if(requested===2&&state.authToken===requestToken&&requestToken===remembered()&&geo?.year===2026&&geo.region===area&&geo.items&&typeof geo.items==='object'&&!Array.isArray(geo.items))geographyComparisonCache[area+'|2026']=geo;

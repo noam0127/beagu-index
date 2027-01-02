@@ -162,6 +162,10 @@ const BELOW_2025 = ['D01', 'D02', 'D04'];
 const ORANGE = 'rgb(229, 105, 45)', WARM = 'rgb(183, 71, 20)', TEAL = 'rgb(0, 120, 108)', LINE = 'rgb(12, 34, 69)';
 
 const compareState = page => page.evaluate(() => {
+  // #142: 가운데 연도 드롭다운은 한 해 패널만 보여 준다. 2026·2025 비교 측정 동안만 두 패널을 함께 펼쳐 재고 되돌린다.
+  const hostC = document.getElementById('reportA1CenterCharts');
+  const wasHidden = [...hostC.querySelectorAll(':scope > .a1-year-panel[hidden]')];
+  wasHidden.forEach(p => { p.hidden = false; });
   const pick = el => {
     const line = el.querySelector('.a1-avg-line'), track = el.querySelector('.beagu-domain-track');
     const fill = el.querySelector('.beagu-domain-track > span:not(.a1-avg-line)');
@@ -182,7 +186,7 @@ const compareState = page => page.evaluate(() => {
       aria: el.tagName === 'BUTTON' ? (el.getAttribute('aria-label') || '') : (track ? (track.getAttribute('aria-label') || '') : '') };
   };
   const card = y => document.querySelector('#reportA1CenterCharts .a1-chart-card[data-a1-year="' + y + '"]');
-  return {
+  const measured = {
     bars: [...(card('2026')?.querySelectorAll('button.beagu-domain-bar') || [])].map(pick),
     topics: [...(card('2025')?.querySelectorAll('.db-topic') || [])].map(pick),
     legends: [...document.querySelectorAll('#reportA1CenterCharts .a1-avg-legend')].map(l => {
@@ -194,6 +198,8 @@ const compareState = page => page.evaluate(() => {
         overflow: l.scrollWidth > l.clientWidth + 1, cw: l.clientWidth, sw: l.scrollWidth };
     })
   };
+  wasHidden.forEach(p => { p.hidden = true; });
+  return measured;
 });
 
 const dockState = page => page.evaluate(() => {
@@ -451,20 +457,28 @@ const checkPublicTable = async (label, page) => {
       ok('1440/Lv1 학교 점수 칩과 연도 칩', center.includes('우리 학교 점수') && center.includes('2026년') && center.includes('2025년'));
       ok('1440/Lv1 2026 kr3x8 막대 11개가 실제 버튼', await page.locator('#reportA1CenterCharts button.beagu-domain-bar').count() === 11);
       ok('1440/Lv1 2026 막대에 연결 문항 안내(버튼 라벨·시각 단서)', await page.locator('#reportA1CenterCharts button.beagu-domain-bar').first().evaluate(el => el.hasAttribute('aria-pressed') && (el.getAttribute('aria-label') || '').includes('연결된 설문 문항 보기') && getComputedStyle(el, '::after').content.includes('연결 문항 보기')));
-      // #140(2027-01-02): 분야별 지수는 연도별 접힘 4개(2026 기본 펼침). 2025년은 펼쳐서 확인하고,
-      // 참고 배지 설명은 「평균 기준 설명 보기」 접힘 안으로 옮겨 textContent로 확인한다.
-      ok('1440/Lv1 연도 패널 4개 · 2026 기본 펼침 · 2025 기본 접힘',
-        await page.locator('#reportA1CenterCharts details.a1-year-panel').count() === 4 &&
-        await page.locator('#reportA1CenterCharts details.a1-year-panel[data-a1-year="2026"]').evaluate(el => el.open) === true &&
-        await page.locator('#reportA1CenterCharts details.a1-year-panel[data-a1-year="2025"]').evaluate(el => el.open) === false);
-      await page.locator('#reportA1CenterCharts details.a1-year-panel[data-a1-year="2025"] > summary.a1-year-summary').click();
-      await page.waitForFunction(() => document.querySelector('#reportA1CenterCharts details.a1-year-panel[data-a1-year="2025"]')?.open === true);
-      await page.waitForTimeout(200);
-      ok('1440/Lv1 2025 분야별 카드: 항목 8개 + 연결 버튼 8개 + 참고 배지 구분 문구',
+      // #142(2027-01-02 22:23): #140의 연도별 접힘 아코디언 4개 → 가운데 연도 드롭다운(#reportA1CenterYear, 2026~2023).
+      // 기본 2026년만 보이고, 2025년은 드롭다운으로 골라 확인한다. 참고 배지 설명은 「평균 기준 설명 보기」 접힘 안에 그대로다.
+      ok('1440/Lv1 연도 드롭다운(2026~2023 · 기본 2026년) · 패널 4개 중 2026년만 보임 · 옛 아코디언 없음',
+        await page.locator('#reportA1CenterCharts details.a1-year-panel, #reportA1CenterCharts summary.a1-year-summary').count() === 0 &&
+        await page.locator('#reportA1CenterCharts > .a1-year-panel').count() === 4 &&
+        JSON.stringify(await page.locator('#reportA1CenterYear option').allTextContents()) === JSON.stringify(['2026년', '2025년', '2024년', '2023년']) &&
+        await page.locator('#reportA1CenterYear').inputValue() === '2026' &&
+        JSON.stringify(await page.locator('#reportA1CenterCharts > .a1-year-panel').evaluateAll(ps => ps.map(p => p.dataset.a1Year + ':' + p.hidden))) === JSON.stringify(['2026:false', '2025:true', '2024:true', '2023:true']));
+      await page.selectOption('#reportA1CenterYear', '2025');
+      await page.waitForFunction(() => document.querySelector('#reportA1CenterCharts > .a1-year-panel[data-a1-year="2025"]')?.hidden === false);
+      await page.waitForTimeout(300);
+      ok('1440/Lv1 2025 선택 → 2025 분야별 카드(항목 8개 + 연결 버튼 8개 + 참고 배지 구분 문구) · 오른쪽 연도 탭도 2025년',
         await page.locator('#reportA1CenterCharts .a1-chart-card[data-a1-year="2025"] .db-topic').count() === 8 &&
         await page.locator('#reportA1CenterCharts .a1-topic-jump').count() === 8 &&
         (await page.locator('#reportA1CenterCharts .a1-chart-card[data-a1-year="2025"]').textContent()).includes('전국·지역 참고 배지') &&
-        (await page.locator('#reportA1CenterCharts .a1-chart-card[data-a1-year="2025"]').textContent()).includes('우리 학교 점수가 아닙니다'));
+        (await page.locator('#reportA1CenterCharts .a1-chart-card[data-a1-year="2025"]').textContent()).includes('우리 학교 점수가 아닙니다') &&
+        await page.locator('#reportA1YearTabs button[aria-selected="true"]').innerText() === '2025년');
+
+      // #142: 2025년을 본 뒤 드롭다운을 2026년으로 되돌려 2026 범례·필터를 이어서 확인한다(compareState는 두 해를 함께 재고 되돌린다).
+      await page.selectOption('#reportA1CenterYear', '2026');
+      await page.waitForFunction(() => document.querySelector('#reportA1CenterCharts > .a1-year-panel[data-a1-year="2026"]')?.hidden === false);
+      await page.waitForTimeout(300);
 
       // #70128·#70143: 전국 평균 세로선(|) · 주황/초록 · 범례(2026 B안·2025)
       checkComparison('1440/Lv1', await compareState(page));

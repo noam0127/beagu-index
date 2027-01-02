@@ -6,7 +6,7 @@
  *    칩 3열 상단 헤더(전국·시도·학교규모) · 작은 안내 텍스트 접힘 토글 · 캐시 키 20270102-reportfix1
  *  + criteria5 (#141, 2027-01-02 20:47 석담님 「전국을 평균내고 매우높음~매우낮음 5단계로 나눠서 표시해.
  *    기존 수치는 팝오버로 띄우고」): 3기준 공개 표 시도 값을 5단계 배지로, 점수·n은 ⓘ 팝오버로 ·
- *    캐시 키 20270103-criteria5 · (기준선 실패였던 tour/bolly 캐시 키 단언은 7fda16b7 현행 20270102-menu2로 현행화)
+ *    캐시 키 20270103-criteria5 → #142 통합 뒤 20270103-reportui2 · (기준선 실패였던 tour/bolly 캐시 키 단언은 7fda16b7 현행 20270102-menu2로 현행화)
  *  - 전국 평균 세로선(|)·주황/초록 막대·범례 · 2026 B안/2025 전국 평균 상수 · 하단 ‘3기준·8분야’ · 캐시 키 report3c1
  *  - 전국 평균 기준·분야별 유효 학교 수 n(NATIONAL_N_2026) 병기 · 2026 3기준 전국·시도 공개 표(n>=15 시도 14개 · 보호 3개)
  *  - 데스크탑 3열 · 모바일 3탭 HTML/CSS 레이어: js/beagu-report-a1-layout-v1.js + styles/beagu-report-a1-layout-v1.css
@@ -142,10 +142,10 @@ check('js: 2025 분야 행(.db-topic)에 연결 문항 버튼(.a1-topic-jump)과
   js.includes("jump.className = 'a1-topic-jump'") && js.includes("closest('.db-topic')") && js.includes("closest('.db-size-tip')"));
 check('js: 2026 차트는 .kr-scores 그룹 순서대로 3기준→8분야 키 부여',
   js.includes("var plan = [criteriaKeys(), fieldKeys()];"));
-// #140(2027-01-02): 연도 칩(우리 학교 점수·2026년·전국·지역 참고 배지)은 연도별 접힘 summary
-// (a1-year-summary, 「2026년 분야별 지수」)로 바뀌었고, 참고 배지 설명은 「평균 기준 설명 보기」 접힘 안에 보존한다.
-check('js: 연도 패널 제목(a1-year-summary) + 참고 배지 설명 보존(전국·지역 참고 배지 · 우리 학교 점수가 아닙니다)',
-  js.includes('a1-year-summary') && js.includes('년 분야별 지수') && js.includes('전국·지역 참고 배지') &&
+// #142(2027-01-02 22:23): #140의 연도별 접힘 아코디언(a1-year-summary)은 가운데 연도 드롭다운(#reportA1CenterYear)으로
+// 바뀌었다. 참고 배지 설명은 「평균 기준 설명 보기」 접힘 안에 그대로 보존한다.
+check('js: 연도 드롭다운(#reportA1CenterYear) + 참고 배지 설명 보존(전국·지역 참고 배지 · 우리 학교 점수가 아닙니다)',
+  js.includes("id=\"reportA1CenterYear\"") && js.includes('연도별 3기준·8분야 보기') && js.includes('전국·지역 참고 배지') &&
   js.includes('우리 학교 점수가 아닙니다'));
 check('js: Lv.0 잠금 카드(🔒 LV.1)와 Lv.1 인증 버튼은 기존 인증 흐름 재사용',
   js.includes('🔒 LV.1') && js.includes("data-a1-unlock=\"history\"") &&
@@ -182,7 +182,8 @@ check('css: 기존 연도 접힘 summary·연도별 본문은 숨기지 않고 �
 check('css: 레거시 per-body 검색창(.controls-bar)은 숨기고 A1 통합 검색을 쓴다', css.includes('#reportA1ColRight #historyYears .controls-bar'));
 
 // ── 5. reporta2: 전국 평균 세로선·주황/초록·범례 (#70128·#70143) ─────────────────
-check('js: 버전 문자열 20270103-criteria5', js.includes("var VERSION = '20270103-criteria5';"));
+// #142: 캐시 키 통일(20270103-reportui2)로 버전 문자열도 함께 올린다.
+check('js: 버전 문자열 20270103-reportui2', js.includes("var VERSION = '20270103-reportui2';"));
 const AVG_2026 = { T: 38.58, J: 34.42, P: 41.39, D01: 37.50, D02: 36.77, D03: 20.88, D04: 52.22, D05: 41.23, D06: 42.23, D07: 40.43, D08: 27.56 };
 const AVG_2025 = { D01: 36.97, D02: 28.50, D03: 24.40, D04: 53.94, D05: 40.93, D06: 36.46, D07: 33.63, D08: 23.16 };
 const numObj = name => {
@@ -299,7 +300,12 @@ check('js: R4 평균은 B안 상수·출처와 분리 — R4 전용 출처 상�
   js.includes("if (el.getAttribute('data-a1-avg-set') === 'r4') return String(year) === '2026' ? r4NationalAverage(key) : null;") && !Object.keys(jR4Avg || {}).some(k => /^[TJP]$/.test(k)));
 check('js: 2026 R4 분야별 지수(.db-layout[data-domain26], data-kr3x8 없음) 8행에 data-a1-avg-set=r4 · applyNationalAverage', js.includes("r4Chart = wrap.querySelector('.beagu-report-domain-chart.db-layout[data-domain26]')") &&
   js.includes("r4topic.dataset.a1AvgSet = 'r4'") && js.includes('applyNationalAverage(r4topic, year, r4key)'));
-check('js: R4 행에는 B안 문항 연결용 data-a1-key를 붙이지 않는다(R4 문항 체계는 B안 LINK와 다름)', !/r4topic\.dataset\.a1Key\s*=/.test(js) && js.includes('r4topic.dataset.a1R4Key'));
+// #142(2027-01-02 22:23 석담님 「해당 기준이나 분야를 클릭하면 역대 설문결과에서 해당되는 문항이 나타나도록」):
+// 2026 공개 8분야는 R4(D26R4_01~08)와 B안(D01~D08)이 같은 분야 이름·같은 키 순서다. R4 분야 행(details.d50-row)도
+// 눌러서 승인된 문항 연결표(LINK['2026'])의 연결 문항을 연다 — 새 매핑을 지어내지 않고 기존 LINK를 그대로 쓴다.
+// R4 전용 키(data-a1R4Key)는 평균 비교용으로 그대로 둔다.
+check('js: R4 분야 행도 data-a1-key(D01~D08)로 연결 문항 필터 — 기존 LINK 재사용 · data-a1R4Key 유지', /r4topic\.dataset\.a1Key\s*=\s*r4key/.test(js) && js.includes('r4topic.dataset.a1R4Key') &&
+  js.includes("if (topic.tagName === 'DETAILS' && !e.target.closest('summary')) return;"));
 check('js: R4 카드 범례는 R4 출처 사용 — ensureAvgLegend 3번째 인자 r4/b/p · legendNote', js.includes("ensureAvgLegend(wrap, year, r4Chart ? 'r4' : 'b')") &&
   js.includes("ensureAvgLegend(wrap, year, 'p')") && js.includes('function legendNote(year, variant)'));
 check('js: R4 범례 n 안내 — 분야마다 n이 다름(교직 자율성과 역할 n 1,085 …)', js.includes('괄호 안 n은 그 분야의 전국 평균에 쓰인 유효 학교 수입니다. 분야마다 n이 다릅니다(') &&
