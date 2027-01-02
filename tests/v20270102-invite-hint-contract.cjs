@@ -43,7 +43,7 @@ const newKey = 'js/beagu-points-widget-v1.js?v=20270102-invitehint1';
 check('levels.html 포인트 위젯 키 20270102-invitehint1 정확히 1번', levelsHtml.includes(newKey + '"') && levelsHtml.split(newKey).length === 2);
 check('levels.html 옛 위젯 키 잔존 0(label1·polish1)', !levelsHtml.includes('js/beagu-points-widget-v1.js?v=20270101-label1') && !levelsHtml.includes('js/beagu-points-widget-v1.js?v=20270101-polish1'));
 check('헬퍼: invitehint1 → label1 역매핑', helper.includes('js/beagu-points-widget-v1.js?v=20270102-invitehint1"') && helper.includes('js/beagu-points-widget-v1.js?v=20270101-label1"'));
-check('member-card JS 키는 그대로(label1)', memberHtml.includes('js/beagu-member-card-v1.js?v=20270101-label1'));
+check('member-card JS 키는 20270103-kakao1 (초대 힌트 변경은 회원증 키를 올리지 않았고, 이후 카톡 나에게 저장에서 올림)', memberHtml.includes('js/beagu-member-card-v1.js?v=20270103-kakao1'));
 
 // 5) 안내 문서·SQL 기준 일치
 check('guide-invite.html: 회원번호가 있으면 Lv.0부터 누구나', guideInvite.includes('회원번호가 있으면 Lv.0부터 누구나'));

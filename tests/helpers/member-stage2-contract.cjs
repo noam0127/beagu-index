@@ -85,6 +85,12 @@ function beforeUnified(read){
 }
 function beforeAuthCache(path,html){
  if(path.endsWith('.html'))html=require('./school-menu-contract.cjs').beforeMenu(html);
+ // 2027-01-03 회원증 「카톡 나에게 저장」 버튼: member-card JS·CSS·stage1 키를 20270103-kakao1로 올렸다(뒤 단계 역순 적용).
+ if(path.endsWith('.html')){
+  html=html.split('js/beagu-member-card-v1.js?v=20270103-kakao1"').join('js/beagu-member-card-v1.js?v=20270101-label1"');
+  html=html.split('styles/beagu-member-card-v1.css?v=20270103-kakao1"').join('styles/beagu-member-card-v1.css?v=20261230-v202238p"');
+  html=html.split('js/beagu-member-stage1-v1.js?v=20270103-kakao1"').join('js/beagu-member-stage1-v1.js?v=20261227-v202228m"');
+ }
  // 2027-01-02 member-card·포인트 위젯 초대 링크 힌트(Lv.0부터 발급): 포인트 위젯을 20270102-invitehint1로 올렸다(뒤 단계 역순 적용).
  if(path.endsWith('.html')){
   html=html.split('js/beagu-points-widget-v1.js?v=20270102-invitehint1"').join('js/beagu-points-widget-v1.js?v=20270101-label1"');

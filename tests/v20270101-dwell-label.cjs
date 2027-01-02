@@ -18,7 +18,7 @@ const root = path.join(__dirname, '..');
 const read = (p) => fs.readFileSync(path.join(root, p), 'utf8');
 let passed = 0;
 const check = (name, cond, detail) => { assert.ok(cond, name + (detail !== undefined ? ' :: ' + JSON.stringify(detail).slice(0, 300) : '')); passed += 1; };
-const KEY = '20270101-label1';
+const KEY = '20270103-kakao1'; // 2027-01-03 「카톡 나에게 저장」 버튼에서 label1 → 20270103-kakao1
 const OLD = '체류 배구공';
 
 // ── 1. 원장 라벨 (회원증 JS · 포인트 위젯 JS) ────────────────────────────────
@@ -66,7 +66,7 @@ const OLD = '체류 배구공';
   // 2027-01-02: 포인트 위젯 초대 힌트(Lv.0부터 발급) 수정으로 위젯 키가 20270102-invitehint1로 올라갔다.
   const pwKey = 'js/beagu-points-widget-v1.js?v=20270102-invitehint1';
   check('member-card.html 회원증 JS 키 ' + KEY + ' 정확히 1번', mcHtml.includes(mcKey + '"') && mcHtml.split(mcKey).length === 2);
-  check('member-card.html 옛 회원증 JS 키(20261230-v202238p) 잔존 0', !mcHtml.includes('js/beagu-member-card-v1.js?v=20261230-v202238p'));
+  check('member-card.html 옛 회원증 JS 키(label1·20261230-v202238p) 잔존 0', !mcHtml.includes('js/beagu-member-card-v1.js?v=20270101-label1') && !mcHtml.includes('js/beagu-member-card-v1.js?v=20261230-v202238p'));
   check('levels.html 포인트 위젯 키 20270102-invitehint1 정확히 1번', lvHtml.includes(pwKey + '"') && lvHtml.split(pwKey).length === 2);
   check('levels.html 옛 포인트 위젯 키(label1·polish1·v202238p) 잔존 0', !lvHtml.includes('js/beagu-points-widget-v1.js?v=20270101-label1') && !lvHtml.includes('js/beagu-points-widget-v1.js?v=20270101-polish1') && !lvHtml.includes('js/beagu-points-widget-v1.js?v=20261230-v202238p'));
   const helper = read('tests/helpers/member-stage2-contract.cjs');

@@ -52,6 +52,10 @@
   const inlineCopyBtn = byId('copyMemberNumberInline');
   const inlineCopyText = byId('copyMemberNumberInlineText');
   const copyToast = byId('memberCardCopyToast');
+  // 2027-01-03 석담님 지시: 회원번호를 카카오톡 '나에게' 보내 보관하는 버튼·안내 토스트
+  const kakaoRow = byId('memberCardKakaoRow');
+  const kakaoSaveBtn = byId('saveMemberCardKakao');
+  const kakaoToast = byId('memberCardKakaoToast');
   const couponInput = byId('couponCodeInput');
   const couponBtn = byId('couponRedeemBtn');
   const couponStatus = byId('couponStatus');
@@ -98,7 +102,7 @@
   }
 
   const state = { token: '', verified: null, summary: null, store: null, referralCode: '', siteInviteCode: '', busy: false, designBusy: false, generation: 0, level: 0, shareOpen: false,
-    memberNumberCodes: new Map(), memberNumberAutoTried: new Set(), memberNumberBusy: false, memberNumberShowIssue: false, issueLv0Busy: false };
+    memberNumberCodes: new Map(), memberNumberAutoTried: new Set(), memberNumberBusy: false, memberNumberShowIssue: false, issueLv0Busy: false, kakaoBusy: false };
   let designTipTimer = 0;
   let designTipOpen = null;
   const getToken = () => { try { return localStorage.getItem(KEY) || localStorage.getItem(MEMBER_KEY) || ''; } catch (_) { return ''; } };
@@ -139,6 +143,7 @@
     app.hidden = true;
     guest.hidden = false;
     if (emptyPreview) emptyPreview.hidden = false;
+    if (kakaoRow) kakaoRow.hidden = true;
     if (guestTitle) guestTitle.textContent = GUEST_TITLE_TEXT;
     const message = text || GUEST_GUIDE_TEXT;
     if (guestText) {
@@ -193,6 +198,9 @@
   function paintNumber(code) {
     const hasCode = typeof code === 'string' && code.length > 0;
     resetCopyFeedback();
+    // 2027-01-03: 「카톡 나에게 저장」은 회원번호가 있을 때만 보인다(빈 번호를 보내지 않는다).
+    if (kakaoRow) kakaoRow.hidden = !hasCode;
+    if (kakaoSaveBtn) kakaoSaveBtn.disabled = !hasCode || state.kakaoBusy;
     if (hasCode) {
       if (numberBox) numberBox.hidden = false;
       numberEl.hidden = false;
@@ -295,6 +303,130 @@
       paintCopyFeedback(false);
     }
   }
+
+  /* ---- 2027-01-03 「카톡 나에게 저장」 — 회원번호를 본인 카카오톡 '나와의 채팅'에 보관 ----
+   * 이 저장소에는 검증된 카카오 JS SDK 앱키가 없다(가짜 키를 넣지 않는다). 그래서
+   * ① 페이지에 이미 초기화된 Kakao JS SDK가 있을 때만 Kakao.Share.sendDefault를 쓰고,
+   * ② 모바일은 OS 공유 시트(navigator.share)로 카카오톡 '나와의 채팅'에 바로 보낼 수 있게 하며,
+   * ③ 데스크탑이나 공유 미지원·실패 때는 클립보드에 복사하고 짧은 안내 토스트를 띄운다.
+   * 보내는 글에는 회원번호·사이트 주소·보관 안내만 담는다(초대 링크·토큰·세션 비밀값 없음). ---- */
+  const KAKAO_SAVE_URL = 'https://baeguindex.com/';
+  const KAKAO_SAVE_TITLE = '배구지수 내 회원번호 보관용';
+  const KAKAO_SAVE_GUIDE = "다른 기기에서 배구지수 회원증의 '회원번호 로그인'에 입력하면 내 회원증을 불러올 수 있어요. 나에게만 보관하고 남에게 공유하지 마세요.";
+  function kakaoSaveShareText(code) {
+    return ['🏐 배구지수 내 회원번호 보관용', '회원번호: ' + code, KAKAO_SAVE_GUIDE].join('\n');
+  }
+  function kakaoSaveClipboardText(code) {
+    return ['🏐 배구지수 내 회원번호 보관용', '회원번호: ' + code, KAKAO_SAVE_URL, KAKAO_SAVE_GUIDE].join('\n');
+  }
+  function currentMemberCode() {
+    const fromSummary = state.summary && typeof state.summary.personal_code === 'string' ? state.summary.personal_code.trim() : '';
+    if (fromSummary && fromSummary !== '—') return fromSummary;
+    if (numberEl && !numberEl.hidden) {
+      const shown = String(numberEl.textContent || '').trim();
+      if (shown && shown !== '—' && shown !== '회원번호 확인 중') return shown;
+    }
+    return '';
+  }
+  let kakaoToastTimer = 0;
+  function showKakaoToast(text, tone) {
+    if (!kakaoToast) return;
+    if (kakaoToastTimer) clearTimeout(kakaoToastTimer);
+    kakaoToast.textContent = text;
+    kakaoToast.dataset.tone = tone || 'ok';
+    kakaoToast.hidden = false;
+    kakaoToast.classList.remove('is-show');
+    void kakaoToast.offsetWidth;
+    kakaoToast.classList.add('is-show');
+    kakaoToastTimer = setTimeout(() => { kakaoToastTimer = 0; kakaoToast.hidden = true; kakaoToast.classList.remove('is-show'); }, 4500);
+  }
+  function isMobileShareDevice() {
+    const ua = String(navigator.userAgent || '');
+    if (/Android|iPhone|iPad|iPod|Mobile/i.test(ua)) return true;
+    try { return !!(window.matchMedia && window.matchMedia('(pointer: coarse)').matches); } catch (_) { return false; }
+  }
+  async function writeClipboardText(text) {
+    try {
+      if (navigator.clipboard && typeof navigator.clipboard.writeText === 'function') {
+        await navigator.clipboard.writeText(text);
+        return true;
+      }
+    } catch (_) { /* 클립보드 API가 막혀 있으면 아래 옛 방식으로 */ }
+    try {
+      const area = document.createElement('textarea');
+      area.value = text;
+      area.setAttribute('readonly', '');
+      area.style.position = 'fixed';
+      area.style.top = '-1000px';
+      area.style.opacity = '0';
+      document.body.append(area);
+      area.select();
+      const ok = typeof document.execCommand === 'function' && document.execCommand('copy');
+      area.remove();
+      return !!ok;
+    } catch (_) { return false; }
+  }
+  async function saveMemberNumberToKakao(code, options = {}) {
+    const memberCode = String(code || '').trim();
+    if (!memberCode || memberCode === '—' || memberCode === '회원번호 확인 중') return false;
+    const feedback = options && options.feedbackEl ? options.feedbackEl : null;
+    const announce = (text, toastText, tone) => {
+      if (feedback) feedback.textContent = text;
+      else paintStatus(text);
+      if (toastText) showKakaoToast(toastText, tone);
+    };
+    // ① 페이지에 이미 초기화된 카카오 JS SDK가 있을 때만(앱키가 따로 없다 — 새로 부르지 않는다)
+    const kakao = window.Kakao;
+    if (kakao && kakao.Share && typeof kakao.Share.sendDefault === 'function'
+      && typeof kakao.isInitialized === 'function' && kakao.isInitialized()) {
+      try {
+        kakao.Share.sendDefault({
+          objectType: 'text',
+          text: kakaoSaveShareText(memberCode),
+          link: { mobileWebUrl: KAKAO_SAVE_URL, webUrl: KAKAO_SAVE_URL },
+        });
+        announce('카카오톡 보내기 창을 열었어요. 받을 곳을 골라 저장해 주세요.', '카카오톡 보내기 창에서 받을 곳을 골라 저장하세요.', 'ok');
+        return true;
+      } catch (_) { /* SDK 호출 실패 → 아래 공유·복사 경로 */ }
+    }
+    // ② 모바일: OS 공유 시트(카카오톡 '나와의 채팅' 바로 선택 가능)
+    if (isMobileShareDevice() && typeof navigator.share === 'function') {
+      try {
+        await navigator.share({ title: KAKAO_SAVE_TITLE, text: kakaoSaveShareText(memberCode), url: KAKAO_SAVE_URL });
+        announce("카카오톡 '나와의 채팅' 등 보낼 곳으로 저장했어요.", "카카오톡 '나와의 채팅' 등 보낼 곳으로 저장했어요.", 'ok');
+        return true;
+      } catch (error) {
+        if (error && error.name === 'AbortError') {
+          announce('저장을 취소했어요.', '', 'ok');
+          return false;
+        }
+        /* 공유 시트 실패 → 클립보드 복사로 이어서 */
+      }
+    }
+    // ③ 데스크탑 또는 공유 미지원·실패: 클립보드 자동 복사 + 짧은 안내 토스트
+    const copied = await writeClipboardText(kakaoSaveClipboardText(memberCode));
+    if (copied) {
+      announce("회원번호를 복사했어요. 카카오톡 '나와의 채팅'에 붙여 넣어 저장하세요.", "회원번호를 복사했어요. 카카오톡 '나와의 채팅'에 붙여 넣어 저장하세요!", 'ok');
+      return true;
+    }
+    announce('복사하지 못했어요. 회원번호를 길게 눌러 직접 복사해 주세요.', '복사하지 못했어요. 회원번호를 길게 눌러 직접 복사해 주세요.', 'error');
+    return false;
+  }
+  kakaoSaveBtn?.addEventListener('click', async () => {
+    if (state.kakaoBusy) return;
+    const code = currentMemberCode();
+    if (!code) return;
+    state.kakaoBusy = true;
+    kakaoSaveBtn.disabled = true;
+    try {
+      await saveMemberNumberToKakao(code);
+    } finally {
+      state.kakaoBusy = false;
+      kakaoSaveBtn.disabled = !currentMemberCode();
+    }
+  });
+  // Lv.0 레거시 회원증(beagu-member-stage1-v1.js)도 같은 저장 동작을 쓴다.
+  window.BeaguMemberKakaoSave = (options = {}) => saveMemberNumberToKakao(options.code, { feedbackEl: options.feedbackEl || null });
 
   /* ---- v2.02.13 레벨 축(수직선): 현재 레벨 눈금에 「지금 여기」 마커, 지나온 눈금은 채운다 ---- */
   function paintLevelAxis(level) {

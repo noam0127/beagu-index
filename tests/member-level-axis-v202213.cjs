@@ -67,8 +67,8 @@ check('member number auto-issue toggle/button kept', html.includes('id="memberNu
 check('toggles unchanged count (6 member toggles)', (html.match(/class="beagu-mc-panel beagu-mc-toggle(?: |")/g) || []).length >= 6);
 
 // 캐시 키
-check('css cache key v202230a', html.includes('styles/beagu-member-card-v1.css?v=20261230-v202238p'));
-check('js cache key 20270101-label1 (v202233c → 20270101-label1)', html.includes('js/beagu-member-card-v1.js?v=20270101-label1'));
+check('css cache key 20270103-kakao1 (카톡 나에게 저장 버튼)', html.includes('styles/beagu-member-card-v1.css?v=20270103-kakao1'));
+check('js cache key 20270103-kakao1 (label1 → 20270103-kakao1)', html.includes('js/beagu-member-card-v1.js?v=20270103-kakao1'));
 check('css key not on store.html contract', read('store.html').includes('styles/beagu-member-card-v1.css?v='));
 
 // ── 2. CSS ──────────────────────────────────────────────────────────────────

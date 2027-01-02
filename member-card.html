@@ -26,7 +26,7 @@
 <link rel="stylesheet" href="styles/beagu-wordmark-v11509.css?v=20261216-together-r5">
 <link rel="stylesheet" href="styles/beagu-page-layout-v1.css">
 <link rel="stylesheet" href="styles/beagu-pocket-court-v2.css?v=20270102-menu2">
-<link rel="stylesheet" href="styles/beagu-member-card-v1.css?v=20261230-v202238p">
+<link rel="stylesheet" href="styles/beagu-member-card-v1.css?v=20270103-kakao1">
 <link rel="stylesheet" href="styles/beagu-levelup-celebration-v1.css?v=20270101-polish1">
 <style>
 /* v2.01.59 보완: 인증된 회원의 회원증(#memberCardApp)이 열려 있으면 Lv.0 회원 만들기 상자를 겹쳐 보여 주지 않는다. */
@@ -56,6 +56,10 @@ body.beagu-page-member-card:has(#memberCardApp:not([hidden])) #memberCardGuest{d
     <span class="beagu-mc-empty-slot">아직 발급 전</span>
     <div class="beagu-mc-card-row">
      <span class="beagu-mc-balls">🏐 배구공 <strong>0개</strong></span>
+    </div>
+    <div class="beagu-mc-kakao-row beagu-mc-kakao-row--empty" aria-hidden="true">
+     <span class="beagu-mc-kakao-btn is-disabled">💬 카톡 나에게 저장</span>
+     <span class="beagu-mc-kakao-note">회원번호를 만들면 열려요</span>
     </div>
    </div>
    <p class="beagu-mc-empty-note">아직 회원증이 없어요. 아래에서 회원번호를 만들면 나만의 회원증이 이 자리에 열려요.</p>
@@ -108,7 +112,7 @@ body.beagu-page-member-card:has(#memberCardApp:not([hidden])) #memberCardGuest{d
   <section id="lv0MemberCard" class="challenge-identity" hidden data-referral-secret aria-label="나의 Lv.0 회원증">
    <div class="challenge-identity-head"><h2>배구지수 회원증</h2><span class="challenge-identity-tag">Lv.0 회원</span></div>
    <p>회원번호</p><strong id="lv0MemberCode" class="challenge-identity-value"></strong>
-   <div class="member-stage1-actions"><button id="copyLv0MemberCode" class="action" type="button">회원번호 복사하기</button><button id="saveLv0MemberCard" class="action" type="button">회원증 저장하기</button></div>
+   <div class="member-stage1-actions"><button id="copyLv0MemberCode" class="action" type="button">회원번호 복사하기</button><button id="saveLv0MemberCard" class="action" type="button">회원증 저장하기</button><button id="saveLv0MemberKakao" class="action beagu-mc-lv0-kakao" type="button">💬 카톡 나에게 저장</button></div>
    <p>회원번호와 회원증은 본인만 보관하고 공개 인증샷에 포함하지 마세요.</p>
   </section>
  </section>
@@ -129,6 +133,11 @@ body.beagu-page-member-card:has(#memberCardApp:not([hidden])) #memberCardGuest{d
      </button>
     </div>
     <p class="beagu-mc-copy-toast" id="memberCardCopyToast" role="status" aria-live="polite"></p>
+    <!-- 2027-01-03 석담님 지시: 회원번호를 카카오톡 '나에게' 보내 보관하는 버튼 — 회원번호가 있을 때만 보인다 -->
+    <div class="beagu-mc-kakao-row" id="memberCardKakaoRow" hidden>
+     <button type="button" class="beagu-mc-kakao-btn" id="saveMemberCardKakao" aria-label="회원번호를 카카오톡 나에게 보내기로 저장"><span aria-hidden="true">💬</span> 카톡 나에게 저장</button>
+     <p class="beagu-mc-kakao-note">카카오톡 '나와의 채팅'에 보관해요 · 남에게 공유하지 마세요</p>
+    </div>
     <button type="button" class="beagu-mc-issue-btn" id="memberNumberIssueBtn" hidden>회원번호 발급받기</button>
     <div class="beagu-mc-card-row beagu-mc-balls-row">
      <span class="beagu-mc-balls" aria-label="보유 배구공">🏐 보유 배구공 <strong id="memberCardBalls">0개</strong></span>
@@ -290,6 +299,7 @@ body.beagu-page-member-card:has(#memberCardApp:not([hidden])) #memberCardGuest{d
  </div>
 
  <footer class="beagu-common-footer" aria-label="배구지수 공통 하단"><section class="beagu-home-notice" data-notice-state="loading" aria-labelledby="beagu-common-notice-title"><h2 id="beagu-common-notice-title">공지사항</h2><div id="beaguHomeNoticeBody" class="beagu-notice-common" hidden></div><div id="beaguTierNotice" class="beagu-tier-notice" hidden><strong id="beaguTierNoticeLabel"></strong><p id="beaguTierNoticeBody"></p></div><p id="beaguNoticeError" role="status">공지사항 확인 중</p></section></footer></main>
+<div class="beagu-mc-save-toast" id="memberCardKakaoToast" role="status" aria-live="polite" hidden></div>
 <script defer src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.58.0/dist/umd/supabase.js"></script><script defer src="js/supabase-config.js"></script>
 <script defer src="js/beagu-home-notice-public-v1.js?v=20270101-v202244n"></script>
 <script defer src="js/beagu-measurement-v1.js?v=11402"></script>
@@ -299,8 +309,8 @@ body.beagu-page-member-card:has(#memberCardApp:not([hidden])) #memberCardGuest{d
 <script defer src="js/beagu-pocket-court-v2.js?v=20270102-menu2"></script>
 <script defer src="js/beagu-levelup-celebration-v1.js?v=20270101-polish1"></script>
 <script defer src="js/beagu-store-catalog-v1.js?v=20261228-v202233b"></script>
-<script defer src="js/beagu-member-card-v1.js?v=20270101-label1"></script>
-<script defer src="js/beagu-member-stage1-v1.js?v=20261227-v202228m"></script>
+<script defer src="js/beagu-member-card-v1.js?v=20270103-kakao1"></script>
+<script defer src="js/beagu-member-stage1-v1.js?v=20270103-kakao1"></script>
 <script defer src="js/beagu-christmas-brand-v1.js?v=20261225-xmas1"></script>
 <script defer src="js/beagu-bolly-widget-v1.js?v=20270102-menu2"></script>
 <script defer src="js/beagu-first-visit-tour-v1.js?v=20270102-menu2"></script>
